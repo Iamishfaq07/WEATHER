@@ -1,0 +1,12 @@
+{
+  "notices": [
+    {"id":"demo-01","revision":1,"action":"issue","places":["srinagar","jammu"],"title":"Exercise • Strong winds","issued":"2026-03-27T02:00:00Z","expires":"2026-03-27T05:00:00Z"},
+    {"id":"demo-01","revision":2,"action":"update","places":["jammu"],"title":"Exercise • Strong winds","issued":"2026-03-27T03:00:00Z","expires":"2026-03-27T05:00:00Z"},
+    {"id":"demo-01","revision":3,"action":"cancel","places":[],"title":"Exercise • Strong winds","issued":"2026-03-27T04:00:00Z","expires":"2026-03-27T05:00:00Z"}
+  ],
+  "reports": [
+    {"id":"local-1","place":"srinagar","title":"Blossoms along the lake","text":"A local contributor reported early blossoms near Dal Lake this morning.","status":"approved","issued":"2026-03-27T03:45:00Z"},
+    {"id":"local-2","place":"jammu","title":"Clear skies over the Tawi","text":"A contributor shared a clear morning view of the Tawi river.","status":"approved","issued":"2026-03-27T04:00:00Z"},
+    {"id":"local-3","place":"jammu","title":"Unconfirmed report","text":"Pending verification","status":"pending","issued":"2026-03-27T04:15:00Z"}
+  ]
+}

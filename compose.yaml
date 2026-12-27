@@ -1,0 +1,13 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "127.0.0.1:8090:8090"
+  web:
+    build: apps/web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api

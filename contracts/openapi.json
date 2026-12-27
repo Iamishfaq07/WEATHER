@@ -1,0 +1,563 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Mausam JK \u2022 demo",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/weather/{place}/changes": {
+      "get": {
+        "summary": "Compare",
+        "operationId": "compare_weather__place__changes_get",
+        "parameters": [
+          {
+            "name": "place",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Place"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "summary": "Events",
+        "operationId": "events_events_get",
+        "parameters": [
+          {
+            "name": "place",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Place"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Report"
+                  },
+                  "title": "Response Events Events Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weather/{place}": {
+      "get": {
+        "summary": "Snapshot",
+        "operationId": "snapshot_weather__place__get",
+        "parameters": [
+          {
+            "name": "place",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Place"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Change": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "before": {
+            "type": "string",
+            "enum": [
+              "sunny",
+              "partly",
+              "cloudy",
+              "rain"
+            ],
+            "title": "Before"
+          },
+          "after": {
+            "type": "string",
+            "enum": [
+              "sunny",
+              "partly",
+              "cloudy",
+              "rain"
+            ],
+            "title": "After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time",
+          "before",
+          "after"
+        ],
+        "title": "Change"
+      },
+      "Comparison": {
+        "properties": {
+          "baseline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "comparison_unavailable"
+            ],
+            "title": "Status"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "type": "array",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseline",
+          "status",
+          "changes"
+        ],
+        "title": "Comparison"
+      },
+      "Day": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "low": {
+            "type": "integer",
+            "title": "Low"
+          },
+          "high": {
+            "type": "integer",
+            "title": "High"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "sunny",
+              "partly",
+              "cloudy",
+              "rain"
+            ],
+            "title": "Condition"
+          },
+          "precipitation_probability": {
+            "type": "integer",
+            "title": "Precipitation Probability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "low",
+          "high",
+          "condition",
+          "precipitation_probability"
+        ],
+        "title": "Day"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Hour": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "temperature": {
+            "type": "integer",
+            "title": "Temperature"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "sunny",
+              "partly",
+              "cloudy",
+              "rain"
+            ],
+            "title": "Condition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time",
+          "temperature",
+          "condition"
+        ],
+        "title": "Hour"
+      },
+      "Notice": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "issued": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Issued"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "issue",
+              "update",
+              "cancel"
+            ],
+            "title": "Action"
+          },
+          "places": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Places"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "revision",
+          "title",
+          "issued",
+          "expires",
+          "action",
+          "places"
+        ],
+        "title": "Notice"
+      },
+      "Report": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "issued": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Issued"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "issued",
+          "text"
+        ],
+        "title": "Report"
+      },
+      "Snapshot": {
+        "properties": {
+          "demo": {
+            "type": "boolean",
+            "const": true,
+            "title": "Demo",
+            "default": true
+          },
+          "place_id": {
+            "type": "string",
+            "title": "Place Id"
+          },
+          "division": {
+            "type": "string",
+            "title": "Division"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid Until"
+          },
+          "kind": {
+            "type": "string",
+            "const": "model_estimate",
+            "title": "Kind",
+            "default": "model_estimate"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id",
+            "default": "synthetic-v1"
+          },
+          "station_available": {
+            "type": "boolean",
+            "title": "Station Available",
+            "default": false
+          },
+          "feels": {
+            "type": "integer",
+            "title": "Feels"
+          },
+          "wind": {
+            "type": "integer",
+            "title": "Wind"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction"
+          },
+          "humidity": {
+            "type": "integer",
+            "title": "Humidity"
+          },
+          "visibility": {
+            "type": "integer",
+            "title": "Visibility"
+          },
+          "uv": {
+            "type": "integer",
+            "title": "Uv"
+          },
+          "hourly": {
+            "items": {
+              "$ref": "#/components/schemas/Hour"
+            },
+            "type": "array",
+            "title": "Hourly"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/Day"
+            },
+            "type": "array",
+            "title": "Daily"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/Comparison"
+          },
+          "exercise_history": {
+            "items": {
+              "$ref": "#/components/schemas/Notice"
+            },
+            "type": "array",
+            "title": "Exercise History"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/Report"
+            },
+            "type": "array",
+            "title": "Reports"
+          },
+          "warning_checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning Checked At"
+          },
+          "road_status": {
+            "type": "string",
+            "const": "unknown",
+            "title": "Road Status",
+            "default": "unknown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place_id",
+          "division",
+          "revision",
+          "as_of",
+          "valid_until",
+          "feels",
+          "wind",
+          "direction",
+          "humidity",
+          "visibility",
+          "uv",
+          "hourly",
+          "daily",
+          "comparison",
+          "exercise_history",
+          "reports"
+        ],
+        "title": "Snapshot"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

@@ -67,3 +67,7 @@ python apps/web/smoke.py
 This first slice exercises UI and data contracts ahead of M0 source approval. All provider integrations remain disabled. The fixture replay is in memory and does not ingest CAP or send notifications. There is no staff console, Android target, database, map, AI service or live feed yet. The generated landscape illustrations are decorative.
 
 Before a public pilot, verify provider rights and dated samples, implement durable intake and withdrawal handling, then validate freshness, permissions, connectivity and offline expiry on real devices. See [source status](docs/sources.md).
+
+## Contributors
+
+- [Ishfaq Ahmad Bhat](https://github.com/Iamishfaq07) (@Iamishfaq07) — project specification and product direction

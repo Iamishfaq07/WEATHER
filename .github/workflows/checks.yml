@@ -19,7 +19,7 @@ jobs:
       - run: |
           python -m backend.main
           npm run contract --prefix apps/web
-          git diff --exit-code -- apps/web/app/demo.json apps/web/app/api.d.ts contracts/openapi.json
+          git diff --exit-code -- apps/mobile/assets/demo.json apps/web/app/demo.json apps/web/app/api.d.ts contracts/openapi.json
       - run: npm run build --prefix apps/web
       - run: |
           python -m playwright install --with-deps chromium

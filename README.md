@@ -1,8 +1,12 @@
 # Mausam JK
 
-A mobile-friendly Next.js and FastAPI prototype for Srinagar and Jammu. **All weather, local reports and exercise notices are fictional.** The demo clock is fixed at 10 AM IST on 27 March 2026. Do not use the demo for travel or safety decisions.
+An [iPhone prototype](apps/mobile), Next.js web app and FastAPI demo service for Srinagar and Jammu. **All weather, local reports and exercise notices are fictional.** The demo clock is fixed at 10 AM IST on 27 March 2026. Do not use the demo for travel or safety decisions.
 
-## Run locally
+## iPhone app
+
+See [setup and screen previews](apps/mobile/README.md) and [iOS design research](docs/ios-design.md). The iOS client opens offline with the same versioned sample forecasts as the web app.
+
+## Run the web app locally
 
 With Docker Compose, run `docker compose up --build` and open http://localhost:3000. The API docs are at http://localhost:8090/docs.
 
@@ -60,6 +64,6 @@ python apps/web/smoke.py
 
 ## Scope
 
-This first slice exercises UI and data contracts ahead of M0 source approval. All provider integrations remain disabled. The fixture replay is in memory and does not ingest CAP or send notifications. There is no staff console, native Flutter client, database, map, AI service or live feed yet. The generated landscape illustrations are decorative.
+This first slice exercises UI and data contracts ahead of M0 source approval. All provider integrations remain disabled. The fixture replay is in memory and does not ingest CAP or send notifications. There is no staff console, Android target, database, map, AI service or live feed yet. The generated landscape illustrations are decorative.
 
 Before a public pilot, verify provider rights and dated samples, implement durable intake and withdrawal handling, then validate freshness, permissions, connectivity and offline expiry on real devices. See [source status](docs/sources.md).

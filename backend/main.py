@@ -164,3 +164,4 @@ if __name__ == '__main__':
     # Bundle the same public synthetic fixtures for static previews and cold starts.
     examples = {key: snapshot(key).model_dump(mode='json') for key in CITIES}
     (ROOT / 'apps/web/app/demo.json').write_text(json.dumps(examples, indent=2) + '\n')
+    (ROOT / 'apps/mobile/assets/demo.json').write_text(json.dumps(examples, indent=2) + '\n')

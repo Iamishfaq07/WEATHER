@@ -1,0 +1,29 @@
+name: iOS simulator
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build ios --simulator --debug
+      - run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app MausamJK-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MausamJK-Simulator
+          path: apps/mobile/MausamJK-Simulator.zip
+          if-no-files-found: error

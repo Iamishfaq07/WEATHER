@@ -1,0 +1,512 @@
+{
+  "srinagar": {
+    "demo": true,
+    "place_id": "srinagar",
+    "division": "Kashmir",
+    "revision": 2,
+    "as_of": "2026-03-27T04:30:00Z",
+    "valid_until": "2026-03-27T05:30:00Z",
+    "kind": "model_estimate",
+    "source_id": "synthetic-v1",
+    "station_available": false,
+    "feels": 17,
+    "wind": 8,
+    "direction": "NW",
+    "humidity": 62,
+    "visibility": 10,
+    "uv": 4,
+    "hourly": [
+      {
+        "time": "2026-03-27T04:30:00Z",
+        "temperature": 18,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T05:30:00Z",
+        "temperature": 19,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T06:30:00Z",
+        "temperature": 20,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T07:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T08:30:00Z",
+        "temperature": 22,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T09:30:00Z",
+        "temperature": 21,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T10:30:00Z",
+        "temperature": 20,
+        "condition": "cloudy"
+      },
+      {
+        "time": "2026-03-27T11:30:00Z",
+        "temperature": 18,
+        "condition": "cloudy"
+      },
+      {
+        "time": "2026-03-27T12:30:00Z",
+        "temperature": 16,
+        "condition": "rain"
+      },
+      {
+        "time": "2026-03-27T13:30:00Z",
+        "temperature": 15,
+        "condition": "rain"
+      },
+      {
+        "time": "2026-03-27T14:30:00Z",
+        "temperature": 14,
+        "condition": "cloudy"
+      },
+      {
+        "time": "2026-03-27T15:30:00Z",
+        "temperature": 13,
+        "condition": "cloudy"
+      },
+      {
+        "time": "2026-03-27T16:30:00Z",
+        "temperature": 13,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T17:30:00Z",
+        "temperature": 12,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T18:30:00Z",
+        "temperature": 11,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T19:30:00Z",
+        "temperature": 11,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T20:30:00Z",
+        "temperature": 10,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T21:30:00Z",
+        "temperature": 10,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T22:30:00Z",
+        "temperature": 9,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T23:30:00Z",
+        "temperature": 9,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-28T00:30:00Z",
+        "temperature": 11,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-28T01:30:00Z",
+        "temperature": 13,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-28T02:30:00Z",
+        "temperature": 15,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-28T03:30:00Z",
+        "temperature": 17,
+        "condition": "partly"
+      }
+    ],
+    "daily": [
+      {
+        "start": "2026-03-26T18:30:00Z",
+        "low": 9,
+        "high": 22,
+        "condition": "partly",
+        "precipitation_probability": 40
+      },
+      {
+        "start": "2026-03-27T18:30:00Z",
+        "low": 9,
+        "high": 21,
+        "condition": "sunny",
+        "precipitation_probability": 5
+      },
+      {
+        "start": "2026-03-28T18:30:00Z",
+        "low": 10,
+        "high": 20,
+        "condition": "cloudy",
+        "precipitation_probability": 25
+      },
+      {
+        "start": "2026-03-29T18:30:00Z",
+        "low": 8,
+        "high": 17,
+        "condition": "rain",
+        "precipitation_probability": 80
+      },
+      {
+        "start": "2026-03-30T18:30:00Z",
+        "low": 7,
+        "high": 16,
+        "condition": "rain",
+        "precipitation_probability": 65
+      },
+      {
+        "start": "2026-03-31T18:30:00Z",
+        "low": 8,
+        "high": 19,
+        "condition": "partly",
+        "precipitation_probability": 15
+      },
+      {
+        "start": "2026-04-01T18:30:00Z",
+        "low": 10,
+        "high": 22,
+        "condition": "sunny",
+        "precipitation_probability": 5
+      }
+    ],
+    "comparison": {
+      "baseline": "2026-03-27T01:30:00Z",
+      "status": "available",
+      "changes": [
+        {
+          "time": "2026-03-27T12:30:00Z",
+          "before": "cloudy",
+          "after": "rain"
+        },
+        {
+          "time": "2026-03-27T13:30:00Z",
+          "before": "cloudy",
+          "after": "rain"
+        },
+        {
+          "time": "2026-03-27T14:30:00Z",
+          "before": "rain",
+          "after": "cloudy"
+        },
+        {
+          "time": "2026-03-27T15:30:00Z",
+          "before": "rain",
+          "after": "cloudy"
+        }
+      ]
+    },
+    "exercise_history": [
+      {
+        "id": "demo-01",
+        "revision": 1,
+        "title": "Exercise \u2022 Strong winds",
+        "issued": "2026-03-27T02:00:00Z",
+        "expires": "2026-03-27T05:00:00Z",
+        "action": "issue",
+        "places": [
+          "srinagar",
+          "jammu"
+        ]
+      },
+      {
+        "id": "demo-01",
+        "revision": 2,
+        "title": "Exercise \u2022 Strong winds",
+        "issued": "2026-03-27T03:00:00Z",
+        "expires": "2026-03-27T05:00:00Z",
+        "action": "update",
+        "places": [
+          "jammu"
+        ]
+      },
+      {
+        "id": "demo-01",
+        "revision": 3,
+        "title": "Exercise \u2022 Strong winds",
+        "issued": "2026-03-27T04:00:00Z",
+        "expires": "2026-03-27T05:00:00Z",
+        "action": "cancel",
+        "places": []
+      }
+    ],
+    "reports": [
+      {
+        "id": "local-1",
+        "title": "Blossoms along the lake",
+        "issued": "2026-03-27T03:45:00Z",
+        "text": "A local contributor reported early blossoms near Dal Lake this morning."
+      }
+    ],
+    "warning_checked_at": null,
+    "road_status": "unknown"
+  },
+  "jammu": {
+    "demo": true,
+    "place_id": "jammu",
+    "division": "Jammu",
+    "revision": 2,
+    "as_of": "2026-03-27T04:30:00Z",
+    "valid_until": "2026-03-27T05:30:00Z",
+    "kind": "model_estimate",
+    "source_id": "synthetic-v1",
+    "station_available": false,
+    "feels": 28,
+    "wind": 12,
+    "direction": "W",
+    "humidity": 41,
+    "visibility": 12,
+    "uv": 6,
+    "hourly": [
+      {
+        "time": "2026-03-27T04:30:00Z",
+        "temperature": 27,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T05:30:00Z",
+        "temperature": 29,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T06:30:00Z",
+        "temperature": 30,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T07:30:00Z",
+        "temperature": 31,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T08:30:00Z",
+        "temperature": 32,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T09:30:00Z",
+        "temperature": 32,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T10:30:00Z",
+        "temperature": 31,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T11:30:00Z",
+        "temperature": 29,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T12:30:00Z",
+        "temperature": 27,
+        "condition": "cloudy"
+      },
+      {
+        "time": "2026-03-27T13:30:00Z",
+        "temperature": 26,
+        "condition": "cloudy"
+      },
+      {
+        "time": "2026-03-27T14:30:00Z",
+        "temperature": 25,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T15:30:00Z",
+        "temperature": 24,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-27T16:30:00Z",
+        "temperature": 23,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T17:30:00Z",
+        "temperature": 22,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T18:30:00Z",
+        "temperature": 22,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T19:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T20:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T21:30:00Z",
+        "temperature": 20,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T22:30:00Z",
+        "temperature": 19,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-27T23:30:00Z",
+        "temperature": 19,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-28T00:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-28T01:30:00Z",
+        "temperature": 23,
+        "condition": "sunny"
+      },
+      {
+        "time": "2026-03-28T02:30:00Z",
+        "temperature": 25,
+        "condition": "partly"
+      },
+      {
+        "time": "2026-03-28T03:30:00Z",
+        "temperature": 27,
+        "condition": "partly"
+      }
+    ],
+    "daily": [
+      {
+        "start": "2026-03-26T18:30:00Z",
+        "low": 18,
+        "high": 32,
+        "condition": "sunny",
+        "precipitation_probability": 10
+      },
+      {
+        "start": "2026-03-27T18:30:00Z",
+        "low": 19,
+        "high": 33,
+        "condition": "partly",
+        "precipitation_probability": 15
+      },
+      {
+        "start": "2026-03-28T18:30:00Z",
+        "low": 19,
+        "high": 34,
+        "condition": "sunny",
+        "precipitation_probability": 5
+      },
+      {
+        "start": "2026-03-29T18:30:00Z",
+        "low": 20,
+        "high": 32,
+        "condition": "cloudy",
+        "precipitation_probability": 25
+      },
+      {
+        "start": "2026-03-30T18:30:00Z",
+        "low": 18,
+        "high": 30,
+        "condition": "rain",
+        "precipitation_probability": 55
+      },
+      {
+        "start": "2026-03-31T18:30:00Z",
+        "low": 17,
+        "high": 31,
+        "condition": "partly",
+        "precipitation_probability": 10
+      },
+      {
+        "start": "2026-04-01T18:30:00Z",
+        "low": 19,
+        "high": 33,
+        "condition": "sunny",
+        "precipitation_probability": 0
+      }
+    ],
+    "comparison": {
+      "baseline": "2026-03-27T01:30:00Z",
+      "status": "available",
+      "changes": [
+        {
+          "time": "2026-03-27T12:30:00Z",
+          "before": "rain",
+          "after": "cloudy"
+        },
+        {
+          "time": "2026-03-27T13:30:00Z",
+          "before": "rain",
+          "after": "cloudy"
+        }
+      ]
+    },
+    "exercise_history": [
+      {
+        "id": "demo-01",
+        "revision": 1,
+        "title": "Exercise \u2022 Strong winds",
+        "issued": "2026-03-27T02:00:00Z",
+        "expires": "2026-03-27T05:00:00Z",
+        "action": "issue",
+        "places": [
+          "srinagar",
+          "jammu"
+        ]
+      },
+      {
+        "id": "demo-01",
+        "revision": 2,
+        "title": "Exercise \u2022 Strong winds",
+        "issued": "2026-03-27T03:00:00Z",
+        "expires": "2026-03-27T05:00:00Z",
+        "action": "update",
+        "places": [
+          "jammu"
+        ]
+      },
+      {
+        "id": "demo-01",
+        "revision": 3,
+        "title": "Exercise \u2022 Strong winds",
+        "issued": "2026-03-27T04:00:00Z",
+        "expires": "2026-03-27T05:00:00Z",
+        "action": "cancel",
+        "places": []
+      }
+    ],
+    "reports": [
+      {
+        "id": "local-2",
+        "title": "Clear skies over the Tawi",
+        "issued": "2026-03-27T04:00:00Z",
+        "text": "A contributor shared a clear morning view of the Tawi river."
+      }
+    ],
+    "warning_checked_at": null,
+    "road_status": "unknown"
+  }
+}

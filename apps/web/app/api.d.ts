@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/pilot/weather/{place}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Weather */
+        get: operations["read_weather_pilot_weather__place__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/weather/{place}/changes": {
         parameters: {
             query?: never;
@@ -108,6 +125,90 @@ export interface components {
             /** Precipitation Probability */
             precipitation_probability: number;
         };
+        /** Estimate */
+        Estimate: {
+            /**
+             * Place Id
+             * @enum {string}
+             */
+            place_id: "srinagar" | "jammu";
+            /**
+             * Demo
+             * @default false
+             * @constant
+             */
+            demo: false;
+            /**
+             * Source Id
+             * @default open-meteo-blend-v1
+             * @constant
+             */
+            source_id: "open-meteo-blend-v1";
+            /**
+             * Kind
+             * @default model_estimate
+             * @constant
+             */
+            kind: "model_estimate";
+            /**
+             * Attribution
+             * @default Open-Meteo • CC BY 4.0 • rounded and grouped
+             */
+            attribution: string;
+            /**
+             * Source Url
+             * @default https://open-meteo.com/
+             */
+            source_url: string;
+            /**
+             * License Url
+             * @default https://creativecommons.org/licenses/by/4.0/
+             */
+            license_url: string;
+            /** Requested Point */
+            requested_point: [
+                number,
+                number
+            ];
+            /** Grid Point */
+            grid_point: [
+                number,
+                number
+            ];
+            /** Elevation M */
+            elevation_m: number;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /**
+             * Valid Until
+             * Format: date-time
+             */
+            valid_until: string;
+            /** Feels */
+            feels: number;
+            /** Humidity */
+            humidity: number;
+            /** Wind */
+            wind: number;
+            /** Direction */
+            direction: string;
+            /** Visibility */
+            visibility: number;
+            /** Uv */
+            uv: number;
+            /** Hourly */
+            hourly: components["schemas"]["PilotHour"][];
+            /** Daily */
+            daily: components["schemas"]["PilotDay"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -153,6 +254,40 @@ export interface components {
             action: "issue" | "update" | "cancel";
             /** Places */
             places: string[];
+        };
+        /** PilotDay */
+        PilotDay: {
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Condition */
+            condition: string;
+            /** Precipitation Probability */
+            precipitation_probability: number;
+        };
+        /** PilotHour */
+        PilotHour: {
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            /** Temperature */
+            temperature: number;
+            /** Condition */
+            condition: string;
+            /** Code */
+            code: number;
+            /** Night */
+            night: boolean;
+            /** Probability */
+            probability: number;
         };
         /** Report */
         Report: {
@@ -256,6 +391,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    read_weather_pilot_weather__place__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Estimate"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     compare_weather__place__changes_get: {
         parameters: {
             query?: {

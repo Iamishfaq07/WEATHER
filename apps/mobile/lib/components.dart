@@ -35,6 +35,31 @@ class SymbolView extends StatelessWidget {
         dimension: size,
         child: switch (sky) {
           Sky.sunny => sun,
+          Sky.fog => Icon(
+            CupertinoIcons.cloud_fog_fill,
+            size: size,
+            color: white,
+          ),
+          Sky.snow => Icon(
+            CupertinoIcons.cloud_snow_fill,
+            size: size,
+            color: white,
+          ),
+          Sky.drizzle => Icon(
+            CupertinoIcons.cloud_drizzle_fill,
+            size: size,
+            color: aqua,
+          ),
+          Sky.freezing => Icon(
+            CupertinoIcons.cloud_sleet_fill,
+            size: size,
+            color: aqua,
+          ),
+          Sky.storm => Icon(
+            CupertinoIcons.cloud_bolt_fill,
+            size: size,
+            color: yellow,
+          ),
           Sky.partly => Stack(
             children: [
               Positioned(top: 0, right: 0, child: sun),

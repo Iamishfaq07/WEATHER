@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'components.dart';
+import 'hour_chart.dart';
 import 'weather.dart';
 
 class Dashboard extends StatelessWidget {
@@ -23,22 +24,39 @@ class Dashboard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Tap(
-                  onTap: () => details(context, 'Forecast changes', [
-                    'Sample forecasts for ${date(data.asOf)}\n${clock(data.baseline)} → ${clock(data.asOf)}',
-                    for (final c in data.changes)
-                      '${hour(ist(c['time']))} · ${Sky.values.byName(c['before']).label} → ${Sky.values.byName(c['after']).label}',
-                  ]),
+                  onTap: () => details(
+                    context,
+                    data.baseline == null
+                        ? 'Hourly forecast'
+                        : 'Forecast changes',
+                    [
+                      if (data.baseline == null) 'Open-Meteo · Hourly estimates in IST. No earlier matching forecast on this device.',
+                      if (!data.demo && data.baseline != null)
+                        'Compared with the forecast saved on ${date(data.baseline!)} at ${clock(data.baseline!)}.',
+                      if (data.demo)
+                        'Sample forecasts for ${date(data.asOf)}\n${clock(data.baseline!)} → ${clock(data.asOf)}',
+                      for (final c in data.changes)
+                        '${data.demo ? '' : '${weekdays[ist(c['time']).weekday - 1].substring(0, 3)} '}${hour(ist(c['time']))} · ${Sky.values.byName(c['before']).label} → ${Sky.values.byName(c['after']).label}',
+                    ],
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 9),
                     child: Row(
                       children: [
-                        Icon(
-                          data.hours.any((h) => h.sky == Sky.rain)
-                              ? CupertinoIcons.cloud_rain_fill
-                              : CupertinoIcons.cloud_fill,
-                          color: aqua,
-                          size: 25,
-                        ),
+                        if (!data.demo)
+                          const Icon(
+                            CupertinoIcons.clock,
+                            color: aqua,
+                            size: 23,
+                          )
+                        else
+                          Icon(
+                            data.hours.any((h) => h.sky == Sky.rain)
+                                ? CupertinoIcons.cloud_rain_fill
+                                : CupertinoIcons.cloud_fill,
+                            color: aqua,
+                            size: 25,
+                          ),
                         const SizedBox(width: 11),
                         Expanded(
                           child: Text(
@@ -77,17 +95,13 @@ class Dashboard extends StatelessWidget {
                       width: hourWidth,
                       child: Tap(
                         label:
-                            '${i == 0 ? 'Now' : hour(h.time)}, ${h.sky.describe(h.night)}, ${temp(h.temperature)}',
-                        onTap: () => details(context, clock(h.time), [
-                          '${weekdays[h.time.weekday - 1]}, ${date(h.time)}',
-                          '${h.sky.describe(h.night)} · ${temp(h.temperature)}',
-                          'Hourly demo forecast for ${data.city}',
-                        ]),
+                            '${i == 0 ? data.firstLabel : hour(h.time)}, ${h.sky.describe(h.night)}, ${temp(h.temperature)}',
+                        onTap: () => showHours(context, data, temp, i),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             Text(
-                              i == 0 ? 'Now' : hour(h.time),
+                              i == 0 ? data.firstLabel : hour(h.time),
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
@@ -125,7 +139,9 @@ class Dashboard extends StatelessWidget {
                     date(d.date),
                     d.sky.label,
                     'High ${temp(d.high)} · Low ${temp(d.low)}',
-                    '${d.rain}% chance of precipitation',
+                    data.demo
+                        ? '${d.rain}% chance of precipitation'
+                        : 'Peak hourly precipitation probability: ${d.rain}%',
                   ]),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -163,7 +179,7 @@ class Dashboard extends StatelessWidget {
                                 flex: 3,
                                 child: Text(
                                   i == 0
-                                      ? 'Today'
+                                      ? data.dayLabel
                                       : weekdays[d.date.weekday - 1].substring(
                                           0,
                                           3,
@@ -240,7 +256,13 @@ class Dashboard extends StatelessWidget {
                 ('Humidity', '${data.humidity}%', CupertinoIcons.drop_fill),
                 (
                   'UV index',
-                  '${data.uv} · ${data.uv < 6 ? 'Moderate' : 'High'}',
+                  '${data.uv} · ${switch (data.uv) {
+                    <= 2 => 'Low',
+                    <= 5 => 'Moderate',
+                    <= 7 => 'High',
+                    <= 10 => 'Very high',
+                    _ => 'Extreme',
+                  }}',
                   CupertinoIcons.sun_max,
                 ),
                 ('Visibility', '${data.visibility} km', CupertinoIcons.eye),

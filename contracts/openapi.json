@@ -5,6 +5,45 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/pilot/weather/{place}": {
+      "get": {
+        "summary": "Read Weather",
+        "operationId": "read_weather_pilot_weather__place__get",
+        "parameters": [
+          {
+            "name": "place",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Place"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estimate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/weather/{place}/changes": {
       "get": {
         "summary": "Compare",
@@ -259,6 +298,159 @@
         ],
         "title": "Day"
       },
+      "Estimate": {
+        "properties": {
+          "place_id": {
+            "type": "string",
+            "enum": [
+              "srinagar",
+              "jammu"
+            ],
+            "title": "Place Id"
+          },
+          "demo": {
+            "type": "boolean",
+            "const": false,
+            "title": "Demo",
+            "default": false
+          },
+          "source_id": {
+            "type": "string",
+            "const": "open-meteo-blend-v1",
+            "title": "Source Id",
+            "default": "open-meteo-blend-v1"
+          },
+          "kind": {
+            "type": "string",
+            "const": "model_estimate",
+            "title": "Kind",
+            "default": "model_estimate"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "default": "Open-Meteo \u2022 CC BY 4.0 \u2022 rounded and grouped"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url",
+            "default": "https://open-meteo.com/"
+          },
+          "license_url": {
+            "type": "string",
+            "title": "License Url",
+            "default": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "requested_point": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Requested Point"
+          },
+          "grid_point": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Grid Point"
+          },
+          "elevation_m": {
+            "type": "number",
+            "title": "Elevation M"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid Until"
+          },
+          "feels": {
+            "type": "integer",
+            "title": "Feels"
+          },
+          "humidity": {
+            "type": "integer",
+            "title": "Humidity"
+          },
+          "wind": {
+            "type": "integer",
+            "title": "Wind"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction"
+          },
+          "visibility": {
+            "type": "number",
+            "title": "Visibility"
+          },
+          "uv": {
+            "type": "integer",
+            "title": "Uv"
+          },
+          "hourly": {
+            "items": {
+              "$ref": "#/components/schemas/PilotHour"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "minItems": 24,
+            "title": "Hourly"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/PilotDay"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 7,
+            "title": "Daily"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place_id",
+          "requested_point",
+          "grid_point",
+          "elevation_m",
+          "retrieved_at",
+          "as_of",
+          "valid_until",
+          "feels",
+          "humidity",
+          "wind",
+          "direction",
+          "visibility",
+          "uv",
+          "hourly",
+          "daily"
+        ],
+        "title": "Estimate"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -354,6 +546,79 @@
           "places"
         ],
         "title": "Notice"
+      },
+      "PilotDay": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "low": {
+            "type": "integer",
+            "title": "Low"
+          },
+          "high": {
+            "type": "integer",
+            "title": "High"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "precipitation_probability": {
+            "type": "integer",
+            "title": "Precipitation Probability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "low",
+          "high",
+          "condition",
+          "precipitation_probability"
+        ],
+        "title": "PilotDay"
+      },
+      "PilotHour": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "temperature": {
+            "type": "integer",
+            "title": "Temperature"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "code": {
+            "type": "integer",
+            "title": "Code"
+          },
+          "night": {
+            "type": "boolean",
+            "title": "Night"
+          },
+          "probability": {
+            "type": "integer",
+            "title": "Probability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time",
+          "temperature",
+          "condition",
+          "code",
+          "night",
+          "probability"
+        ],
+        "title": "PilotHour"
       },
       "Report": {
         "properties": {

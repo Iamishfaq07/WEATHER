@@ -7,3 +7,4 @@ __pycache__/
 *.pyc
 *.tsbuildinfo
 apps/web/next-env.d.ts
+.pilot/

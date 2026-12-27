@@ -1,4 +1,4 @@
-"""Local fixture service. All times and lifecycle transitions use a frozen demo clock."""
+"""Mausam JK demo service and read-only private forecast pilot."""
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -6,12 +6,14 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from backend.pilot import router as pilot_router
 
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = json.loads((ROOT / 'fixtures/cities.json').read_text())
 REPLAY = json.loads((ROOT / 'fixtures/replay.json').read_text())
 NOW = datetime.fromisoformat('2026-03-27T04:30:00Z')
 app = FastAPI(title='Mausam JK • demo', version='0.1.0')
+app.include_router(pilot_router)
 Condition = Literal['sunny', 'partly', 'cloudy', 'rain']
 
 

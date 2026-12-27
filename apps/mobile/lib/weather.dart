@@ -43,7 +43,12 @@ enum Sky {
   sunny('Sunny'),
   partly('Partly cloudy'),
   cloudy('Cloudy'),
-  rain('Rain');
+  rain('Rain'),
+  snow('Snow'),
+  fog('Fog'),
+  drizzle('Drizzle'),
+  freezing('Freezing precipitation'),
+  storm('Thunderstorm');
 
   final String label;
   const Sky(this.label);
@@ -54,11 +59,15 @@ class Hour {
   Hour(Json j)
     : time = ist(j['time']),
       temperature = j['temperature'],
+      probability = j['probability'],
+      daylightNight = j['night'],
       sky = Sky.values.byName(j['condition']);
   final DateTime time;
   final int temperature;
   final Sky sky;
-  bool get night => time.hour >= 19 || time.hour < 6;
+  final int? probability;
+  final bool? daylightNight;
+  bool get night => daylightNight ?? (time.hour >= 19 || time.hour < 6);
 }
 
 class Day {
@@ -74,38 +83,105 @@ class Day {
 }
 
 class Forecast {
-  Forecast(Json j)
+  Forecast(Json j, {Forecast? previous})
     : id = j['place_id'],
+      demo = j['demo'],
+      elevation = j['elevation_m'],
+      retrieved = j['retrieved_at'] == null ? null : ist(j['retrieved_at']),
       asOf = ist(j['as_of']),
       expires = ist(j['valid_until']),
       hours = (j['hourly'] as List).map((v) => Hour(v)).toList(),
       days = (j['daily'] as List).map((v) => Day(v)).toList(),
-      changes = (j['comparison']['changes'] as List).cast<Json>(),
-      baseline = ist(j['comparison']['baseline']),
-      reports = (j['reports'] as List).cast<Json>(),
-      history = (j['exercise_history'] as List).cast<Json>(),
+      changes = j['demo']
+          ? (j['comparison']['changes'] as List).cast<Json>()
+          : [],
+      baseline = j['demo'] ? ist(j['comparison']['baseline']) : null,
+      reports = j['demo'] ? (j['reports'] as List).cast<Json>() : [],
+      history = j['demo'] ? (j['exercise_history'] as List).cast<Json>() : [],
       humidity = j['humidity'],
       wind = j['wind'],
       direction = j['direction'],
       feels = j['feels'],
       uv = j['uv'],
       visibility = j['visibility'] {
-    if (j['demo'] != true ||
-        !places.contains(id) ||
-        hours.length != 24 ||
-        days.length != 7) {
-      throw const FormatException('Expected a complete pilot example');
+    if (!places.contains(id) || hours.length != 24 || days.length != 7) {
+      throw const FormatException('Incomplete city forecast');
+    }
+    if (demo) return;
+    if (j['source_id'] != 'open-meteo-blend-v1' ||
+        j['kind'] != 'model_estimate' ||
+        retrieved == null ||
+        retrieved!.isBefore(asOf) ||
+        !retrieved!.isBefore(expires) ||
+        expires.difference(asOf) != const Duration(hours: 1)) {
+      throw const FormatException('Invalid model metadata');
+    }
+    for (final (i, h) in hours.indexed) {
+      if (h.time != asOf.add(Duration(hours: i)) ||
+          h.probability == null ||
+          h.probability! < 0 ||
+          h.probability! > 100 ||
+          h.daylightNight == null) {
+        throw const FormatException('Incomplete hourly forecast');
+      }
+    }
+    for (final (i, d) in days.indexed) {
+      if (d.date != DateTime.utc(asOf.year, asOf.month, asOf.day + i) ||
+          d.low > d.high ||
+          d.rain < 0 ||
+          d.rain > 100) {
+        throw const FormatException('Invalid daily forecast');
+      }
+    }
+    if (previous == null ||
+        previous.demo ||
+        previous.id != id ||
+        previous.elevation != elevation ||
+        !previous.retrieved!.isBefore(retrieved!)) {
+      return;
+    }
+    final old = {for (final h in previous.hours) h.time: h};
+    for (final (i, h) in hours.indexed) {
+      final before = old[h.time];
+      if (before == null) continue;
+      baseline = previous.retrieved;
+      if (before.sky == h.sky) continue;
+      changes.add({
+        'time': j['hourly'][i]['time'],
+        'before': before.sky.name,
+        'after': h.sky.name,
+      });
     }
   }
+  final bool demo;
+  final num? elevation;
+  final DateTime? retrieved;
+  DateTime? baseline;
+  bool get expired =>
+      !demo &&
+      !DateTime.now()
+          .toUtc()
+          .add(const Duration(hours: 5, minutes: 30))
+          .isBefore(expires);
+  String get firstLabel => expired ? hour(asOf) : 'Now';
+  String get dayLabel =>
+      expired ? weekdays[asOf.weekday - 1].substring(0, 3) : 'Today';
   final String id, direction;
-  final DateTime asOf, expires, baseline;
-  final int humidity, wind, feels, uv, visibility;
+  final DateTime asOf, expires;
+  final int humidity, wind, feels, uv;
+  final num visibility;
   final List<Hour> hours;
   final List<Day> days;
   final List<Json> changes, reports, history;
   String get city => titleCase(id);
   String get summary {
-    if (changes.isEmpty) return 'No changes in the overlapping hours.';
+    if (baseline == null) return 'Hourly forecast · ${date(asOf)}';
+    if (changes.isEmpty) return 'No condition changes for matching hours.';
+    if (!demo) {
+      final first = changes.first;
+      final time = ist(first['time']);
+      return '${weekdays[time.weekday - 1].substring(0, 3)} ${hour(time)} · ${Sky.values.byName(first['before']).label} → ${Sky.values.byName(first['after']).label}';
+    }
     final added = changes.where((c) => c['after'] == 'rain');
     final gone = changes.where((c) => c['before'] == 'rain');
     if (added.isNotEmpty && gone.isNotEmpty) {

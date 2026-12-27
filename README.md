@@ -1,10 +1,10 @@
 # Mausam JK
 
-An [iPhone prototype](apps/mobile), Next.js web app and FastAPI demo service for Srinagar and Jammu. **All weather, local reports and exercise notices are fictional.** The demo clock is fixed at 10 AM IST on 27 March 2026. Do not use the demo for travel or safety decisions.
+An [iPhone prototype](apps/mobile), Next.js web app and FastAPI demo service for Srinagar and Jammu. **The default demo uses fictional weather, reports and exercise notices.** The demo clock is fixed at 10 AM IST on 27 March 2026. Do not use the demo for travel or safety decisions.
 
 ## iPhone app
 
-See [setup and screen previews](apps/mobile/README.md) and [iOS design research](docs/ios-design.md). The iOS client opens offline with the same versioned sample forecasts as the web app.
+See [setup and screen previews](apps/mobile/README.md) and [iOS design research](docs/ios-design.md). The iOS client opens offline with the same versioned sample forecasts as the web app. The [opt-in private pilot](apps/mobile/README.md#private-forecast-pilot) adds two-city Open-Meteo forecasts and interactive hourly charts.
 
 ## Run the web app locally
 
@@ -64,7 +64,7 @@ python apps/web/smoke.py
 
 ## Scope
 
-This first slice exercises UI and data contracts ahead of M0 source approval. All provider integrations remain disabled. The fixture replay is in memory and does not ingest CAP or send notifications. There is no staff console, Android target, database, map, AI service or live feed yet. The generated landscape illustrations are decorative.
+This first slice exercises UI and data contracts ahead of M0 source approval. Open-Meteo evaluation requires a separate worker. Official sources remain links only. The fixture replay is in memory and does not ingest CAP or send notifications. There is no staff console, Android target, database, map, AI service or live warning feed yet. The generated landscape illustrations are decorative.
 
 Before a public pilot, verify provider rights and dated samples, implement durable intake and withdrawal handling, then validate freshness, permissions, connectivity and offline expiry on real devices. See [source status](docs/sources.md).
 

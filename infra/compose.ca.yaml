@@ -1,0 +1,11 @@
+# Optional build-time CA bundle for machines behind a trusted HTTPS proxy.
+services:
+  api:
+    build:
+      secrets: [ca_bundle]
+  web:
+    build:
+      secrets: [ca_bundle]
+secrets:
+  ca_bundle:
+    file: ${CA_BUNDLE:?Set CA_BUNDLE to the absolute path of your trusted PEM bundle}

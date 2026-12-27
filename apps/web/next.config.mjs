@@ -1,4 +1,5 @@
 export default {
+  output: process.env.STANDALONE === "1" ? "standalone" : undefined,
   env: { NEXT_PUBLIC_SHELL_ID: String(Date.now()) },
   devIndicators: false,
   async rewrites() {

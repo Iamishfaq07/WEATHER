@@ -6,6 +6,12 @@ A mobile-friendly Next.js and FastAPI prototype for Srinagar and Jammu. **All we
 
 With Docker Compose, run `docker compose up --build` and open http://localhost:3000. The API docs are at http://localhost:8090/docs.
 
+If a trusted network proxy signs package downloads, supply the host's trusted CA bundle at build time. The optional override mounts it as a build secret. Adjust the path for your system.
+
+```sh
+CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt docker compose -f compose.yaml -f infra/compose.ca.yaml up --build
+```
+
 Or use Python 3.12 and Node 24. From the repository root, start the API in one terminal.
 
 ```sh

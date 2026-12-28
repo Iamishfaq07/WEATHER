@@ -112,7 +112,7 @@ class ForecastHeader extends StatelessWidget {
                 ),
                 if (!missing)
                   Text(
-                    '·  ${weekdays[time.weekday - 1].substring(0, 3)}, ${time.day} ${months[time.month - 1]}  ·  ${hour(time)} IST',
+                    '${compact ? '' : '·  '}${weekdays[time.weekday - 1].substring(0, 3)}, ${time.day} ${months[time.month - 1]}  ·  ${hour(time)} IST',
                     style: const TextStyle(
                       color: secondary,
                       fontSize: 14,

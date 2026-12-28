@@ -74,6 +74,11 @@ class _Atmosphere extends StatelessWidget {
       Sky.drizzle => (0xff355574, 0xff91b2c4),
       Sky.rain || Sky.freezing => (0xff102d4a, 0xff6291ad),
     };
+    // With larger type the issue time and temperature can span the sun.
+    final shadeHeader =
+        !wallpaper &&
+        (MediaQuery.highContrastOf(context) ||
+            MediaQuery.textScalerOf(context).scale(16) > 19);
     final particles = switch (sky) {
       Sky.sunny || Sky.partly || Sky.cloudy => false,
       _ => true,
@@ -178,6 +183,21 @@ class _Atmosphere extends StatelessWidget {
                 ),
               if (open && !sunbreak)
                 CustomPaint(painter: _Celestial(night, clear, wallpaper)),
+              if (shadeHeader)
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x32062344),
+                        Color(0xa6062344),
+                        Color(0x00062344),
+                      ],
+                      stops: [0, .25, .65],
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

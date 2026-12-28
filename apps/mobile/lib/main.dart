@@ -16,6 +16,8 @@ import 'companion.dart';
 import 'weather.dart';
 import 'dashboard.dart';
 import 'forecast_header.dart';
+import 'sky_dial.dart';
+import 'hour_chart.dart';
 import 'location_sheet.dart';
 
 Future<void> main() async {
@@ -63,6 +65,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   late bool fahrenheit = widget.prefs.getBool('fahrenheit') ?? false;
   int tab = 0;
   Hour? preview;
+  final scroll = ScrollController(keepScrollOffset: false);
   final forecasts = <String, Forecast>{};
   final pending = <String>{}, failed = <String>{};
   Timer? timer;
@@ -96,6 +99,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    scroll.dispose();
     timer?.cancel();
     super.dispose();
   }
@@ -116,6 +120,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       if (!mounted) return;
       if (forecasts[city]?.retrieved != result.retrieved) {
         forecasts[city] = result;
+        if (city == id) preview = null;
       }
       failed.remove(city);
       if (city == id) publish();
@@ -142,7 +147,11 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       ),
     );
     if (next != null && mounted) {
-      setState(() => index = next);
+      setState(() {
+        if (next != index && scroll.hasClients) scroll.jumpTo(0);
+        index = next;
+        preview = null;
+      });
       publish();
       refresh();
       await widget.prefs.setString('place', data.id);
@@ -192,9 +201,12 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final displayed = preview ?? data.hours.first;
-    final size = MediaQuery.sizeOf(context);
+
     final safe = MediaQuery.paddingOf(context);
-    final height = size.height;
+    void choose(Hour? h) {
+      if (mounted) setState(() => preview = h);
+    }
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: CupertinoPageScaffold(
@@ -202,13 +214,31 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           fit: StackFit.expand,
           children: [
             WeatherSky(missing || data.expired ? null : displayed),
-            if (tab != 0) const ColoredBox(color: Color(0x58032240)),
+            if (tab != 0)
+              const ColoredBox(color: Color(0x58032240))
+            else
+              ListenableBuilder(
+                listenable: scroll,
+                builder: (context, _) {
+                  final offset = scroll.hasClients
+                      ? scroll.positions.last.pixels
+                      : 0.0;
+                  return IgnorePointer(
+                    child: ColoredBox(
+                      color: navy.withValues(
+                        alpha: (offset / 370).clamp(0, .83),
+                      ),
+                    ),
+                  );
+                },
+              ),
             SafeArea(
               bottom: false,
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 620),
                   child: ListView(
+                    controller: scroll,
                     key: ValueKey('${data.id}-$tab'),
                     padding: EdgeInsets.fromLTRB(16, 4, 16, 112 + safe.bottom),
                     children: [
@@ -247,61 +277,52 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                           ),
                         ),
                       ] else if (tab == 0) ...[
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: (height * .425 - safe.top - 98).clamp(
-                              188,
-                              306,
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Reading(data, temp, preview),
-                              if (pilot)
-                                Tap(
-                                  onTap: refresh,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xa0092748),
-                                      borderRadius: BorderRadius.circular(18),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            pending.contains(id)
-                                                ? 'Refreshing…'
-                                                : '${data.expired
-                                                      ? 'Expired · ${date(data.asOf)}'
-                                                      : failed.contains(id)
-                                                      ? 'Saved estimate'
-                                                      : 'Open-Meteo estimate'} · ${clock(data.asOf)}',
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        const Icon(
-                                          CupertinoIcons.refresh,
-                                          size: 15,
-                                        ),
-                                      ],
+                        SkyDial(
+                          data,
+                          temp,
+                          preview,
+                          choose: choose,
+                          open: (i) =>
+                              showHours(context, data, temp, i, choose),
+                        ),
+                        const SizedBox(height: 20),
+                        if (pilot)
+                          Tap(
+                            onTap: refresh,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xa0092748),
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      pending.contains(id)
+                                          ? 'Refreshing…'
+                                          : '${data.expired
+                                                ? 'Expired · ${date(data.asOf)}'
+                                                : failed.contains(id)
+                                                ? 'Saved estimate'
+                                                : 'Open-Meteo estimate'} · ${clock(data.asOf)}',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              const SizedBox(height: 18),
-                            ],
+                                  const SizedBox(width: 6),
+                                  const Icon(CupertinoIcons.refresh, size: 15),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
                         if (pilot && failed.contains(id))
                           const Panel(
                             child: Text(
@@ -309,11 +330,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                             ),
                           ),
                         Dashboard(
+                          preview: preview,
                           data,
                           temp,
-                          onPreview: (hour) {
-                            if (mounted) setState(() => preview = hour);
-                          },
+                          onPreview: choose,
                         ),
                       ] else ...[
                         const SizedBox(height: 24),
@@ -360,15 +380,15 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               bottom: 0,
               left: 0,
               right: 0,
-              height: safe.bottom + 103,
+              height: safe.bottom + 105,
               child: const IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x00061930), Color(0xf7061930), navy],
-                      stops: [0, .62, 1],
+                      colors: [Color(0x00101324), Color(0xff101324), navy],
+                      stops: [0, .37, 1],
                     ),
                   ),
                 ),
@@ -383,76 +403,50 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                   constraints: const BoxConstraints(maxWidth: 430),
                   child: Row(
                     children: [
-                      Expanded(
-                        child: Panel(
-                          navigation: true,
-                          padding: const EdgeInsets.all(5),
-                          child: Row(
-                            children: [
-                              for (final (i, name) in [
-                                'Weather',
-                                'JK Live',
-                                'Alerts',
-                              ].indexed)
-                                Expanded(
-                                  child: Semantics(
-                                    selected: tab == i,
-                                    child: Tap(
-                                      onTap: () => setState(() => tab = i),
-                                      child: Container(
-                                        width: double.infinity,
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            32,
-                                          ),
-                                          color: i == tab
-                                              ? const Color(0x2bffffff)
-                                              : null,
-                                        ),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              [
-                                                CupertinoIcons.cloud_sun_fill,
-                                                CupertinoIcons
-                                                    .antenna_radiowaves_left_right,
-                                                CupertinoIcons.bell_fill,
-                                              ][i],
-                                              color: i == tab ? aqua : white,
-                                              size: 23,
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              name,
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: i == tab
-                                                    ? FontWeight.w600
-                                                    : FontWeight.w500,
-                                                color: i == tab
-                                                    ? aqua
-                                                    : secondary,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
+                      for (final (i, name) in [
+                        'Weather',
+                        'JK Live',
+                        'Alerts',
+                      ].indexed)
+                        Expanded(
+                          child: Semantics(
+                            selected: tab == i,
+                            child: Tap(
+                              onTap: () => setState(() {
+                                if (scroll.hasClients) scroll.jumpTo(0);
+                                tab = i;
+                                preview = null;
+                              }),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    [
+                                      CupertinoIcons.compass,
+                                      CupertinoIcons
+                                          .antenna_radiowaves_left_right,
+                                      CupertinoIcons.bell,
+                                    ][i],
+                                    color: i == tab ? saffron : secondary,
+                                    size: 25,
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    name,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: i == tab ? saffron : secondary,
                                     ),
                                   ),
-                                ),
-                            ],
+                                ],
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                      if (!missing && !data.expired) ...[
-                        const SizedBox(width: 12),
-                        AskButton(Outlook(data, temp)),
-                      ],
+                      if (!missing && !data.expired)
+                        Expanded(child: AskButton(Outlook(data, temp))),
                     ],
                   ),
                 ),

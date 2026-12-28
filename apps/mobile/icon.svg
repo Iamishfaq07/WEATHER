@@ -1,13 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0862c7"/><stop offset="1" stop-color="#83daff"/></linearGradient>
- <linearGradient id="sun" x2=".3" y2="1"><stop stop-color="#fff2a2"/><stop offset="1" stop-color="#ffab12"/></linearGradient>
-</defs>
-<path fill="url(#sky)" d="M0 0h100v100H0z"/>
-<circle cx="65" cy="35" r="20" fill="url(#sun)"/>
-<path fill="#e9f9ff" d="M0 74 37 25l24 32 12-14 27 31v26H0z"/>
-<path fill="#1571c2" d="M0 74 25 41l-2 12 16-13 2 14 7-14 13 17 7-8-2 12 14-10 20 23v26H0z"/>
-<path fill="#063c8c" d="M0 75 39 40 26 64l15-7 7-17 13 17 19-6-24 26 26-11 18 8v26H0z"/>
-<path fill="#9fe6ff" d="M0 74q20 9 52 3t48-4v27H0z"/>
-<path fill="#117bd1" d="M0 79q26 10 54 3t46-4v22H0z"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+  <title>Mausam JK — eight petals above a cloud</title>
+  <defs>
+    <linearGradient id="sky" x2=".35" y2="1">
+      <stop stop-color="#131428"/><stop offset=".6" stop-color="#303968"/><stop offset="1" stop-color="#788ab5"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#f08253" stop-opacity=".54"/><stop offset="1" stop-color="#e07045" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cloud" x2=".27" y2="1">
+      <stop stop-color="#fff9ea"/><stop offset="1" stop-color="#d5dffa"/>
+    </linearGradient>
+    <path id="petal" d="M0-6Q12-20 0-33Q-12-20 0-6"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h100v100H0z"/>
+  <circle cx="53" cy="43" r="45" fill="url(#light)"/>
+  <g transform="translate(53 43)" fill="#ffb365">
+    <use xlink:href="#petal"/>
+    <use xlink:href="#petal" transform="rotate(45)" fill="#ffe0a2"/>
+    <use xlink:href="#petal" transform="rotate(90)"/>
+    <use xlink:href="#petal" transform="rotate(135)" fill="#ffe0a2"/>
+    <use xlink:href="#petal" transform="rotate(180)"/>
+    <use xlink:href="#petal" transform="rotate(225)" fill="#ffe0a2"/>
+    <use xlink:href="#petal" transform="rotate(270)"/>
+    <use xlink:href="#petal" transform="rotate(315)" fill="#ffe0a2"/>
+    <circle r="3.8" fill="#fff3c9"/>
+  </g>
+  <path fill="#1d213d" fill-opacity=".42" d="M10 74a15 15 0 0 1 11-16 20 20 0 0 1 38-3 15 15 0 0 1 20 8 11 11 0 0 1-1 22H25Q10 85 10 74"/>
+  <path fill="url(#cloud)" d="M11 71c0-7 5-12 13-12a17 17 0 0 1 33-.3 13 13 0 0 1 20 7 8 8 0 0 1 1 16H23c-7 0-12-4-12-10.7z"/>
 </svg>

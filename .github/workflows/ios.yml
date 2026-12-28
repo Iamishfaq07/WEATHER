@@ -41,6 +41,9 @@ jobs:
           for asset in demo.json clouds.webp overcast.webp sunbreak.webp; do
             cmp "assets/$asset" "$app/Frameworks/App.framework/flutter_assets/assets/$asset"
           done
+          for file in Fraunces.ttf OFL.txt; do
+            cmp "fonts/$file" "$app/Frameworks/App.framework/flutter_assets/fonts/$file"
+          done
       - run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app MausamJK-Simulator.zip
       - uses: actions/upload-artifact@v4
         with:

@@ -152,13 +152,13 @@ class _Atmosphere extends StatelessWidget {
                             Color(0x98021c39),
                           ]
                         : [
-                            const Color(0x24041a3d),
-                            const Color(0x00082247),
-                            const Color(0x00213066),
+                            const Color(0x4e13192d),
+                            const Color(0x38112040),
+                            const Color(0x60142548),
                             night
-                                ? const Color(0xff0a1b3a)
-                                : const Color(0xff204468),
-                            const Color(0xff061930),
+                                ? const Color(0xff151b34)
+                                : const Color(0xff202943),
+                            const Color(0xff101324),
                           ],
                     stops: wallpaper
                         ? const [0, .19, .36, .71, 1]
@@ -173,9 +173,9 @@ class _Atmosphere extends StatelessWidget {
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        Color(0x66032040),
-                        Color(0x66052042),
-                        Color(0x00052042),
+                        Color(0x2e10162d),
+                        Color(0x19121832),
+                        Color(0x06121832),
                       ],
                       stops: [0, .45, .74],
                     ),
@@ -223,10 +223,10 @@ class _Celestial extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = wallpaper
         ? Offset(size.width * .71, size.height * .36)
-        : Offset(size.width * .773, size.height * .227);
+        : Offset(size.width * .888, size.height * .187);
     final radius = wallpaper
         ? math.min(size.width * .062, size.height * .036)
-        : math.min(size.width * .084, size.height * .049);
+        : math.min(size.width * .065, size.height * .038);
     final paint = Paint();
     if (night) {
       final random = math.Random(71);

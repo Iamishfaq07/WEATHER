@@ -18,3 +18,8 @@ dev_dependencies:
 flutter:
   assets:
     - assets/
+    - fonts/OFL.txt
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: fonts/Fraunces.ttf

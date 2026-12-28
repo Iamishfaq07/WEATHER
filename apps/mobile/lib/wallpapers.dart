@@ -94,6 +94,8 @@ class _WallpapersState extends State<Wallpapers> {
                       child: Text(
                         'Sky wallpapers',
                         style: TextStyle(
+                          fontFamily: 'Fraunces',
+                          color: paper,
                           fontWeight: FontWeight.w600,
                           fontSize: 25,
                           letterSpacing: -.7,

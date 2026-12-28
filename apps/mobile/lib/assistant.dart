@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'companion.dart';
 import 'components.dart';
 import 'outlook.dart';
+import 'rosette.dart';
 import 'weather.dart';
 
 const glow = Color(0xff99f5ec);
@@ -20,47 +21,20 @@ class AskButton extends StatelessWidget {
       context: context,
       builder: (_) => AskSheet(outlook),
     ),
-    child: Container(
-      width: 66,
-      height: 66,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(color: Color(0x4434cffa), blurRadius: 20, spreadRadius: 1),
-        ],
-        gradient: SweepGradient(
-          colors: [
-            Color(0xff9fe9ff),
-            Color(0xffb9a9ff),
-            Color(0xff8fbeff),
-            Color(0xff87ffe9),
-            Color(0xff9fe9ff),
-          ],
-        ),
-      ),
-      padding: const EdgeInsets.all(1.4),
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xff4294b9), Color(0xff1c426f), Color(0xff554d91)],
+    child: const Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Rosette(size: 26),
+        SizedBox(height: 4),
+        Text(
+          'Ask',
+          style: TextStyle(
+            color: paper,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(CupertinoIcons.sparkles, color: white, size: 25),
-            Text(
-              'Ask',
-              textScaler: MediaQuery.textScalerOf(context)
-                  .clamp(maxScaleFactor: 1.4),
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-            ),
-          ],
-        ),
-      ),
+      ],
     ),
   );
 }
@@ -174,12 +148,14 @@ class _AskState extends State<AskSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 6, 14, 4),
                 child: Row(
                   children: [
-                    const Icon(CupertinoIcons.sparkles, color: glow),
+                    const Rosette(size: 24),
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
                         'Ask Mausam',
                         style: TextStyle(
+                          fontFamily: 'Fraunces',
+                          color: paper,
                           fontSize: 22,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -.5,

@@ -4,17 +4,24 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'weather.dart';
 
+const saffron = Color(0xffffc58b);
+const paper = Color(0xfffff5df);
+const display = TextStyle(
+  fontFamily: 'Fraunces',
+  fontWeight: FontWeight.w400,
+  color: paper,
+);
 const white = Color(0xffffffff);
-const secondary = Color(0xffd0e3f6);
-const yellow = Color(0xffffcf48);
-const aqua = Color(0xff99eaff);
-const navy = Color(0xff061930);
+const secondary = Color(0xffdcdeeb);
+const yellow = Color(0xffffc16f);
+const aqua = Color(0xffa2e5e7);
+const navy = Color(0xff101324);
 const sheetSurface = BoxDecoration(
   borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
   gradient: LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xff244e78), Color(0xff0d2b4b), Color(0xff061930)],
+    colors: [Color(0xff2b344e), Color(0xff191f34), Color(0xff101324)],
   ),
   border: Border.fromBorderSide(
     BorderSide(color: Color(0x29ffffff), width: .7),
@@ -114,15 +121,13 @@ class Panel extends StatelessWidget {
   const Panel({
     super.key,
     required this.child,
-    this.navigation = false,
     this.padding = const EdgeInsets.all(16),
   });
   final Widget child;
-  final bool navigation;
   final EdgeInsets padding;
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(navigation ? 42 : 27);
+    final radius = BorderRadius.circular(22);
     final contrast = MediaQuery.highContrastOf(context);
     final content = Container(
       width: double.infinity,
@@ -135,29 +140,24 @@ class Panel extends StatelessWidget {
             : LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: navigation
-                    ? const [Color(0xf0203f60), Color(0xf50c233d)]
-                    : const [
-                        Color(0xb320486d),
-                        Color(0x991b3859),
-                        Color(0xc90b2541),
-                      ],
+                colors: const [
+                  Color(0xd9262c43),
+                  Color(0xe320273f),
+                  Color(0xeb171e32),
+                ],
               ),
         border: Border.all(color: const Color(0x48ffffff), width: .75),
       ),
       child: child,
     );
     return Padding(
-      padding: EdgeInsets.only(bottom: navigation ? 0 : 12),
+      padding: EdgeInsets.only(bottom: 12),
       child: ClipRRect(
         borderRadius: radius,
         child: contrast
             ? content
             : BackdropFilter(
-                filter: ImageFilter.blur(
-                  sigmaX: navigation ? 25 : 19,
-                  sigmaY: navigation ? 25 : 19,
-                ),
+                filter: ImageFilter.blur(sigmaX: 19, sigmaY: 19),
                 child: content,
               ),
       ),
@@ -248,11 +248,7 @@ class RangeBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(5),
                     gradient: const LinearGradient(
-                      colors: [
-                        Color(0xff65d9ec),
-                        Color(0xffbae887),
-                        Color(0xffffcf55),
-                      ],
+                      colors: [Color(0xff65d9ec), Color(0xffc5bceb), saffron],
                     ),
                   ),
                 ),

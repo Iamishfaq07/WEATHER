@@ -41,6 +41,8 @@ class _DailySheetState extends State<DailySheet> {
                     child: Text(
                       '${data.city} · 7 days',
                       style: const TextStyle(
+                        fontFamily: 'Fraunces',
+                        color: paper,
                         fontWeight: FontWeight.w600,
                         fontSize: 21,
                         letterSpacing: -.5,

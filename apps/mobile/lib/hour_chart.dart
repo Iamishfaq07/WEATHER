@@ -86,6 +86,8 @@ class _HourChartState extends State<HourChart> {
                     child: Text(
                       '${data.city} · 24 hours',
                       style: const TextStyle(
+                        fontFamily: 'Fraunces',
+                        color: paper,
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
                       ),
@@ -334,7 +336,7 @@ class _Chart extends CustomPainter {
           end: Alignment.topCenter,
           colors: rain
               ? const [Color(0xff6098ff), aqua]
-              : const [Color(0xff85bfff), Color(0xff95eee5), yellow],
+              : const [aqua, Color(0xffefb1cd), saffron],
         ).createShader(area),
     );
     final p = point(index);

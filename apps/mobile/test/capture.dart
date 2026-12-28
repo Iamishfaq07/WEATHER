@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -32,6 +33,9 @@ void main() {
         }
         await loader.load();
       }
+      await (FontLoader(
+        'Fraunces',
+      )..addFont(rootBundle.load('fonts/Fraunces.ttf'))).load();
       final loader = FontLoader('packages/cupertino_icons/CupertinoIcons');
       loader.addFont(
         rootBundle.load('packages/cupertino_icons/assets/CupertinoIcons.ttf'),
@@ -111,6 +115,33 @@ void main() {
 
     await open('srinagar');
     await shot('srinagar');
+    if (const bool.fromEnvironment('CAPTURE_MOTION')) {
+      final dial = t.getRect(find.byKey(const ValueKey('sky-dial')));
+      final center = dial.topLeft + Offset(dial.width / 2, dial.width / 2);
+      Offset point(double i) =>
+          center +
+          Offset.fromDirection(
+            (138 + 264 * i / 23) * math.pi / 180,
+            dial.width * .315,
+          );
+      final gesture = await t.startGesture(point(0));
+      for (int i = 0; i < 44; i++) {
+        await gesture.moveTo(point(math.min(8.0, i / 3.5)));
+        await t.pump(const Duration(milliseconds: 67));
+        await shot('turn-$i');
+      }
+      await gesture.up();
+    } else {
+      await t.tapAt(t.getCenter(find.text('6pm')));
+    }
+    expect(find.text('Back to now'), findsOneWidget);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 350)));
+    await t.pump(const Duration(milliseconds: 180));
+    await shot('dial');
+    await t.tap(find.text('Back to now'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Srinagar'));
     await t.pumpAndSettle();
     await t.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
@@ -118,10 +149,15 @@ void main() {
     await shot('locations');
     await t.tap(find.text('Done'));
     await t.pumpAndSettle();
+    await t.drag(find.byType(ListView).first, const Offset(0, -335));
+    await t.pumpAndSettle();
+    await shot('outlook');
     await t.tap(find.text('Today'));
     await t.pumpAndSettle();
     await shot('week');
     await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListView).first, const Offset(0, 500));
     await t.pumpAndSettle();
     await t.tap(find.text('Ask'));
     await t.pumpAndSettle();

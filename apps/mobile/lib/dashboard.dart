@@ -1,212 +1,88 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'components.dart';
-import 'daily_sheet.dart';
+import 'week_plot.dart';
 import 'metrics.dart';
 import 'hour_chart.dart';
 import 'hourly_strip.dart';
 import 'weather.dart';
 
 class Dashboard extends StatelessWidget {
-  const Dashboard(this.data, this.temp, {super.key, required this.onPreview});
+  const Dashboard(
+    this.data,
+    this.temp, {
+    super.key,
+    this.preview,
+    required this.onPreview,
+  });
   final ValueChanged<Hour?> onPreview;
+  final Hour? preview;
   final Forecast data;
   final String Function(int) temp;
   @override
   Widget build(BuildContext context) {
-    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     return Column(
       children: [
-        Panel(
-          padding: const EdgeInsets.only(top: 5, bottom: 10),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Tap(
-                  onTap: () => details(
-                    context,
-                    data.baseline == null
-                        ? 'Hourly forecast'
-                        : 'Forecast changes',
-                    [
-                      if (data.baseline == null) 'Open-Meteo · Hourly estimates in IST. No earlier matching forecast on this device.',
-                      if (!data.demo && data.baseline != null)
-                        'Compared with the forecast saved on ${date(data.baseline!)} at ${clock(data.baseline!)}.',
-                      if (data.demo)
-                        'Sample forecasts for ${date(data.asOf)}\n${clock(data.baseline!)} → ${clock(data.asOf)}',
-                      for (final c in data.changes)
-                        '${data.demo ? '' : '${weekdays[ist(c['time']).weekday - 1].substring(0, 3)} '}${hour(ist(c['time']))} · ${Sky.values.byName(c['before']).label} → ${Sky.values.byName(c['after']).label}',
-                    ],
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 9),
-                    child: Row(
-                      children: [
-                        if (!data.demo || data.changes.isEmpty)
-                          const Icon(
-                            CupertinoIcons.clock,
-                            color: aqua,
-                            size: 23,
-                          )
-                        else
-                          Icon(
-                            data.hours.any((h) => h.sky == Sky.rain)
-                                ? CupertinoIcons.cloud_rain_fill
-                                : CupertinoIcons.cloud_fill,
-                            color: aqua,
-                            size: 25,
-                          ),
-                        const SizedBox(width: 11),
-                        Expanded(
-                          child: Text(
-                            data.summary,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              height: 1.28,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(
-                          CupertinoIcons.chevron_right,
-                          size: 16,
-                          color: secondary,
-                        ),
-                      ],
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Tap(
+            onTap: () => details(
+              context,
+              data.baseline == null ? 'Hourly forecast' : 'Forecast changes',
+              [
+                if (data.baseline == null) 'Open-Meteo · Hourly estimates in IST. No earlier matching forecast on this device.',
+                if (!data.demo && data.baseline != null)
+                  'Compared with the forecast saved on ${date(data.baseline!)} at ${clock(data.baseline!)}.',
+                if (data.demo)
+                  'Sample forecasts for ${date(data.asOf)}\n${clock(data.baseline!)} → ${clock(data.asOf)}',
+                for (final c in data.changes)
+                  '${data.demo ? '' : '${weekdays[ist(c['time']).weekday - 1].substring(0, 3)} '}${hour(ist(c['time']))} · ${Sky.values.byName(c['before']).label} → ${Sky.values.byName(c['after']).label}',
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  CupertinoIcons.arrow_2_circlepath,
+                  size: 17,
+                  color: saffron,
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    data.summary,
+                    style: display.copyWith(
+                      fontSize: MediaQuery.sizeOf(context).width < 350
+                          ? 15
+                          : 18,
+                      height: 1.3,
                     ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
-              ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 3, 16, 10),
-                child: hairline,
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 9),
-                child: HourlyStrip(
-                  data,
-                  temp,
-                  open: (i) => showHours(context, data, temp, i, onPreview),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Panel(
-          padding: const EdgeInsets.fromLTRB(16, 15, 16, 6),
-          child: Column(
-            children: [
-              const SectionTitle(CupertinoIcons.calendar, '7-day forecast'),
-              for (final (i, d) in data.days.indexed) ...[
-                hairline,
-                Tap(
-                  label:
-                      '${weekdays[d.date.weekday - 1]}, ${d.sky.label}, low ${temp(d.low)}, high ${temp(d.high)}, ${d.rain}% chance of precipitation',
-                  onTap: () => showCupertinoModalPopup<void>(
-                    context: context,
-                    builder: (_) => DailySheet(data, temp, i),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: scale > 1.25
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                weekdays[d.date.weekday - 1],
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Wrap(
-                                spacing: 10,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  SymbolView(d.sky, size: 27),
-                                  Text('${d.rain}%'),
-                                  Text('${temp(d.low)} – ${temp(d.high)}'),
-                                ],
-                              ),
-                              RangeBar(
-                                d,
-                                data.days,
-                                current: i == 0
-                                    ? data.hours.first.temperature
-                                    : null,
-                              ),
-                            ],
-                          )
-                        : Row(
-                            children: [
-                              Expanded(
-                                flex: 3,
-                                child: Text(
-                                  i == 0
-                                      ? data.dayLabel
-                                      : weekdays[d.date.weekday - 1].substring(
-                                          0,
-                                          3,
-                                        ),
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                              Column(
-                                children: [
-                                  SymbolView(d.sky, size: 25),
-                                  if (d.rain >= 30)
-                                    Text(
-                                      '${d.rain}%',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: aqua,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(width: 12),
-                              Text(
-                                temp(d.low),
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  color: secondary,
-                                ),
-                              ),
-                              Expanded(
-                                flex: 4,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                  ),
-                                  child: RangeBar(
-                                    d,
-                                    data.days,
-                                    current: i == 0
-                                        ? data.hours.first.temperature
-                                        : null,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                temp(d.high),
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                  ),
+                const SizedBox(width: 8),
+                const Icon(
+                  CupertinoIcons.chevron_right,
+                  size: 13,
+                  color: saffron,
                 ),
               ],
-            ],
+            ),
           ),
         ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(8, 8, 8, 16),
+          child: hairline,
+        ),
+        HourlyStrip(
+          data,
+          temp,
+          preview: preview,
+          open: (i) => showHours(context, data, temp, i, onPreview),
+        ),
+        const SizedBox(height: 48),
+        WeekPlot(data, temp),
         Conditions(data, temp),
       ],
     );

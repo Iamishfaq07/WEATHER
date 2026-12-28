@@ -37,6 +37,8 @@ class LocationSheet extends StatelessWidget {
                   child: Text(
                     'Locations',
                     style: TextStyle(
+                      fontFamily: 'Fraunces',
+                      color: paper,
                       fontSize: 26,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -.8,
@@ -81,6 +83,7 @@ class LocationSheet extends StatelessWidget {
         : Text(
             temp(h.temperature),
             style: const TextStyle(
+              fontFamily: 'Fraunces',
               fontSize: 48,
               height: 1.1,
               letterSpacing: -2,

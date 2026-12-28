@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mausam_jk/main.dart';
@@ -68,9 +70,61 @@ void main() {
       await tap('Now');
       expect(find.textContaining('Hourly demo forecast'), findsOneWidget);
       await tap('Done');
-      await tester.drag(find.byType(ListView).last, const Offset(-450, 0));
-      await tester.pumpAndSettle();
-      expect(find.text('6 PM'), findsOneWidget);
+      await tap('3 PM');
+      expect(find.textContaining('3 PM · Friday'), findsOneWidget);
+    },
+  );
+
+  testWidgets('dial tracks a drag and resets on demand and on city change', (
+    t,
+  ) async {
+    await start(t);
+    Hour? shown() => t.widget<WeatherSky>(find.byType(WeatherSky)).hour;
+    final ring = find.byKey(const ValueKey('sky-dial'));
+    final firstPoint = t.getCenter(find.text('2pm'));
+    final end = t.getCenter(find.text('6pm'));
+    final top = t.getTopLeft(ring);
+    final gesture = await t.startGesture(firstPoint);
+    await gesture.moveTo(Offset.lerp(firstPoint, end, .5)!);
+    await t.pump();
+    await gesture.moveTo(end);
+    await gesture.up();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(shown()?.sky, Sky.rain);
+    expect(shown()?.time.hour, 18);
+    expect(t.getTopLeft(ring), top);
+    await t.tap(find.text('Back to now'));
+    await t.pumpAndSettle();
+    expect(shown()?.time.hour, 10);
+    await t.tapAt(t.getCenter(find.text('10pm')));
+    await t.pumpAndSettle();
+    expect(shown()?.time.hour, 22);
+    await t.tap(find.text('Srinagar'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Jammu'));
+    await t.pumpAndSettle();
+    expect(shown()?.time.hour, 10);
+    expect(find.text('Back to now'), findsNothing);
+  });
+
+  testWidgets(
+    'all 24 dial marks resolve to their own forecast including midnight',
+    (t) async {
+      await start(t);
+      final rect = t.getRect(find.byKey(const ValueKey('sky-dial')));
+      final center = rect.topLeft + Offset(rect.width / 2, rect.width / 2);
+      final hours = (await t.runAsync(Forecast.load))!.first.hours;
+      for (int i = 0; i < 24; i++) {
+        final angle = (138 + 264 * i / 23) * math.pi / 180;
+        await t.tapAt(center + Offset.fromDirection(angle, rect.width * .315));
+        await t.pump(const Duration(milliseconds: 500));
+        final shown = t.widget<WeatherSky>(find.byType(WeatherSky)).hour!;
+        expect(shown.time, hours[i].time);
+        expect(shown.sky, hours[i].sky);
+      }
+      await t.tap(find.text('Back to now'));
+      await t.pumpAndSettle();
+      expect(find.text('Back to now'), findsNothing);
     },
   );
 
@@ -96,6 +150,8 @@ void main() {
     'switch day in the weekly sheet and return to the original forecast',
     (t) async {
       await start(t);
+      await t.drag(find.byType(ListView).first, const Offset(0, -335));
+      await t.pumpAndSettle();
       await t.tap(find.text('Today'));
       await t.pumpAndSettle();
       expect(find.text('Friday, 27 Mar 2026'), findsOneWidget);

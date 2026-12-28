@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 30
     defaults:
       run:
@@ -20,7 +20,19 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze
       - run: flutter test
+      - name: Verify forecast expiry and empty watch state
+        run: |
+          swiftc ios/Glances/ForecastCard.swift test/card_check.swift -o "$RUNNER_TEMP/card_check"
+          "$RUNNER_TEMP/card_check"
       - run: flutter build ios --simulator --debug
+      - name: Verify embedded apps and assets
+        run: |
+          app=build/ios/iphonesimulator/Runner.app
+          test -x "$app/PlugIns/ForecastWidget.appex/ForecastWidget"
+          test -x "$app/Watch/MausamWatch.app/MausamWatch"
+          for asset in demo.json clouds.webp overcast.webp; do
+            cmp "assets/$asset" "$app/Frameworks/App.framework/flutter_assets/assets/$asset"
+          done
       - run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app MausamJK-Simulator.zip
       - uses: actions/upload-artifact@v4
         with:

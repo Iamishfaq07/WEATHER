@@ -5,6 +5,7 @@ Explore the next 24 hours in Srinagar and Jammu. Watch the sky change as you dra
 <p align="center">
   <a href="apps/mobile/README.md">Run on iPhone</a> ·
   <a href="#web-demo">Try the web demo</a> ·
+  <a href="docs/wallpapers">Wallpapers</a> ·
   <a href="docs/sources.md">Weather data</a> ·
   <a href="CONTRIBUTING.md">Contribute</a> ·
   <a href="LICENSE">MIT license</a>
@@ -24,8 +25,8 @@ In the Srinagar demo, the previous forecast put rain at **8 PM**. The update bri
 
 <p align="center">
   <img src="docs/ios/hourly-chart.jpg" width="29%" alt="Rain at 6 PM on the interactive temperature chart">
-  <img src="docs/ios/jammu.jpg" width="29%" alt="Sunny Jammu with hourly temperatures and seven-day ranges">
-  <img src="docs/ios/night.jpg" width="29%" alt="Jammu at night with a crescent moon and stars">
+  <img src="docs/ios/assistant.jpg" width="29%" alt="Ask Mausam explains the rain forecast and highlights the relevant hours">
+  <img src="docs/ios/wallpapers.jpg" width="29%" alt="Preview a snowy iPhone wallpaper with room for the clock">
 </p>
 
 - **Check what changed.** Compare matching hours across forecasts, with all times shown in IST.
@@ -35,9 +36,20 @@ In the Srinagar demo, the previous forecast put rain at **8 PM**. The update bri
 
 **The default app uses fictional data.** The sample forecasts, reports and alert exercises are for exploration only. For travel and safety decisions, consult [IMD](https://mausam.imd.gov.in/responsive/districtWiseWarningGIS.php) and [NDMA SACHET](https://sachet.ndma.gov.in/).
 
+## From your phone to your wrist
+
+| Feature | Try it |
+| --- | --- |
+| **Ask Mausam** | Ask “Rain at 6 PM?” or “What should I pack?” Listen to the answer or check the hourly readings behind it. Supported iPhones use Apple Intelligence to identify the topic. Common questions and all topic buttons work without the model. |
+| **Widgets** | Add a small or medium forecast to the Home Screen, or an inline or rectangular widget to the Lock Screen. The phone supplies the city, units and timestamp. |
+| **Apple Watch** | Check current conditions, the forecast change summary and twelve hourly estimates from the paired iPhone. Expired estimates prompt a refresh on the phone. |
+| **Sky wallpapers** | Export a still of your selected sky, or [download six wallpapers](docs/wallpapers) for free. |
+
+[Apple platform setup, research and limitations](docs/apple-experience.md) · [Source availability](docs/sources.md)
+
 ## iPhone first
 
-The Flutter prototype targets iOS 15+. On a Mac with Flutter, Xcode and an iOS simulator installed, run the following from a checkout.
+The Flutter prototype targets iOS 15+. On a Mac with Flutter, Xcode 26 or later and the iOS and watchOS platforms installed, run the following from a checkout.
 
 ```sh
 cd apps/mobile

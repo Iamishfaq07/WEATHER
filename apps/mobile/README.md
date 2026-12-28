@@ -8,7 +8,7 @@ These are Flutter widget renders using a substitute typeface and simulated safe 
 
 ## Run
 
-On macOS with Xcode, an installed iOS Simulator runtime and Flutter 3.50.4, start from the repository root.
+On macOS with Xcode 26 or later, iOS and watchOS platforms, an iOS Simulator runtime and Flutter 3.50.4, start from the repository root.
 
 ```sh
 cd apps/mobile
@@ -19,6 +19,14 @@ flutter run
 ```
 
 Choose the iPhone simulator if prompted. For a physical device, configure your development team and an available app identifier in the Runner target. The current bundle identifier is provisional. The manual **iOS simulator** workflow builds an unsigned simulator artifact on a macOS runner. It does not sign or distribute an iPhone app.
+
+## Ask Mausam and Apple devices
+
+<img src="../../docs/ios/assistant.jpg" width="280" alt="A local forecast answer and the corresponding hourly estimates"> <img src="../../docs/ios/wallpapers.jpg" width="280" alt="Snow wallpaper preview">
+
+Tap **Ask Mausam** to choose a topic, enter a question or hear the answer. On-device topic recognition is optional. The photo button opens the [wallpaper gallery](../../docs/wallpapers). Use **Save or share** to export the sky without city details or the sample clock.
+
+To install the paired watchOS 10+ app and iOS 16+ widgets, follow the [native setup and device checklist](../../docs/apple-experience.md#setup-and-verification). The Runner, ForecastWidget and MausamWatch targets build together. Apple Intelligence requires an eligible iPhone running iOS 26 or later.
 
 ## Explore the sky
 
@@ -60,4 +68,4 @@ The tests exercise the rain comparison, saved location and temperature preferenc
 
 ### Reproduce the screenshots
 
-From this directory, run `flutter test test/capture.dart`. It writes PNGs into `build/previews`. The test loads Open Sans Light, Regular, Semibold and Bold from `/usr/share/fonts/truetype/open-sans`. Use `--dart-define=FONT_PATH=/path/to/fonts` for another directory and `--dart-define=CAPTURE_MOTION=true` for rain and snow frames. The capture test only changes weather samples in memory.
+From this directory, run `flutter test test/capture.dart`. It writes PNGs into `build/previews`. The test loads Open Sans Light, Regular, Semibold and Bold from `/usr/share/fonts/truetype/open-sans`. Use `--dart-define=FONT_PATH=/path/to/fonts` for another directory and `--dart-define=CAPTURE_MOTION=true` for rain and snow frames. Add `--dart-define=CAPTURE_WALLPAPERS=true` to render six 1290 × 2796 PNGs. The capture test only changes weather samples in memory.

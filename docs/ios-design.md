@@ -1,5 +1,7 @@
 # Mausam JK on iPhone
 
+See the [follow-up study of widgets, the Watch, AI and wallpapers](apple-experience.md).
+
 ## Research and product decisions
 
 Reviewed the following first-party guides, product pages and App Store descriptions. This is desk research. On-device usability testing is still needed.

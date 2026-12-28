@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/gestures.dart';
 
 import 'components.dart';
 import 'weather.dart';
@@ -97,14 +98,24 @@ class SkyDial extends StatelessWidget {
                           onDecrease: index > 0
                               ? () => select(index - 1)
                               : null,
-                          child: GestureDetector(
+                          // The left and right arcs are almost vertical. Claim
+                          // touches on the ring before the surrounding list can
+                          // interpret a slow turn as a vertical page scroll.
+                          child: RawGestureDetector(
                             excludeFromSemantics: true,
-                            onTapUp: (e) => scrub(e.localPosition),
-                            onPanStart: (e) => scrub(e.localPosition),
-                            onPanUpdate: (e) => scrub(e.localPosition),
-                            child: CustomPaint(
-                              key: const ValueKey('sky-dial'),
-                              painter: _DialPainter(hours, index, w),
+                            gestures: {
+                              EagerGestureRecognizer:
+                                  GestureRecognizerFactoryWithHandlers<
+                                    EagerGestureRecognizer
+                                  >(EagerGestureRecognizer.new, (_) {}),
+                            },
+                            child: Listener(
+                              onPointerDown: (e) => scrub(e.localPosition),
+                              onPointerMove: (e) => scrub(e.localPosition),
+                              child: CustomPaint(
+                                key: const ValueKey('sky-dial'),
+                                painter: _DialPainter(hours, index, w),
+                              ),
                             ),
                           ),
                         ),

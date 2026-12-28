@@ -128,6 +128,31 @@ void main() {
     },
   );
 
+  testWidgets('turning slowly from the first mark leaves the page in place', (
+    t,
+  ) async {
+    await start(t);
+    final dial = find.byKey(const ValueKey('sky-dial'));
+    final rect = t.getRect(dial);
+    final center = rect.topLeft + Offset(rect.width / 2, rect.width / 2);
+    Offset point(double i) =>
+        center +
+        Offset.fromDirection(
+          (138 + 264 * i / 23) * math.pi / 180,
+          rect.width * .315,
+        );
+    final finger = await t.startGesture(point(0));
+    for (int i = 1; i <= 32; i++) {
+      await finger.moveTo(point(i / 4));
+      await t.pump(const Duration(milliseconds: 67));
+    }
+    await finger.up();
+    expect(t.getRect(dial), rect);
+    expect(t.widget<WeatherSky>(find.byType(WeatherSky)).hour?.time.hour, 18);
+    await t.tap(find.text('Back to now'));
+    await t.pumpAndSettle();
+  });
+
   testWidgets('scrub to rain and dismiss to restore the current sky', (
     t,
   ) async {

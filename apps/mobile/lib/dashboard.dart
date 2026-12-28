@@ -1,8 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'components.dart';
+import 'daily_sheet.dart';
 import 'metrics.dart';
 import 'hour_chart.dart';
+import 'hourly_strip.dart';
 import 'weather.dart';
 
 class Dashboard extends StatelessWidget {
@@ -13,13 +15,10 @@ class Dashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-    final railWidth = MediaQuery.sizeOf(context).width.clamp(0, 620) - 46;
-    final hourWidth =
-        railWidth / (railWidth / (56 * scale)).floor().clamp(1, 9);
     return Column(
       children: [
         Panel(
-          padding: const EdgeInsets.only(top: 6, bottom: 12),
+          padding: const EdgeInsets.only(top: 5, bottom: 10),
           child: Column(
             children: [
               Padding(
@@ -81,47 +80,15 @@ class Dashboard extends StatelessWidget {
                 ),
               ),
               const Padding(
-                padding: EdgeInsets.fromLTRB(16, 4, 16, 9),
+                padding: EdgeInsets.fromLTRB(16, 3, 16, 10),
                 child: hairline,
               ),
-              SizedBox(
-                height: scale > 1.1 ? 60 + 76 * scale : 52 + 55 * scale,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  itemCount: data.hours.length,
-                  itemBuilder: (context, i) {
-                    final h = data.hours[i];
-                    return SizedBox(
-                      width: hourWidth,
-                      child: Tap(
-                        label:
-                            '${i == 0 ? data.firstLabel : hour(h.time)}, ${h.sky.describe(h.night)}, ${temp(h.temperature)}',
-                        onTap: () =>
-                            showHours(context, data, temp, i, onPreview),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            Text(
-                              i == 0 ? data.firstLabel : hour(h.time),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            SymbolView(h.sky, night: h.night, size: 30),
-                            Text(
-                              temp(h.temperature),
-                              style: const TextStyle(
-                                fontSize: 21,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+                child: HourlyStrip(
+                  data,
+                  temp,
+                  open: (i) => showHours(context, data, temp, i, onPreview),
                 ),
               ),
             ],
@@ -137,14 +104,10 @@ class Dashboard extends StatelessWidget {
                 Tap(
                   label:
                       '${weekdays[d.date.weekday - 1]}, ${d.sky.label}, low ${temp(d.low)}, high ${temp(d.high)}, ${d.rain}% chance of precipitation',
-                  onTap: () => details(context, weekdays[d.date.weekday - 1], [
-                    date(d.date),
-                    d.sky.label,
-                    'High ${temp(d.high)} · Low ${temp(d.low)}',
-                    data.demo
-                        ? '${d.rain}% chance of precipitation'
-                        : 'Peak hourly precipitation probability: ${d.rain}%',
-                  ]),
+                  onTap: () => showCupertinoModalPopup<void>(
+                    context: context,
+                    builder: (_) => DailySheet(data, temp, i),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: scale > 1.25

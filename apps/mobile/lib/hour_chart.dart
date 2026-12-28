@@ -71,14 +71,7 @@ class _HourChartState extends State<HourChart> {
         maxHeight: MediaQuery.sizeOf(context).height * .88,
         maxWidth: 600,
       ),
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xff16486d), Color(0xff071e38)],
-        ),
-      ),
+      decoration: sheetSurface,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -316,7 +309,7 @@ class _Chart extends CustomPainter {
           ? area.center.dy
           : area.bottom - area.height * (values[i] - low) / (high - low),
     );
-    final path = Path()..addPolygon(List.generate(values.length, point), false);
+    final path = forecastCurve(List.generate(values.length, point));
     final fill = Path.from(path)
       ..lineTo(area.width, area.bottom)
       ..lineTo(0, area.bottom)
@@ -336,7 +329,13 @@ class _Chart extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5
         ..strokeJoin = StrokeJoin.round
-        ..color = color,
+        ..shader = LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          colors: rain
+              ? const [Color(0xff6098ff), aqua]
+              : const [Color(0xff85bfff), Color(0xff95eee5), yellow],
+        ).createShader(area),
     );
     final p = point(index);
     canvas.drawLine(
@@ -344,6 +343,7 @@ class _Chart extends CustomPainter {
       Offset(p.dx, area.bottom),
       line..color = white,
     );
+    canvas.drawCircle(p, 12, Paint()..color = white.withAlpha(48));
     canvas.drawCircle(p, 6, Paint()..color = white);
     canvas.drawCircle(p, 3.5, Paint()..color = navy);
   }

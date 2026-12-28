@@ -86,10 +86,12 @@ void main() {
           }
         }
         if (night) {
+          city['feels'] -= 9;
           city['as_of'] = hours[0]['time'];
           city['valid_until'] = hours[1]['time'];
         }
         if (snowy) {
+          city['feels'] -= 20;
           for (final day in days) {
             day['low'] -= 20;
             day['high'] -= 20;
@@ -109,7 +111,19 @@ void main() {
 
     await open('srinagar');
     await shot('srinagar');
-    await t.tap(find.text('Ask Mausam'));
+    await t.tap(find.text('Srinagar'));
+    await t.pumpAndSettle();
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
+    await t.pumpAndSettle();
+    await shot('locations');
+    await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Today'));
+    await t.pumpAndSettle();
+    await shot('week');
+    await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ask'));
     await t.pumpAndSettle();
     await shot('assistant');
     await t.tap(find.byIcon(CupertinoIcons.xmark_circle_fill));

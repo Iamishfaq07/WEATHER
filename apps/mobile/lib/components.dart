@@ -7,13 +7,24 @@ import 'weather.dart';
 const white = Color(0xffffffff);
 const secondary = Color(0xffd0e3f6);
 const yellow = Color(0xffffcf48);
-const aqua = Color(0xff89e4ff);
-const navy = Color(0xff082849);
+const aqua = Color(0xff99eaff);
+const navy = Color(0xff061930);
+const sheetSurface = BoxDecoration(
+  borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+  gradient: LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xff244e78), Color(0xff0d2b4b), Color(0xff061930)],
+  ),
+  border: Border.fromBorderSide(
+    BorderSide(color: Color(0x29ffffff), width: .7),
+  ),
+);
 const shadow = [
-  Shadow(color: Color(0x6631526f), blurRadius: 10, offset: Offset(0, 2)),
+  Shadow(color: Color(0x55082348), blurRadius: 10, offset: Offset(0, 2)),
 ];
 const hairline = ColoredBox(
-  color: Color(0x36ffffff),
+  color: Color(0x28ffffff),
   child: SizedBox(height: 0.7, width: double.infinity),
 );
 
@@ -111,19 +122,28 @@ class Panel extends StatelessWidget {
   final EdgeInsets padding;
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(navigation ? 42 : 23);
+    final radius = BorderRadius.circular(navigation ? 42 : 27);
     final contrast = MediaQuery.highContrastOf(context);
     final content = Container(
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: radius,
-        color: contrast
-            ? navy
-            : navigation
-            ? const Color(0xc10e2c49)
-            : const Color(0xb6124166),
-        border: Border.all(color: const Color(0x35ffffff), width: .7),
+        color: contrast ? navy : null,
+        gradient: contrast
+            ? null
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: navigation
+                    ? const [Color(0xf0203f60), Color(0xf50c233d)]
+                    : const [
+                        Color(0xb320486d),
+                        Color(0x991b3859),
+                        Color(0xc90b2541),
+                      ],
+              ),
+        border: Border.all(color: const Color(0x48ffffff), width: .75),
       ),
       child: child,
     );
@@ -135,8 +155,8 @@ class Panel extends StatelessWidget {
             ? content
             : BackdropFilter(
                 filter: ImageFilter.blur(
-                  sigmaX: navigation ? 22 : 12,
-                  sigmaY: navigation ? 22 : 12,
+                  sigmaX: navigation ? 25 : 19,
+                  sigmaY: navigation ? 25 : 19,
                 ),
                 child: content,
               ),
@@ -163,7 +183,7 @@ class SectionTitle extends StatelessWidget {
               color: secondary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              letterSpacing: .45,
+              letterSpacing: 1.15,
             ),
           ),
         ),
@@ -276,4 +296,30 @@ void details(BuildContext context, String title, List<String> lines) {
       ],
     ),
   );
+}
+
+// Smooth a uniformly spaced series while keeping each segment inside its
+// two measured endpoints. Changes of direction always get a flat tangent.
+Path forecastCurve(List<Offset> points) {
+  final path = Path()..moveTo(points.first.dx, points.first.dy);
+  double tangent(int i) {
+    if (i == 0 || i == points.length - 1) return 0;
+    final a = points[i].dy - points[i - 1].dy;
+    final b = points[i + 1].dy - points[i].dy;
+    return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+  }
+
+  for (int i = 1; i < points.length; i++) {
+    final a = points[i - 1], b = points[i];
+    final dx = (b.dx - a.dx) / 3;
+    path.cubicTo(
+      a.dx + dx,
+      a.dy + tangent(i - 1) / 3,
+      b.dx - dx,
+      b.dy - tangent(i) / 3,
+      b.dx,
+      b.dy,
+    );
+  }
+  return path;
 }

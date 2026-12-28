@@ -21,31 +21,45 @@ class AskButton extends StatelessWidget {
       builder: (_) => AskSheet(outlook),
     ),
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xe3113961), Color(0xdf134970)],
-        ),
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: const Color(0x96b8eeff), width: .75),
-      ),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 5,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        alignment: WrapAlignment.center,
-        children: [
-          const Icon(CupertinoIcons.sparkles, color: glow, size: 19),
-          const Text(
-            'Ask Mausam',
-            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-          ),
-          Text(
-            outlook.headline,
-            style: const TextStyle(color: secondary, fontSize: 13),
-          ),
-          const Icon(CupertinoIcons.chevron_right, color: aqua, size: 13),
+      width: 66,
+      height: 66,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(color: Color(0x4434cffa), blurRadius: 20, spreadRadius: 1),
         ],
+        gradient: SweepGradient(
+          colors: [
+            Color(0xff9fe9ff),
+            Color(0xffb9a9ff),
+            Color(0xff8fbeff),
+            Color(0xff87ffe9),
+            Color(0xff9fe9ff),
+          ],
+        ),
+      ),
+      padding: const EdgeInsets.all(1.4),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xff4294b9), Color(0xff1c426f), Color(0xff554d91)],
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(CupertinoIcons.sparkles, color: white, size: 25),
+            Text(
+              'Ask',
+              textScaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.4),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -141,14 +155,7 @@ class _AskState extends State<AskSheet> {
           maxHeight: MediaQuery.sizeOf(context).height * .84,
           maxWidth: 620,
         ),
-        decoration: const BoxDecoration(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xff204c75), Color(0xff092646), Color(0xff061b33)],
-          ),
-        ),
+        decoration: sheetSurface,
         child: SafeArea(
           top: false,
           child: Column(

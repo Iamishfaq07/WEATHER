@@ -49,7 +49,7 @@ void main() {
       expect(find.textContaining('6 PM · Cloudy → Rain'), findsOneWidget);
       await tap('Done');
       await tap('Srinagar');
-      await tap('Jammu   27°');
+      await tap('Jammu');
       await tap('°C');
       await tap('Fahrenheit (°F)');
       expect(find.text('81°'), findsWidgets);
@@ -91,6 +91,45 @@ void main() {
     await t.pumpAndSettle();
     expect(shown(), Sky.partly);
   });
+
+  testWidgets(
+    'switch day in the weekly sheet and return to the original forecast',
+    (t) async {
+      await start(t);
+      await t.tap(find.text('Today'));
+      await t.pumpAndSettle();
+      expect(find.text('Friday, 27 Mar 2026'), findsOneWidget);
+      await t.tap(find.text('28'));
+      await t.pumpAndSettle();
+      expect(find.text('Saturday, 28 Mar 2026'), findsOneWidget);
+      expect(find.text('Sunny'), findsOneWidget);
+      await t.tap(find.text('Done'));
+      await t.pumpAndSettle();
+      expect(find.text('Partly cloudy'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'compact phone, large type and rotation keep controls reachable',
+    (t) async {
+      await start(t, width: 320, scale: 1.5);
+      t.view.physicalSize = const Size(320, 568);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Srinagar'));
+      await t.pumpAndSettle();
+      expect(find.text('Locations'), findsOneWidget);
+      await t.tap(find.text('Done'));
+      await t.pumpAndSettle();
+      t.view.physicalSize = const Size(844, 390);
+      t.view.padding = const FakeViewPadding(left: 47, right: 47, bottom: 21);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Alerts'));
+      await t.pumpAndSettle();
+      expect(find.text('Live warnings unavailable'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    },
+  );
 
   for (final scale in [1.0, 1.5, 2.0]) {
     testWidgets('small screen and text scale $scale', (tester) async {

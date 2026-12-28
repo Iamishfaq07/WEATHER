@@ -64,6 +64,7 @@ class _Atmosphere extends StatelessWidget {
   Widget build(BuildContext context) {
     final open = sky == Sky.sunny || sky == Sky.partly;
     final clear = sky == Sky.sunny;
+    final sunbreak = !wallpaper && !night && sky == Sky.partly;
     final (top, bottom) = switch (sky) {
       Sky.sunny || Sky.partly => (0xff0658b2, 0xff80d1ff),
       Sky.storm => (0xff141933, 0xff665985),
@@ -107,11 +108,19 @@ class _Atmosphere extends StatelessWidget {
                     heightFactor: wallpaper ? 1 : .64,
                     widthFactor: 1,
                     child: Image.asset(
-                      open ? 'assets/clouds.webp' : 'assets/overcast.webp',
+                      sunbreak
+                          ? 'assets/sunbreak.webp'
+                          : open
+                          ? 'assets/clouds.webp'
+                          : 'assets/overcast.webp',
                       fit: BoxFit.cover,
-                      alignment: Alignment.bottomRight,
+                      alignment: sunbreak
+                          ? const Alignment(.6, -.6)
+                          : Alignment.bottomRight,
                       opacity: AlwaysStoppedAnimation(
-                        night
+                        sunbreak
+                            ? 1
+                            : night
                             ? .29
                             : switch (sky) {
                                 Sky.snow => .36,
@@ -138,21 +147,36 @@ class _Atmosphere extends StatelessWidget {
                             Color(0x98021c39),
                           ]
                         : [
-                            const Color(0x19012143),
-                            const Color(0x56042749),
-                            const Color(0x12092747),
+                            const Color(0x24041a3d),
+                            const Color(0x00082247),
+                            const Color(0x00213066),
                             night
-                                ? const Color(0xff0d2346)
-                                : const Color(0xff254f76),
-                            const Color(0xff082849),
+                                ? const Color(0xff0a1b3a)
+                                : const Color(0xff204468),
+                            const Color(0xff061930),
                           ],
                     stops: wallpaper
                         ? const [0, .19, .36, .71, 1]
-                        : const [0, .32, .48, .639, 1],
+                        : const [0, .27, .36, .639, 1],
                   ),
                 ),
               ),
-              if (open)
+              if (!wallpaper)
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        Color(0x66032040),
+                        Color(0x66052042),
+                        Color(0x00052042),
+                      ],
+                      stops: [0, .45, .74],
+                    ),
+                  ),
+                ),
+              if (open && !sunbreak)
                 CustomPaint(painter: _Celestial(night, clear, wallpaper)),
             ],
           ),
@@ -179,8 +203,10 @@ class _Celestial extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = wallpaper
         ? Offset(size.width * .71, size.height * .36)
-        : Offset(size.width * .841, size.height * .174);
-    final radius = math.min(size.width * .062, size.height * .036);
+        : Offset(size.width * .773, size.height * .227);
+    final radius = wallpaper
+        ? math.min(size.width * .062, size.height * .036)
+        : math.min(size.width * .084, size.height * .049);
     final paint = Paint();
     if (night) {
       final random = math.Random(71);
@@ -348,9 +374,7 @@ class _Particles extends CustomPainter {
           : 0;
       final x = (width * random.nextDouble() - y * slope + drift) % width;
       final fade = ((height - y) / (height * .18)).clamp(0.0, 1.0);
-      final readable = (x > width * .24 && x < width * .76 && y < height * .58)
-          ? .44
-          : 1.0;
+      final readable = (x < width * .56 && y < height * .65) ? .44 : 1.0;
       if (flake) {
         paint.color = Color.fromRGBO(
           243,

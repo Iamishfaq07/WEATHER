@@ -15,6 +15,8 @@ import 'components.dart';
 import 'companion.dart';
 import 'weather.dart';
 import 'dashboard.dart';
+import 'forecast_header.dart';
+import 'location_sheet.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -130,25 +132,13 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   void pickCity() async {
     final next = await showCupertinoModalPopup<int>(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Jammu & Kashmir'),
-        message: Text(pilot ? 'Choose a location' : 'Choose a demo location'),
-        actions: [
-          for (final (i, place) in widget.forecasts.indexed)
-            CupertinoActionSheetAction(
-              isDefaultAction: i == index,
-              onPressed: () => Navigator.pop(ctx, i),
-              child: Text(
-                pilot
-                    ? place.city
-                    : '${place.city}   ${temp(place.hours.first.temperature)}',
-              ),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancel'),
-        ),
+      builder: (_) => LocationSheet(
+        forecasts: pilot
+            ? [for (final place in places) forecasts[place]]
+            : widget.forecasts,
+        current: index,
+        temp: temp,
+        pilot: pilot,
       ),
     );
     if (next != null && mounted) {
@@ -222,101 +212,23 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                     key: ValueKey('${data.id}-$tab'),
                     padding: EdgeInsets.fromLTRB(16, 4, 16, 112 + safe.bottom),
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Tap(
-                            onTap: about,
-                            label: pilot
-                                ? 'Forecast source'
-                                : 'Demo mode and sources',
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0x55062143),
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    CupertinoIcons.info_circle,
-                                    size: 15,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    pilot ? 'Pilot' : 'Demo',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                      ForecastHeader(
+                        data: data,
+                        pilot: pilot,
+                        missing: missing,
+                        unit: unit,
+                        city: pickCity,
+                        source: about,
+                        settings: settings,
+                        wallpapers: () => Navigator.of(context).push(
+                          CupertinoPageRoute<void>(
+                            builder: (_) => Wallpapers(
+                              missing || data.expired ? null : data.hours.first,
                             ),
                           ),
-                          const Spacer(),
-                          Tap(
-                            label: 'Sky wallpapers',
-                            onTap: () => Navigator.of(context).push(
-                              CupertinoPageRoute<void>(
-                                builder: (_) => Wallpapers(
-                                  missing || data.expired
-                                      ? null
-                                      : data.hours.first,
-                                ),
-                              ),
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.all(7),
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0x55062143),
-                              ),
-                              child: const Icon(
-                                CupertinoIcons.photo_on_rectangle,
-                                size: 17,
-                              ),
-                            ),
-                          ),
-                          Tap(
-                            onTap: settings,
-                            label: 'Temperature unit',
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0x55062143),
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    '°$unit',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  const Icon(
-                                    CupertinoIcons.slider_horizontal_3,
-                                    size: 15,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                       if (tab == 0 && missing) ...[
-                        cityTitle(),
                         const SizedBox(height: 48),
                         Panel(
                           child: Column(
@@ -337,46 +249,15 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                       ] else if (tab == 0) ...[
                         ConstrainedBox(
                           constraints: BoxConstraints(
-                            minHeight: (height * .535 - safe.top - 48).clamp(
-                              220,
-                              470,
+                            minHeight: (height * .425 - safe.top - 98).clamp(
+                              188,
+                              306,
                             ),
                           ),
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              cityTitle(),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 22),
-                                child: Text(
-                                  temp(displayed.temperature),
-                                  style: const TextStyle(
-                                    fontSize: 100,
-                                    height: 1.04,
-                                    letterSpacing: -5,
-                                    fontWeight: FontWeight.w200,
-                                    shadows: shadow,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                displayed.sky.describe(displayed.night),
-                                style: const TextStyle(
-                                  fontSize: 23,
-                                  fontWeight: FontWeight.w500,
-                                  shadows: shadow,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                preview != null
-                                    ? '${weekdays[displayed.time.weekday - 1]} · ${clock(displayed.time)}'
-                                    : 'H:${temp(data.days.first.high)}   L:${temp(data.days.first.low)}',
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w500,
-                                  shadows: shadow,
-                                ),
-                              ),
+                              Reading(data, temp, preview),
                               if (pilot)
                                 Tap(
                                   onTap: refresh,
@@ -417,10 +298,6 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                                     ),
                                   ),
                                 ),
-                              if (preview == null && !data.expired) ...[
-                                const SizedBox(height: 16),
-                                AskButton(Outlook(data, temp)),
-                              ],
                               const SizedBox(height: 18),
                             ],
                           ),
@@ -439,7 +316,6 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                           },
                         ),
                       ] else ...[
-                        cityTitle(),
                         const SizedBox(height: 24),
                         if (tab == 1) ...live() else ...alerts(),
                       ],
@@ -484,14 +360,15 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               bottom: 0,
               left: 0,
               right: 0,
-              height: safe.bottom + 98,
+              height: safe.bottom + 103,
               child: const IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x00082849), navy],
+                      colors: [Color(0x00061930), Color(0xf7061930), navy],
+                      stops: [0, .62, 1],
                     ),
                   ),
                 ),
@@ -504,63 +381,79 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 430),
-                  child: Panel(
-                    navigation: true,
-                    padding: const EdgeInsets.all(5),
-                    child: Row(
-                      children: [
-                        for (final (i, name) in [
-                          'Weather',
-                          'JK Live',
-                          'Alerts',
-                        ].indexed)
-                          Expanded(
-                            child: Semantics(
-                              selected: tab == i,
-                              child: Tap(
-                                onTap: () => setState(() => tab = i),
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(32),
-                                    color: i == tab
-                                        ? const Color(0x38ffffff)
-                                        : null,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        [
-                                          CupertinoIcons.cloud_sun_fill,
-                                          CupertinoIcons
-                                              .antenna_radiowaves_left_right,
-                                          CupertinoIcons.bell_fill,
-                                        ][i],
-                                        color: i == tab ? aqua : white,
-                                        size: 23,
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        name,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: i == tab ? aqua : white,
-                                          fontWeight: FontWeight.w600,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Panel(
+                          navigation: true,
+                          padding: const EdgeInsets.all(5),
+                          child: Row(
+                            children: [
+                              for (final (i, name) in [
+                                'Weather',
+                                'JK Live',
+                                'Alerts',
+                              ].indexed)
+                                Expanded(
+                                  child: Semantics(
+                                    selected: tab == i,
+                                    child: Tap(
+                                      onTap: () => setState(() => tab = i),
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            32,
+                                          ),
+                                          color: i == tab
+                                              ? const Color(0x2bffffff)
+                                              : null,
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              [
+                                                CupertinoIcons.cloud_sun_fill,
+                                                CupertinoIcons
+                                                    .antenna_radiowaves_left_right,
+                                                CupertinoIcons.bell_fill,
+                                              ][i],
+                                              color: i == tab ? aqua : white,
+                                              size: 23,
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              name,
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: i == tab
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w500,
+                                                color: i == tab
+                                                    ? aqua
+                                                    : secondary,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
+                            ],
                           ),
+                        ),
+                      ),
+                      if (!missing && !data.expired) ...[
+                        const SizedBox(width: 12),
+                        AskButton(Outlook(data, temp)),
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -570,32 +463,6 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       ),
     );
   }
-
-  Widget cityTitle() => Center(
-    child: Tap(
-      onTap: pickCity,
-      label: 'Change location, ${data.city}',
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(width: 22),
-          Flexible(
-            child: Text(
-              data.city,
-              style: const TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w500,
-                letterSpacing: -1,
-                shadows: shadow,
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          const Icon(CupertinoIcons.chevron_down, size: 16),
-        ],
-      ),
-    ),
-  );
 
   List<Widget> live() => [
     if (pilot)

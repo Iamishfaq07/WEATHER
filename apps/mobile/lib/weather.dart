@@ -176,7 +176,7 @@ class Forecast {
   String get city => titleCase(id);
   String get summary {
     if (baseline == null) return 'Hourly forecast · ${date(asOf)}';
-    if (changes.isEmpty) return 'No condition changes for matching hours.';
+    if (changes.isEmpty) return 'No change in conditions.';
     if (!demo) {
       final first = changes.first;
       final time = ist(first['time']);

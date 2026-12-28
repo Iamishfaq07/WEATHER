@@ -5,20 +5,34 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'components.dart';
 import 'weather.dart';
 
-void showHours(
+Future<void> showHours(
   BuildContext context,
   Forecast data,
   String Function(int) temp,
   int index,
-) {
-  showCupertinoModalPopup<void>(
-    context: context,
-    builder: (ctx) => HourChart(data, temp, index),
-  );
+  ValueChanged<Hour?> onPreview,
+) async {
+  onPreview(data.hours[index]);
+  try {
+    await showCupertinoModalPopup<void>(
+      barrierColor: const Color(0x24000000),
+      context: context,
+      builder: (ctx) => HourChart(data, temp, index, onPreview: onPreview),
+    );
+  } finally {
+    onPreview(null);
+  }
 }
 
 class HourChart extends StatefulWidget {
-  const HourChart(this.data, this.temp, this.initial, {super.key});
+  const HourChart(
+    this.data,
+    this.temp,
+    this.initial, {
+    super.key,
+    this.onPreview,
+  });
+  final ValueChanged<Hour>? onPreview;
   final Forecast data;
   final String Function(int) temp;
   final int initial;
@@ -45,8 +59,13 @@ class _HourChartState extends State<HourChart> {
     String format(int n) => rain ? '$n%' : widget.temp(n);
     final label =
         '${hour(h.time)} · ${weekdays[h.time.weekday - 1]}, ${date(h.time)}';
-    void step(int delta) =>
-        setState(() => index = (index + delta).clamp(0, 23));
+    void select(int next) {
+      if (index == next) return;
+      setState(() => index = next);
+      widget.onPreview?.call(hours[next]);
+    }
+
+    void step(int delta) => select((index + delta).clamp(0, 23));
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * .88,
@@ -158,7 +177,7 @@ class _HourChartState extends State<HourChart> {
                               final next = (23 * position.dx / c.maxWidth)
                                   .round()
                                   .clamp(0, 23);
-                              if (next != index) setState(() => index = next);
+                              select(next);
                             }
 
                             String description(int i) =>

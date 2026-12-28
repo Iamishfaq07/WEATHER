@@ -49,6 +49,11 @@ const dayDate = (time: string) =>
     year: "numeric",
   });
 const hour = (time: string) => date(time, { hour: "numeric" });
+// The demo uses a fixed day/night window in IST, also used by Flutter.
+const isNight = (time: string) => {
+  const localHour = Number(date(time, { hour: "2-digit", hourCycle: "h23" }));
+  return localHour >= 19 || localHour < 6;
+};
 const demo = examples as Record<City, Data>;
 const sources = (
   <div className="sources">
@@ -56,19 +61,29 @@ const sources = (
       NDMA SACHET <ArrowUpRight />
     </a>
     <a
-      href="https://mausam.imd.gov.in/srinagar/"
+      href="https://mausam.imd.gov.in/responsive/districtWiseWarningGIS.php"
       target="_blank"
       rel="noreferrer"
     >
-      IMD Srinagar <ArrowUpRight />
+      IMD district warnings <ArrowUpRight />
     </a>
   </div>
 );
 
-function Hourly({ data, temp }: { data: Data; temp: (n: number) => string }) {
+function Hourly({
+  data,
+  temp,
+  selected,
+  setSelected,
+}: {
+  data: Data;
+  temp: (n: number) => string;
+  selected: number | null;
+  setSelected: (value: number | null) => void;
+}) {
   const rail = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState([true, false]);
-  const [selected, setSelected] = useState<number | null>(null);
+
   const hours = data.hourly;
   const values = hours.map((h) => h.temperature);
   const low = Math.min(...values),
@@ -158,10 +173,11 @@ function Hourly({ data, temp }: { data: Data; temp: (n: number) => string }) {
             <button
               key={h.time}
               className={"hour " + ((selected ?? 0) === i ? "selected" : "")}
+              aria-pressed={(selected ?? 0) === i}
               onClick={() => setSelected(i === selected ? null : i)}
             >
               {i ? hour(h.time) : "Now"}
-              <Sky kind={h.condition} night={i >= 9 && i < 20} />
+              <Sky kind={h.condition} night={isNight(h.time)} />
               <b>{temp(h.temperature)}</b>
             </button>
           ))}
@@ -171,8 +187,7 @@ function Hourly({ data, temp }: { data: Data; temp: (n: number) => string }) {
         <div className="detail">
           {date(hours[selected].time, { weekday: "short" })} ·{" "}
           {clock(hours[selected].time)} IST ·{" "}
-          {selected >= 9 &&
-          selected < 20 &&
+          {isNight(hours[selected].time) &&
           hours[selected].condition === "sunny"
             ? "Clear"
             : labels[hours[selected].condition]}{" "}
@@ -230,6 +245,7 @@ function Daily({ data, temp }: { data: Data; temp: (n: number) => string }) {
 }
 
 export default function Home() {
+  const [selected, setSelected] = useState<number | null>(null);
   const [city, setCity] = useState<City>("srinagar");
   const [tab, setTab] = useState<(typeof tabs)[number]>("Forecast");
   const [fahrenheit, setF] = useState(false);
@@ -330,8 +346,10 @@ export default function Home() {
         : baseline
           ? "No changed hours."
           : "Comparison unavailable.";
-  const current = data.hourly[0],
-    today = data.daily[0],
+  const step = tab === "Forecast" ? (selected ?? 0) : 0;
+  const current = data.hourly[step],
+    night = isNight(current.time),
+    today = data.daily[dayDate(current.time) === dayDate(data.as_of) ? 0 : 1],
     unit = fahrenheit ? "F" : "C";
   return (
     <>
@@ -369,8 +387,29 @@ export default function Home() {
       </header>
       <main className="wrap">
         <div
-          className={"hero " + city + (tab === "Forecast" ? "" : " compact")}
+          className={[
+            "hero",
+            current.condition,
+            night ? "night" : "",
+            tab === "Forecast" ? "" : "compact",
+          ].join(" ")}
         >
+          {current.condition === "rain" && (
+            <div className="showers" aria-hidden="true">
+              {Array.from({ length: 120 }, (_, i) => (
+                <i
+                  key={i}
+                  style={{
+                    left: ((i * 37) % 109) + "%",
+                    top: ((i * 61) % 120) - 20 + "%",
+                    animationDelay: -((i * 0.871) % 1) + "s",
+                    animationDuration: 0.54 + (i % 6) * 0.07 + "s",
+                    opacity: 0.17 + (i % 5) * 0.1,
+                  }}
+                />
+              ))}
+            </div>
+          )}
           <h1>
             <button onClick={() => setModal("Choose location")}>
               <MapPin />
@@ -379,7 +418,7 @@ export default function Home() {
             </button>
           </h1>
           <div className="date">
-            {dayDate(data.as_of)} <span>•</span> {clock(data.as_of)} IST
+            {dayDate(current.time)} <span>•</span> {clock(current.time)} IST
           </div>
           {tab === "Forecast" && (
             <>
@@ -388,10 +427,18 @@ export default function Home() {
                   {temp(current.temperature).slice(0, -1)}
                   <sup>°{unit}</sup>
                 </strong>
-                <Sky kind={current.condition} />
+                <Sky kind={current.condition} night={night} />
                 <div>
-                  <b>{labels[current.condition]}</b>
-                  <p>Feels like {temp(data.feels)}</p>
+                  <b>
+                    {night && current.condition === "sunny"
+                      ? "Clear"
+                      : labels[current.condition]}
+                  </b>
+                  {step === 0 ? (
+                    <p>Feels like {temp(data.feels)}</p>
+                  ) : (
+                    <p>Hourly forecast</p>
+                  )}
                 </div>
               </div>
               <div className="limits">
@@ -399,32 +446,43 @@ export default function Home() {
                 {temp(today.high)} <ArrowDown />
                 {temp(today.low)}
               </div>
-              <div className="metrics">
-                <div>
-                  <Droplets />
-                  <span>
-                    Humidity<b>{data.humidity}%</b>
-                  </span>
+              {step > 0 ? (
+                <div className="metrics">
+                  <button
+                    className="return-now"
+                    onClick={() => setSelected(null)}
+                  >
+                    <Clock3 /> Back to now
+                  </button>
                 </div>
-                <div>
-                  <Wind />
-                  <span>
-                    Wind
-                    <b>
-                      {data.wind} km/h {data.direction}
-                    </b>
-                  </span>
+              ) : (
+                <div className="metrics">
+                  <div>
+                    <Droplets />
+                    <span>
+                      Humidity<b>{data.humidity}%</b>
+                    </span>
+                  </div>
+                  <div>
+                    <Wind />
+                    <span>
+                      Wind
+                      <b>
+                        {data.wind} km/h {data.direction}
+                      </b>
+                    </span>
+                  </div>
+                  <div>
+                    <Sun />
+                    <span>
+                      UV index
+                      <b>
+                        {data.uv} {data.uv < 6 ? "Moderate" : "High"}
+                      </b>
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <Sun />
-                  <span>
-                    UV index
-                    <b>
-                      {data.uv} {data.uv < 6 ? "Moderate" : "High"}
-                    </b>
-                  </span>
-                </div>
-              </div>
+              )}
               <button
                 className="estimate"
                 onClick={() => setModal("Forecast source")}
@@ -443,7 +501,12 @@ export default function Home() {
         {tab === "Forecast" ? (
           <div className="grid" key={city}>
             <div className="stack">
-              <Hourly data={data} temp={temp} />
+              <Hourly
+                data={data}
+                temp={temp}
+                selected={selected}
+                setSelected={setSelected}
+              />
               <section className="card changes">
                 <button
                   className="heading"
@@ -575,6 +638,7 @@ export default function Home() {
               key={id}
               onClick={() => {
                 const key = id as City;
+                setSelected(null);
                 setCity(key);
                 setData(demo[key]);
                 setExpanded(false);

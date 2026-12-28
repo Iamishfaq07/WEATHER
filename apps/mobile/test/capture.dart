@@ -1,0 +1,142 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mausam_jk/main.dart';
+import 'package:mausam_jk/weather.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  testWidgets('render', (t) async {
+    t.view.physicalSize = const Size(393, 852);
+    t.view.devicePixelRatio = 1;
+    t.view.padding = const FakeViewPadding(top: 45, bottom: 28);
+    await t.runAsync(() async {
+      for (final name in [
+        'CupertinoSystemText',
+        'CupertinoSystemDisplay',
+        'Ahem',
+      ]) {
+        final loader = FontLoader(name);
+        for (final type in ['Light', 'Regular', 'Semibold', 'Bold']) {
+          loader.addFont(
+            File(
+              '${const String.fromEnvironment('FONT_PATH', defaultValue: '/usr/share/fonts/truetype/open-sans')}/OpenSans-$type.ttf',
+            ).readAsBytes().then((v) => ByteData.view(v.buffer)),
+          );
+        }
+        await loader.load();
+      }
+      final loader = FontLoader('packages/cupertino_icons/CupertinoIcons');
+      loader.addFont(
+        rootBundle.load('packages/cupertino_icons/assets/CupertinoIcons.ttf'),
+      );
+      await loader.load();
+    });
+    final raw = jsonDecode(
+      (await t.runAsync(() => rootBundle.loadString('assets/demo.json')))!,
+    );
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final key = GlobalKey();
+
+    Future<void> shot(String id) async {
+      await t.runAsync(() async {
+        final b =
+            key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final pic = await b.toImage(pixelRatio: 2);
+        final bytes = await pic.toByteData(format: ui.ImageByteFormat.png);
+        pic.dispose();
+        File('build/previews/$id.png')
+            .writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+
+    Directory('build/previews').createSync(recursive: true);
+    Future<void> open(String id, {Sky? condition, bool night = false}) async {
+      await t.pumpWidget(const SizedBox());
+      await prefs.setString('place', id);
+      final samples = jsonDecode(jsonEncode(raw));
+      if (condition != null) {
+        // Synthetic weather cases for exercising the renderer. Never change
+        // bundled data or call an external provider for the screenshot suite.
+        final city = samples[id];
+        final List hours = city['hourly'];
+        final List days = city['daily'];
+        final snowy = condition == Sky.snow;
+        final wet = snowy || condition == Sky.rain;
+        for (int i = 0; i < hours.length; i++) {
+          final h = hours[i];
+          final time = ist(h['time']);
+          h['night'] = night
+              ? (i < 7 || i >= 20)
+              : (time.hour >= 19 || time.hour < 6);
+          if (i < 5 || night) h['condition'] = condition.name;
+          if (snowy) h['temperature'] -= 20;
+          if (night) {
+            h['temperature'] -= 9;
+            h['time'] = DateTime.parse(h['time'])
+                .add(const Duration(hours: 12))
+                .toIso8601String();
+          }
+        }
+        if (night) {
+          city['as_of'] = hours[0]['time'];
+          city['valid_until'] = hours[1]['time'];
+        }
+        if (snowy) {
+          for (final day in days) {
+            day['low'] -= 20;
+            day['high'] -= 20;
+            if (day['condition'] == 'rain') day['condition'] = 'snow';
+          }
+        }
+        days[0]['condition'] = condition.name;
+        days[0]['precipitation_probability'] = wet ? 90 : 5;
+        city['comparison']['changes'] = [];
+      }
+      final data = [for (final key in places) Forecast(samples[key])];
+      await t.pumpWidget(RepaintBoundary(key: key, child: Mausam(data, prefs)));
+      await t.runAsync(() => Future.delayed(const Duration(milliseconds: 450)));
+      await t.pump(const Duration(milliseconds: 500));
+      await t.pump(const Duration(milliseconds: 350));
+    }
+
+    await open('srinagar');
+    await shot('srinagar');
+    await t.tap(find.text('Now'));
+    await t.pumpAndSettle();
+    final chart = t.getRect(find.byKey(const ValueKey('hour-chart')));
+    await t.tapAt(Offset(chart.left + chart.width * 8 / 23, chart.center.dy));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
+    await t.pump(const Duration(milliseconds: 180));
+    await shot('hourly-chart');
+    await open('jammu');
+    await shot('jammu');
+    await open('jammu', condition: Sky.sunny, night: true);
+    await shot('night');
+    await open('srinagar', condition: Sky.snow);
+    await shot('snow');
+    if (const bool.fromEnvironment('CAPTURE_MOTION')) {
+      for (int i = 0; i < 48; i++) {
+        await t.pump(const Duration(milliseconds: 66));
+        await shot('flakes-$i');
+      }
+    }
+    await open('srinagar', condition: Sky.rain);
+    await shot('rain');
+    if (const bool.fromEnvironment('CAPTURE_MOTION')) {
+      for (int i = 0; i < 48; i++) {
+        await t.pump(const Duration(milliseconds: 66));
+        await shot('frame-$i');
+      }
+    }
+    await t.pumpWidget(const SizedBox());
+  });
+}

@@ -7,8 +7,8 @@ Reviewed the following first-party guides, product pages and App Store descripti
 | Reference | What stood out | Decision for J&K |
 | --- | --- | --- |
 | [Apple Weather on iPhone](https://support.apple.com/guide/iphone/check-the-weather-iph1ac0b35f/ios) | Swipe across hours, tap for details, adjust units. Feature availability varies by region. | Put location and current conditions first, then 24 swipeable hours. Use seven supported daily intervals. Hide unsupported minute rain, radar and station readings. |
-| [Apple materials](https://developer.apple.com/design/human-interface-guidelines/materials) | Glass is intended for navigation and controls. Standard materials separate content. | Place navigation on a floating translucent surface. Darken the forecast panels against the scenery. Avoid repeated expensive blur effects on every row. |
-| [Apple accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) | Default 44 pt control size, scalable type, meaningful contrast and alternatives to color. | Use large tap areas, explicit condition names for assistive technology, numeric range labels and adaptable layouts. Check contrast over both landscapes on hardware before release. |
+| [Apple materials](https://developer.apple.com/design/human-interface-guidelines/materials) | Glass is intended for navigation and controls. Standard materials separate content. | Place navigation on a floating translucent surface. Darken the forecast panels against bright clouds. Avoid repeated expensive blur effects on every row. |
+| [Apple accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) | Default 44 pt control size, scalable type, meaningful contrast and alternatives to color. | Use large tap areas, explicit condition names for assistive technology, numeric range labels and adaptable layouts. Check contrast in all sky states on hardware before release. |
 | [CARROT](https://www.meetcarrot.com/weather/) and [App Store](https://apps.apple.com/us/app/carrot-weather-alerts-radar/id961390574) | Current, hourly and daily conditions are easily scanned, with deeper information on tap. | Tap the change summary for the actual revised hours. Keep the first view short. Do not rely on humor for safety information. |
 | [Weathergraph](https://weathergraph.app/) and [App Store](https://apps.apple.com/us/app/weathergraph-weather-widget/id1501958576) | A shared time axis shows patterns like the end of a rain event. | Align hourly times, conditions and temperatures. Show a common temperature scale across days. Avoid depicting an unsupported rain intensity or precise stop time. |
 | [Windy](https://apps.apple.com/us/app/windy-com-weather-radar/id1161387262) | Forecast model comparison and station observations are distinct. | Give the estimate a visible source and date. Never present sample data as a reading or compare two revisions as independent models. |
@@ -17,10 +17,12 @@ Reviewed the following first-party guides, product pages and App Store descripti
 
 The opening view should answer when rain moves, whether an official instruction applies, and where to check it. The Srinagar sample shifts rain from 8 PM to 6 PM. The Jammu sample removes that rain window. Neither scenario establishes road status. Separate local reports and official links, and keep cancellation history out of active warnings.
 
-The original landscape artwork depicts Dal Lake and Jammu. It identifies the selected place and does not come from a camera, radar or satellite. The two pilot places are manual selections. Location and notification permissions are unnecessary.
+The sky follows the selected forecast hour. The pilot uses the provider’s day and night flag. The demo uses a fixed 6 AM to 7 PM daylight window in IST. Two generated cloud textures sit behind the light, stars and precipitation drawn by Flutter. The effects illustrate condition categories. Particle speed and density are decorative.
+
+Use a static frame when Reduce Motion is enabled and a neutral background when pilot data is missing or expired. Dismiss the hourly chart to return to the current hour. The two pilot places are manual selections. Location and notification permissions are unnecessary.
 
 ## Device checks before beta
 
 - Test a small iPhone and a Dynamic Island model at default and large text sizes. Run VoiceOver, Increase Contrast, Reduce Motion and Reduce Transparency. Check screen edges and the software home indicator.
 - On a device set to a non-Indian time zone, verify that the 6 PM change still renders at 6 PM IST. Test offline launch and city persistence.
-- Verify bulletin scope and original agency destinations before enabling any live notice. Review both place names and local imagery with residents.
+- Verify bulletin scope and original agency destinations before enabling any live notice. Review both place names and weather descriptions with residents.

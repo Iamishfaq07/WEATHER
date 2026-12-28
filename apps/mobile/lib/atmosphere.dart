@@ -1,0 +1,353 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+
+import 'weather.dart';
+
+/// Decorative only. Missing and expired estimates get a neutral background.
+class WeatherSky extends StatelessWidget {
+  const WeatherSky(this.hour, {super.key});
+  final Hour? hour;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = hour;
+    final reduceMotion =
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context);
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: AnimatedSwitcher(
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 430),
+          layoutBuilder: (current, previous) =>
+              Stack(fit: StackFit.expand, children: [...previous, ?current]),
+          child: h == null
+              ? const ColoredBox(color: Color(0xff163d60))
+              : _Atmosphere(
+                  h.sky,
+                  h.night,
+                  !reduceMotion,
+                  key: ValueKey((h.sky, h.night)),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Atmosphere extends StatelessWidget {
+  const _Atmosphere(this.sky, this.night, this.motion, {super.key});
+  final Sky sky;
+  final bool night, motion;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = sky == Sky.sunny || sky == Sky.partly;
+    final clear = sky == Sky.sunny;
+    final (top, bottom) = switch (sky) {
+      Sky.sunny || Sky.partly => (0xff0658b2, 0xff80d1ff),
+      Sky.storm => (0xff141933, 0xff665985),
+      Sky.snow => (0xff486389, 0xffb6d0e4),
+      Sky.fog => (0xff566d84, 0xffb9c8cd),
+      Sky.cloudy => (0xff385679, 0xff97b2c8),
+      Sky.drizzle => (0xff355574, 0xff91b2c4),
+      Sky.rain || Sky.freezing => (0xff102d4a, 0xff6291ad),
+    };
+    final particles = switch (sky) {
+      Sky.sunny || Sky.partly || Sky.cloudy => false,
+      _ => true,
+    };
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        RepaintBoundary(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: night
+                        ? const [
+                            Color(0xff020a22),
+                            Color(0xff284d89),
+                            Color(0xff101932),
+                          ]
+                        : [Color(top), Color(bottom), const Color(0xff325a82)],
+                    stops: const [0, .61, 1],
+                  ),
+                ),
+              ),
+              if (!clear)
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: FractionallySizedBox(
+                    heightFactor: .64,
+                    widthFactor: 1,
+                    child: Image.asset(
+                      open ? 'assets/clouds.webp' : 'assets/overcast.webp',
+                      fit: BoxFit.cover,
+                      alignment: Alignment.bottomRight,
+                      opacity: AlwaysStoppedAnimation(
+                        night
+                            ? .29
+                            : switch (sky) {
+                                Sky.snow => .36,
+                                Sky.fog => .18,
+                                Sky.cloudy => .52,
+                                Sky.drizzle => .6,
+                                _ => .92,
+                              },
+                      ),
+                    ),
+                  ),
+                ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      const Color(0x19012143),
+                      const Color(0x56042749),
+                      const Color(0x12092747),
+                      night ? const Color(0xff0d2346) : const Color(0xff254f76),
+                      const Color(0xff082849),
+                    ],
+                    stops: const [0, .32, .48, .639, 1],
+                  ),
+                ),
+              ),
+              if (open) CustomPaint(painter: _Celestial(night, clear)),
+            ],
+          ),
+        ),
+        if (particles)
+          Align(
+            alignment: Alignment.topCenter,
+            child: FractionallySizedBox(
+              widthFactor: 1,
+              heightFactor: .64,
+              child: _Precipitation(sky, motion),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Celestial extends CustomPainter {
+  const _Celestial(this.night, this.clear);
+  final bool night, clear;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width * .841, size.height * .174);
+    final radius = math.min(size.width * .062, size.height * .036);
+    final paint = Paint();
+    if (night) {
+      final random = math.Random(71);
+      for (int i = 0; i < (clear ? 190 : 62); i++) {
+        final p = Offset(
+          size.width * random.nextDouble(),
+          size.height * random.nextDouble() * .58,
+        );
+        if ((p - center).distance < radius * 1.5) continue;
+        final z = random.nextDouble();
+        paint.color = Color.fromRGBO(226, 238, 255, .24 + .74 * z);
+        canvas.drawCircle(p, .28 + z * z * .93, paint);
+        if (z > .97) {
+          paint.strokeWidth = .65;
+          canvas.drawLine(p.translate(-2.6, 0), p.translate(2.6, 0), paint);
+          canvas.drawLine(p.translate(0, -3.6), p.translate(0, 3.6), paint);
+        }
+      }
+    }
+    final glow = radius * (night ? 3.2 : 5.6);
+    paint.shader = RadialGradient(
+      colors: night
+          ? const [Color(0x664caeff), Color(0x001f64e3)]
+          : const [
+              Color(0xfffff9ce),
+              Color(0xb0fff4c9),
+              Color(0x3ee7faff),
+              Color(0x00d4f2ff),
+            ],
+      stops: night ? null : const [0, .13, .44, 1],
+    ).createShader(Rect.fromCircle(center: center, radius: glow));
+    canvas.drawCircle(center, glow, paint);
+    paint.shader = null;
+    paint.color = const Color(0xfffffeeb);
+    if (night) {
+      final moon = Path.combine(
+        PathOperation.difference,
+        Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
+        Path()..addOval(
+          Rect.fromCircle(
+            center: center.translate(radius * .42, -radius * .30),
+            radius: radius * .91,
+          ),
+        ),
+      );
+      canvas.drawPath(moon, paint);
+    } else {
+      canvas.drawCircle(center, radius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Celestial old) =>
+      old.night != night || old.clear != clear;
+}
+
+class _Precipitation extends StatefulWidget {
+  const _Precipitation(this.sky, this.motion);
+  final Sky sky;
+  final bool motion;
+  @override
+  State<_Precipitation> createState() => _PrecipitationState();
+}
+
+class _PrecipitationState extends State<_Precipitation>
+    with SingleTickerProviderStateMixin {
+  // Only the precipitation repaints. The sky and forecast UI stay static.
+  late final controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 12),
+  );
+  void sync() {
+    if (widget.motion) {
+      controller.repeat();
+    } else {
+      controller.stop();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    sync();
+  }
+
+  @override
+  void didUpdateWidget(_Precipitation old) {
+    super.didUpdateWidget(old);
+    if (widget.motion != old.motion) sync();
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: ClipRect(
+      child: CustomPaint(
+        painter: _Particles(widget.sky, controller),
+        willChange: widget.motion,
+      ),
+    ),
+  );
+}
+
+class _Particles extends CustomPainter {
+  _Particles(this.sky, this.clock) : super(repaint: clock);
+  final Sky sky;
+  final Animation<double> clock;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = clock.value;
+    final width = size.width, height = size.height;
+    final paint = Paint()..strokeCap = StrokeCap.round;
+    if (sky == Sky.fog) {
+      for (int i = 0; i < 6; i++) {
+        final rect = Rect.fromCenter(
+          center: Offset(
+            width * (.5 + .6 * math.sin(t * 2 * math.pi + i * 4)),
+            height * (.27 + i * .1),
+          ),
+          width: width * 2,
+          height: height * .29,
+        );
+        canvas.save();
+        canvas.translate(rect.center.dx, rect.center.dy);
+        canvas.scale(1, .24);
+        paint.shader = const RadialGradient(
+          colors: [Color(0x48e5f6ff), Color(0x00e5f6ff)],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: width));
+        canvas.drawCircle(Offset.zero, width, paint);
+        canvas.restore();
+      }
+      return;
+    }
+    final random = math.Random(41);
+    final mist = sky == Sky.drizzle;
+    final count = switch (sky) {
+      Sky.storm => 360,
+      Sky.drizzle => 124,
+      Sky.snow => 202,
+      _ => 244,
+    };
+    // Depth changes apparent velocity, size and opacity. Integer passes per
+    // cycle let drops wrap beyond the viewport without a jump at the seam.
+    for (int i = 0; i < count; i++) {
+      final z = random.nextDouble();
+      final flake = sky == Sky.snow || (sky == Sky.freezing && i % 5 == 0);
+      final passes = flake
+          ? 1 + (3 * z).floor()
+          : (mist ? 8 : 15) + (z * 15).floor();
+      final phase = random.nextDouble();
+      final y = ((phase + t * passes) % 1) * (height + 72) - 36;
+      final slope = flake
+          ? .10
+          : sky == Sky.storm
+          ? .32
+          : .165;
+      final drift = flake
+          ? 10 * math.sin(2 * math.pi * (t * 2 + phase * 6))
+          : 0;
+      final x = (width * random.nextDouble() - y * slope + drift) % width;
+      final fade = ((height - y) / (height * .18)).clamp(0.0, 1.0);
+      final readable = (x > width * .24 && x < width * .76 && y < height * .58)
+          ? .44
+          : 1.0;
+      if (flake) {
+        paint.color = Color.fromRGBO(
+          243,
+          249,
+          255,
+          fade * readable * (.35 + .64 * z),
+        );
+        final r = .55 + z * z * 2.4;
+        canvas.drawCircle(Offset(x, y), r, paint);
+        if (z > .88) {
+          paint.color = Color.fromRGBO(238, 247, 255, .17 * fade * readable);
+          canvas.drawCircle(Offset(x, y), r * 1.55, paint);
+        }
+      } else {
+        final length = (mist ? 4 : 10) * (1 + z * 2.1);
+        paint.color = Color.fromRGBO(
+          223,
+          243,
+          255,
+          (.15 + .42 * z) * fade * readable,
+        );
+        paint.strokeWidth = .42 + z * z * 1.03;
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(x - slope * length, y + length),
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Particles old) => sky != old.sky || clock != old.clock;
+}

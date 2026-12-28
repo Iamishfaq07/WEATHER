@@ -1,73 +1,77 @@
-# Mausam JK
+<h1 align="center">Mausam JK</h1>
+<p align="center"><strong>An open-source weather app for Jammu &amp; Kashmir</strong><br>
+Explore the next 24 hours in Srinagar and Jammu. Watch the sky change as you drag through the forecast.</p>
 
-An [iPhone prototype](apps/mobile), Next.js web app and FastAPI demo service for Srinagar and Jammu. **The default demo uses fictional weather, reports and exercise notices.** The demo clock is fixed at 10 AM IST on 27 March 2026. Do not use the demo for travel or safety decisions.
+<p align="center">
+  <a href="apps/mobile/README.md">Run on iPhone</a> ·
+  <a href="#web-demo">Try the web demo</a> ·
+  <a href="docs/sources.md">Weather data</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
 
-## iPhone app
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/ios/sky.jpg">
+    <img src="docs/ios/sky.gif" width="920" alt="Three Flutter previews of Srinagar showing falling rain, a partly cloudy day and drifting snow">
+  </picture>
+  <br><sub>Flutter previews with sample conditions and simulated phone frames · <a href="docs/ios/sky.jpg">Still image</a></sub>
+</p>
 
-See [setup and screen previews](apps/mobile/README.md) and [iOS design research](docs/ios-design.md). The iOS client opens offline with the same versioned sample forecasts as the web app. The [opt-in private pilot](apps/mobile/README.md#private-forecast-pilot) adds two-city Open-Meteo forecasts and interactive hourly charts.
+## Will it rain before you get home?
 
-## Run the web app locally
+In the Srinagar demo, the previous forecast put rain at **8 PM**. The update brings it forward to **6 PM**. Tap the change summary to see which hours shifted, then tap **Now** and drag the chart to 6 PM. Rain starts falling behind the forecast. Keep going to midnight for clear skies.
 
-With Docker Compose, run `docker compose up --build` and open http://localhost:3000. The API docs are at http://localhost:8090/docs.
+<p align="center">
+  <img src="docs/ios/hourly-chart.jpg" width="29%" alt="Rain at 6 PM on the interactive temperature chart">
+  <img src="docs/ios/jammu.jpg" width="29%" alt="Sunny Jammu with hourly temperatures and seven-day ranges">
+  <img src="docs/ios/night.jpg" width="29%" alt="Jammu at night with a crescent moon and stars">
+</p>
 
-If a trusted network proxy signs package downloads, supply the host's trusted CA bundle at build time. The optional override mounts it as a build secret. Adjust the path for your system.
+- **Check what changed.** Compare matching hours across forecasts, with all times shown in IST.
+- **See the selected weather.** The iPhone app draws rain, snow, fog, clouds and clear skies. Reduce Motion keeps the effects still.
+- **Use it offline.** The demo opens without an account or location access. The iPhone pilot saves the last forecast and marks expired estimates.
+- **Check the source.** Find the estimate time and links to official warnings. Weather models and local reports appear separately.
 
-```sh
-CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt docker compose -f compose.yaml -f infra/compose.ca.yaml up --build
-```
+**The default app uses fictional data.** The sample forecasts, reports and alert exercises are for exploration only. For travel and safety decisions, consult [IMD](https://mausam.imd.gov.in/responsive/districtWiseWarningGIS.php) and [NDMA SACHET](https://sachet.ndma.gov.in/).
 
-Or use Python 3.12 and Node 24. From the repository root, start the API in one terminal.
+## iPhone first
 
-```sh
-python -m venv .venv
-. .venv/bin/activate
-pip install -r backend/requirements.txt
-uvicorn backend.main:app --port 8090
-```
-
-In a second terminal, start the production web build.
-
-```sh
-cd apps/web
-npm ci
-npm run build
-npm start
-```
-
-Use `npm run dev` for editing. The service worker runs only on production builds over localhost or HTTPS. The web build proxies /api to the local API by default. Set API_URL at build time for a different host.
-
-## Try the demo
-
-- Tap the city name to switch cities. Change °C to °F in Settings. Both choices stay on the device.
-- Browse the next 24 hours, expand a day, and open Forecast changes to compare two fixed revisions with matching valid hours. The comparison is against the demo's previous run, independent of visit history.
-- Tap Model estimate for the source and expiry. The app includes both sample snapshots in the build and caches the public shell for offline reloads. It does not store live forecasts or alerts.
-- Open Alerts for official links and a fictional exercise timeline. Open JK Live for sample reports filtered by review status. NH44 status stays unknown.
-
-## Verify and regenerate
-
-From the repository root with the venv active and web dependencies installed, run the following. Commit regenerated files with changes to models or fixtures.
+The Flutter prototype targets iOS 15+. On a Mac with Flutter, Xcode and an iOS simulator installed, run the following from a checkout.
 
 ```sh
-python -m pytest -q
-python -m backend.main
-npm run contract --prefix apps/web
-git diff --exit-code -- contracts apps/web/app/demo.json apps/web/app/api.d.ts
+cd apps/mobile
+flutter pub get --enforce-lockfile
+open -a Simulator
+flutter run
 ```
 
-For the browser smoke test, leave both production servers running and run the following.
+For real hourly model forecasts, follow the [private Open-Meteo setup](apps/mobile/README.md#private-forecast-pilot). This two-city pilot is for personal, noncommercial testing. The iPhone app is in development. Android is planned next.
+
+## Web demo
+
+With Docker Compose installed, run the following and open [localhost:3000](http://localhost:3000). Select **6 PM** on the hourly forecast to preview rain, then choose **Back to now**.
 
 ```sh
-pip install playwright
-python -m playwright install chromium
-python apps/web/smoke.py
+git clone https://github.com/Iamishfaq07/WEATHER.git
+cd WEATHER
+docker compose up --build
 ```
 
-## Scope
+[![Mausam JK web demo showing the Srinagar forecast, hourly chart and seven-day outlook](docs/web.jpg)](docs/web.jpg)
 
-This first slice exercises UI and data contracts ahead of M0 source approval. Open-Meteo evaluation requires a separate worker. Official sources remain links only. The fixture replay is in memory and does not ingest CAP or send notifications. There is no staff console, Android target, database, map, AI service or live warning feed yet. The generated landscape illustrations are decorative.
-
-Before a public pilot, verify provider rights and dated samples, implement durable intake and withdrawal handling, then validate freshness, permissions, connectivity and offline expiry on real devices. See [source status](docs/sources.md).
+The web demo uses Next.js and FastAPI. See [local setup and tests](docs/development.md) for a Docker-free workflow, API documentation and offline checks.
 
 ## Contributors
 
 - [Ishfaq Ahmad Bhat](https://github.com/Iamishfaq07) (@Iamishfaq07) — project specification and product direction
+
+Help test the app on iPhone, improve accessibility or suggest a location with a reliable forecast source. See [how to contribute](CONTRIBUTING.md) or [open an issue](https://github.com/Iamishfaq07/WEATHER/issues/new).
+
+[Design research](docs/ios-design.md) · [Screenshots](docs/ios) · [Sharing image](docs/social-preview.jpg) · [13-second demo video](docs/mausam-jk.mp4)
+
+## License and weather data
+
+Copyright © 2026 Ishfaq Ahmad Bhat. The code is available under the [MIT License](LICENSE). Keep the copyright and permission notice with copies or substantial portions of the software.
+
+The optional pilot uses [Open-Meteo](https://open-meteo.com/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [source notes](docs/sources.md) for transformations, provider terms and coverage.

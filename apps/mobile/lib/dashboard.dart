@@ -5,7 +5,8 @@ import 'hour_chart.dart';
 import 'weather.dart';
 
 class Dashboard extends StatelessWidget {
-  const Dashboard(this.data, this.temp, {super.key});
+  const Dashboard(this.data, this.temp, {super.key, required this.onPreview});
+  final ValueChanged<Hour?> onPreview;
   final Forecast data;
   final String Function(int) temp;
   @override
@@ -43,7 +44,7 @@ class Dashboard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 9),
                     child: Row(
                       children: [
-                        if (!data.demo)
+                        if (!data.demo || data.changes.isEmpty)
                           const Icon(
                             CupertinoIcons.clock,
                             color: aqua,
@@ -96,7 +97,8 @@ class Dashboard extends StatelessWidget {
                       child: Tap(
                         label:
                             '${i == 0 ? data.firstLabel : hour(h.time)}, ${h.sky.describe(h.night)}, ${temp(h.temperature)}',
-                        onTap: () => showHours(context, data, temp, i),
+                        onTap: () =>
+                            showHours(context, data, temp, i, onPreview),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [

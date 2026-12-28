@@ -13,7 +13,7 @@ self.addEventListener("install", (event) => {
         (match) => match[1],
       );
       await cache.addAll([
-        ...new Set([...paths, "/brand.svg", "/jammu.webp", "/srinagar.webp"]),
+        ...new Set([...paths, "/brand.svg", "/overcast.webp", "/clouds.webp"]),
       ]);
       await cache.put("/", response);
       await self.skipWaiting();
@@ -37,7 +37,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(event.request).catch(() => caches.match("/")));
   } else if (
     url.pathname.startsWith("/_next/static/") ||
-    ["/brand.svg", "/srinagar.webp", "/jammu.webp"].includes(url.pathname)
+    ["/brand.svg", "/clouds.webp", "/overcast.webp"].includes(url.pathname)
   ) {
     event.respondWith(
       caches.match(event.request).then((hit) => hit || fetch(event.request)),

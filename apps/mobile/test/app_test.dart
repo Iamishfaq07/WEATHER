@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mausam_jk/main.dart';
+import 'package:mausam_jk/atmosphere.dart';
 import 'package:mausam_jk/weather.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -72,6 +73,24 @@ void main() {
       expect(find.text('6 PM'), findsOneWidget);
     },
   );
+
+  testWidgets('scrub to rain and dismiss to restore the current sky', (
+    t,
+  ) async {
+    await start(t);
+    Sky? shown() => t.widget<WeatherSky>(find.byType(WeatherSky)).hour?.sky;
+    expect(shown(), Sky.partly);
+    await t.tap(find.text('Now'));
+    await t.pumpAndSettle();
+    final chart = t.getRect(find.byKey(const ValueKey('hour-chart')));
+    await t.tapAt(Offset(chart.left + chart.width * 8 / 23, chart.center.dy));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(shown(), Sky.rain);
+    await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
+    expect(shown(), Sky.partly);
+  });
 
   for (final scale in [1.0, 1.5, 2.0]) {
     testWidgets('small screen and text scale $scale', (tester) async {

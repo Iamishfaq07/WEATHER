@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'atmosphere.dart';
 import 'components.dart';
 import 'weather.dart';
 import 'dashboard.dart';
@@ -55,6 +56,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   late int index = widget.prefs.getString('place') == 'jammu' ? 1 : 0;
   late bool fahrenheit = widget.prefs.getBool('fahrenheit') ?? false;
   int tab = 0;
+  Hour? preview;
   final forecasts = <String, Forecast>{};
   final pending = <String>{}, failed = <String>{};
   Timer? timer;
@@ -176,16 +178,17 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           'Open-Meteo · CC BY 4.0. Hourly provider blend. Conditions grouped and values rounded. No station observation.',
           if (!missing)
             'Retrieved ${date(data.retrieved!)} at ${clock(data.retrieved!)}. Estimate valid until ${date(data.expires)} at ${clock(data.expires)}. Grid elevation ${data.elevation} m.',
-          'Illustrated scenery. Verify warnings with the agencies in Alerts.',
+          'Sky effects reflect the selected model hour. Verify warnings with the agencies in Alerts.',
         ])
       : details(context, 'Demo mode', [
           'Fictional weather for ${data.city} on ${date(data.asOf)} at ${clock(data.asOf)}. This sample is stored on your phone.',
-          'Model estimate · No station observation. The estimate expired at ${clock(data.expires)}. The landscape is an illustration.',
+          'Model estimate · No station observation. The estimate expired at ${clock(data.expires)}. Sky effects reflect the selected sample hour.',
           'Live warnings have not been checked. Use official sources for safety and travel decisions.',
         ]);
 
   @override
   Widget build(BuildContext context) {
+    final displayed = preview ?? data.hours.first;
     final size = MediaQuery.sizeOf(context);
     final safe = MediaQuery.paddingOf(context);
     final height = size.height;
@@ -195,47 +198,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Positioned(
-              top: 0,
-              right: 0,
-              left: 0,
-              height: height * .90,
-              child: Image.asset(
-                'assets/${data.id}.webp',
-                fit: BoxFit.cover,
-                alignment: const Alignment(0, .15),
-                gaplessPlayback: true,
-                color: pilot && !missing && data.hours.first.night
-                    ? const Color(0xff52649d)
-                    : null,
-                colorBlendMode: BlendMode.modulate,
-                excludeFromSemantics: true,
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: tab == 0
-                      ? [
-                          const Color(0x40032858),
-                          const Color(0x83042d5c),
-                          const Color(0x03002244),
-                          const Color(0x0a06244a),
-                          navy,
-                        ]
-                      : [
-                          const Color(0x74052345),
-                          const Color(0x78052345),
-                          const Color(0x66062345),
-                          const Color(0x88062345),
-                          navy,
-                        ],
-                  stops: const [0, .33, .43, .49, .9],
-                ),
-              ),
-            ),
+            WeatherSky(missing || data.expired ? null : displayed),
+            if (tab != 0) const ColoredBox(color: Color(0x58032240)),
             SafeArea(
               bottom: false,
               child: Center(
@@ -347,7 +311,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                               Padding(
                                 padding: const EdgeInsets.only(left: 22),
                                 child: Text(
-                                  temp(data.hours.first.temperature),
+                                  temp(displayed.temperature),
                                   style: const TextStyle(
                                     fontSize: 100,
                                     height: 1.04,
@@ -358,9 +322,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                                 ),
                               ),
                               Text(
-                                data.hours.first.sky.describe(
-                                  data.hours.first.night,
-                                ),
+                                displayed.sky.describe(displayed.night),
                                 style: const TextStyle(
                                   fontSize: 23,
                                   fontWeight: FontWeight.w500,
@@ -369,7 +331,9 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'H:${temp(data.days.first.high)}   L:${temp(data.days.first.low)}',
+                                preview != null
+                                    ? '${weekdays[displayed.time.weekday - 1]} · ${clock(displayed.time)}'
+                                    : 'H:${temp(data.days.first.high)}   L:${temp(data.days.first.low)}',
                                 style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w500,
@@ -426,7 +390,13 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                               'Refresh failed. Showing the last saved forecast.',
                             ),
                           ),
-                        Dashboard(data, temp),
+                        Dashboard(
+                          data,
+                          temp,
+                          onPreview: (hour) {
+                            if (mounted) setState(() => preview = hour);
+                          },
+                        ),
                       ] else ...[
                         cityTitle(),
                         const SizedBox(height: 24),

@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'atmosphere.dart';
 import 'components.dart';
+import 'companion.dart';
 import 'weather.dart';
 import 'dashboard.dart';
 
@@ -68,12 +69,16 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    if (!pilot) return;
+    if (!pilot) {
+      publish();
+      return;
+    }
     WidgetsBinding.instance.addObserver(this);
     for (final city in places) {
       final saved = widget.pilot!.cached(city);
       if (saved != null) forecasts[city] = saved;
     }
+    publish();
     refresh();
     timer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
@@ -95,6 +100,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) refresh();
   }
 
+  void publish() => unawaited(syncCard(missing ? null : data, temp));
+
   Future<void> refresh() async {
     final city = id;
     if (!pilot || pending.contains(city)) return;
@@ -106,6 +113,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         forecasts[city] = result;
       }
       failed.remove(city);
+      if (city == id) publish();
     } catch (_) {
       failed.add(city);
     } finally {
@@ -142,6 +150,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     );
     if (next != null && mounted) {
       setState(() => index = next);
+      publish();
       refresh();
       await widget.prefs.setString('place', data.id);
     }
@@ -169,6 +178,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     );
     if (next != null && mounted) {
       setState(() => fahrenheit = next);
+      publish();
       await widget.prefs.setBool('fahrenheit', next);
     }
   }

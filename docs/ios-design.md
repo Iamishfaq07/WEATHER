@@ -8,8 +8,8 @@ Reviewed the following first-party guides, product pages and App Store descripti
 
 | Reference | What stood out | Decision for J&K |
 | --- | --- | --- |
-| [Apple Weather on iPhone](https://support.apple.com/guide/iphone/check-the-weather-iph1ac0b35f/ios) | Swipe across hours, tap for details, adjust units. Feature availability varies by region. | Put location and current conditions first, then 24 swipeable hours. Use seven supported daily intervals. Hide unsupported minute rain, radar and station readings. |
-| [Apple materials](https://developer.apple.com/design/human-interface-guidelines/materials) | Glass is intended for navigation and controls. Standard materials separate content. | Place navigation on a floating translucent surface. Darken the forecast panels against bright clouds. Avoid repeated expensive blur effects on every row. |
+| [Apple Weather on iPhone](https://support.apple.com/guide/iphone/check-the-weather-iph1ac0b35f/ios) | Swipe across hours, tap for details, adjust units. Feature availability varies by region. | Place the current temperature inside a dial spanning 24 hours. Use seven supported daily intervals. Hide unsupported minute rain, radar and station readings. |
+| [Apple materials](https://developer.apple.com/design/human-interface-guidelines/materials) | Glass is intended for navigation and controls. Standard materials separate content. | Anchor navigation on a dark gradient. Dim the sky as the chart scrolls into view. Avoid repeated expensive blur effects on every row. |
 | [Apple accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) | Default 44 pt control size, scalable type, meaningful contrast and alternatives to color. | Use large tap areas, explicit condition names for assistive technology, numeric range labels and adaptable layouts. Check contrast in all sky states on hardware before release. |
 | [CARROT](https://www.meetcarrot.com/weather/) and [App Store](https://apps.apple.com/us/app/carrot-weather-alerts-radar/id961390574) | Current, hourly and daily conditions are easily scanned, with deeper information on tap. | Tap the change summary for the actual revised hours. Keep the first view short. Do not rely on humor for safety information. |
 | [Weathergraph](https://weathergraph.app/) and [App Store](https://apps.apple.com/us/app/weathergraph-weather-widget/id1501958576) | A shared time axis shows patterns like the end of a rain event. | Align hourly times, conditions and temperatures. Show a common temperature scale across days. Avoid depicting an unsupported rain intensity or precise stop time. |
@@ -25,7 +25,11 @@ Use a static frame when Reduce Motion is enabled and a neutral background when p
 
 ## Reading the forecast
 
-The location, source and forecast time stay together above the current temperature. In the hourly strip, each dot lines up with a tappable reading. The strip and detail chart use the same smooth curve, bounded by the measured values at neighboring hours. Only the dots represent hourly estimates. The line between them helps show the trend.
+The dial starts with the first forecast hour at the lower left. Move clockwise through 24 groups of marks. The gap at the bottom separates the two ends so the last hour cannot wrap into the first. Tap the outer marks to jump directly to an hour. The center opens a larger chart. The list still scrolls from the center and outside the ring.
+
+The marks suggest the forecast condition. Saffron and lilac distinguish clearer days and nights, cyan indicates wet weather and violet indicates thunderstorms. The dial also shows icons and names the selected condition in text. The embroidery-inspired rosette on the Ask button reappears in the phone and watch icons. [Fraunces](../apps/mobile/fonts/OFL.txt) is bundled for offline use.
+
+The temperature curve below the dial covers all 24 estimates. The points and labels adapt to the selected hour and text size. Both charts use the same interpolation, bounded by adjacent estimates. The fine lines below the curve are decoration. They carry no additional forecast information.
 
 The city picker uses a still sky for each location. In the private pilot it only shows a temperature when that city has a current estimate. The seven-day sheet uses the same temperature range across the week, so switching days keeps the comparison scale fixed.
 

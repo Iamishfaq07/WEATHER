@@ -1,6 +1,6 @@
 <h1 align="center">Mausam JK</h1>
 <p align="center"><strong>An open-source weather app for Jammu &amp; Kashmir</strong><br>
-Explore the next 24 hours in Srinagar and Jammu. Watch the sky change as you drag through the forecast.</p>
+Turn the dial to see the next 24 hours in Srinagar and Jammu.</p>
 
 <p align="center">
   <a href="apps/mobile/README.md">Run on iPhone</a> ·
@@ -21,15 +21,15 @@ Explore the next 24 hours in Srinagar and Jammu. Watch the sky change as you dra
 
 ## Will it rain before you get home?
 
-In the Srinagar demo, the previous forecast put rain at **8 PM**. The update brings it forward to **6 PM**. Tap the change summary to see which hours shifted, then tap **Now** and drag the chart to 6 PM. Rain starts falling behind the forecast. Keep going to midnight for clear skies.
+In the Srinagar demo, the previous forecast put rain at **8 PM**. The update brings it forward to **6 PM**. [Turn the dial](docs/ios/dial.gif) clockwise to **6 PM**. The sky fills with rain, the temperature falls to 16° and the point on the curve moves with you. Tap the temperature to open the detailed chart, or tap **Back to now** to return to the morning.
 
 <p align="center">
-  <img src="docs/ios/hourly-chart.jpg" width="29%" alt="Rain at 6 PM on the interactive temperature chart">
+  <img src="docs/ios/dial.jpg" width="29%" alt="The dial turned to 6 PM, with rain and a reading of 16 degrees">
   <img src="docs/ios/assistant.jpg" width="29%" alt="Ask Mausam explains the rain forecast and highlights the relevant hours">
-  <img src="docs/ios/week.jpg" width="29%" alt="Seven-day detail with temperature range and precipitation chance">
+  <img src="docs/ios/outlook.jpg" width="29%" alt="One scale for all seven days with highs, lows and precipitation chances">
 </p>
 
-- **Compare two cities.** Tap the city name for [both forecasts](docs/ios/locations.jpg). Tap a day to explore the full week.
+- **Compare two cities.** Tap the city name for [both forecasts](docs/ios/locations.jpg). Tap a day to [compare the week](docs/ios/week.jpg).
 - **Check what changed.** Compare matching hours across forecasts, with all times shown in IST.
 - **See the selected weather.** The iPhone app draws rain, snow, fog, clouds and clear skies. Reduce Motion keeps the effects still.
 - **Use it offline.** The demo opens without an account or location access. The iPhone pilot saves the last forecast and marks expired estimates.
@@ -81,10 +81,12 @@ The web demo uses Next.js and FastAPI. See [local setup and tests](docs/developm
 
 Help test the app on iPhone, improve accessibility or suggest a location with a reliable forecast source. See [how to contribute](CONTRIBUTING.md) or [open an issue](https://github.com/Iamishfaq07/WEATHER/issues/new).
 
-[Design research](docs/ios-design.md) · [Screenshots](docs/ios) · [Sharing image](docs/social-preview.jpg) · [13-second demo video](docs/mausam-jk.mp4)
+[Design research](docs/ios-design.md) · [Screenshots](docs/ios) · [Sharing image](docs/social-preview.jpg) · [Watch the dial in motion](docs/mausam-jk.mp4)
 
 ## License and weather data
 
 Copyright © 2026 Ishfaq Ahmad Bhat. The code is available under the [MIT License](LICENSE). Keep the copyright and permission notice with copies or substantial portions of the software.
+
+The iPhone app bundles [Fraunces](https://github.com/undercasetype/Fraunces) under the [SIL Open Font License](apps/mobile/fonts/OFL.txt).
 
 The optional pilot uses [Open-Meteo](https://open-meteo.com/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [source notes](docs/sources.md) for transformations, provider terms and coverage.

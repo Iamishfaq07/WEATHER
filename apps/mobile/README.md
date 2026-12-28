@@ -4,7 +4,7 @@ This Flutter client targets iOS 15+ only. By default it reads a bundled fictiona
 
 <img src="../../docs/ios/srinagar.jpg" width="310" alt="Srinagar demo forecast under scattered clouds"> <img src="../../docs/ios/jammu.jpg" width="310" alt="Jammu demo forecast in sunshine">
 
-These are Flutter widget renders using a substitute typeface and simulated safe areas. Device text metrics and system UI will differ. See [design research and device checklist](../../docs/ios-design.md).
+These are Flutter widget renders using bundled Fraunces for display text, Open Sans in place of the system font and simulated safe areas. Device text metrics and system UI will differ. See [design research and device checklist](../../docs/ios-design.md).
 
 ## Run
 
@@ -24,7 +24,7 @@ Choose the iPhone simulator if prompted. For a physical device, configure your d
 
 <img src="../../docs/ios/assistant.jpg" width="280" alt="A local forecast answer and the corresponding hourly estimates"> <img src="../../docs/ios/wallpapers.jpg" width="280" alt="Snow wallpaper preview">
 
-Tap **Ask** next to the navigation bar to choose a topic, enter a question or hear the answer. On-device topic recognition is optional. The photo button opens the [wallpaper gallery](../../docs/wallpapers). Use **Save or share** to export the sky without city details or the sample clock.
+Tap the eight-petal **Ask** button in the navigation bar to choose a topic, enter a question or hear the answer. On-device topic recognition is optional. The photo button opens the [wallpaper gallery](../../docs/wallpapers). Use **Save or share** to export the sky without city details or the sample clock.
 
 To install the paired watchOS 10+ app and iOS 16+ widgets, follow the [native setup and device checklist](../../docs/apple-experience.md#setup-and-verification). The Runner, ForecastWidget and MausamWatch targets build together. Apple Intelligence requires an eligible iPhone running iOS 26 or later.
 
@@ -32,15 +32,15 @@ To install the paired watchOS 10+ app and iOS 16+ widgets, follow the [native se
 
 <img src="../../docs/ios/locations.jpg" width="280" alt="Srinagar and Jammu with their current sample temperatures"> <img src="../../docs/ios/week.jpg" width="280" alt="A selected day with low and high temperatures and precipitation chance">
 
-Tap the city name to switch locations. Scroll horizontally through the hourly temperatures or tap a reading to inspect the chart. Tap a day below the chart to compare daily highs, lows and precipitation across the week.
+Tap the city name to switch locations. Turn the dial clockwise to move forward in time. Each cluster of ticks represents one hour. Tap the temperature at the center or a time below the curve to inspect the chart. VoiceOver users can adjust the dial one hour at a time. Tap a day below the chart to compare daily highs, lows and precipitation across the week.
 
 ## Explore the sky
 
 <img src="../../docs/ios/rain.jpg" width="230" alt="Falling rain in a Srinagar test case"> <img src="../../docs/ios/snow.jpg" width="230" alt="Snow in a Srinagar test case"> <img src="../../docs/ios/night.jpg" width="230" alt="Clear night over Jammu in a test case">
 
-Tap **Now** in Srinagar and drag the chart to 6 PM. The sky, temperature and time follow the selected hour. Tap **Done** to restore the current view. Turn on Reduce Motion to keep the sky still. The rain, snow and night images above use synthetic test cases.
+In Srinagar, drag the dial from 10 AM to 6 PM, then tap **Back to now**. You can also tap **Now** under the curve and drag the chart to 6 PM. The sky, temperature and time follow the selected hour. Tap **Done** to restore the current view. Turn on Reduce Motion to keep the sky still. The rain, snow and night images above use synthetic test cases.
 
-<img src="../../docs/ios/hourly-chart.jpg" width="310" alt="Srinagar hourly chart with 6 PM selected">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../docs/ios/dial.jpg"><img src="../../docs/ios/dial.gif" width="310" alt="Turning the dial from morning to rain at 6 PM"></picture> <img src="../../docs/ios/hourly-chart.jpg" width="310" alt="Srinagar hourly chart with 6 PM selected">
 
 ## Private forecast pilot
 
@@ -74,4 +74,4 @@ The tests exercise the rain comparison, saved location and temperature preferenc
 
 ### Reproduce the screenshots
 
-From this directory, run `flutter test test/capture.dart`. It writes PNGs into `build/previews`. The test loads Open Sans Light, Regular, Semibold and Bold from `/usr/share/fonts/truetype/open-sans`. Use `--dart-define=FONT_PATH=/path/to/fonts` for another directory and `--dart-define=CAPTURE_MOTION=true` for rain and snow frames. Add `--dart-define=CAPTURE_WALLPAPERS=true` to render six 1290 × 2796 PNGs. The capture test only changes weather samples in memory.
+From this directory, run `flutter test test/capture.dart`. It writes PNGs into `build/previews`. The test loads Open Sans Light, Regular, Semibold and Bold from `/usr/share/fonts/truetype/open-sans`. Use `--dart-define=FONT_PATH=/path/to/fonts` for another directory and `--dart-define=CAPTURE_MOTION=true` for dial, rain and snow frames. Add `--dart-define=CAPTURE_WALLPAPERS=true` to render six 1290 × 2796 PNGs. The capture test only changes weather samples in memory.

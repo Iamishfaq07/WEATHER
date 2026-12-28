@@ -26,9 +26,10 @@ In the Srinagar demo, the previous forecast put rain at **8 PM**. The update bri
 <p align="center">
   <img src="docs/ios/hourly-chart.jpg" width="29%" alt="Rain at 6 PM on the interactive temperature chart">
   <img src="docs/ios/assistant.jpg" width="29%" alt="Ask Mausam explains the rain forecast and highlights the relevant hours">
-  <img src="docs/ios/wallpapers.jpg" width="29%" alt="Preview a snowy iPhone wallpaper with room for the clock">
+  <img src="docs/ios/week.jpg" width="29%" alt="Seven-day detail with temperature range and precipitation chance">
 </p>
 
+- **Compare two cities.** Tap the city name for [both forecasts](docs/ios/locations.jpg). Tap a day to explore the full week.
 - **Check what changed.** Compare matching hours across forecasts, with all times shown in IST.
 - **See the selected weather.** The iPhone app draws rain, snow, fog, clouds and clear skies. Reduce Motion keeps the effects still.
 - **Use it offline.** The demo opens without an account or location access. The iPhone pilot saves the last forecast and marks expired estimates.

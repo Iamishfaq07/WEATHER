@@ -24,9 +24,15 @@ Choose the iPhone simulator if prompted. For a physical device, configure your d
 
 <img src="../../docs/ios/assistant.jpg" width="280" alt="A local forecast answer and the corresponding hourly estimates"> <img src="../../docs/ios/wallpapers.jpg" width="280" alt="Snow wallpaper preview">
 
-Tap **Ask Mausam** to choose a topic, enter a question or hear the answer. On-device topic recognition is optional. The photo button opens the [wallpaper gallery](../../docs/wallpapers). Use **Save or share** to export the sky without city details or the sample clock.
+Tap **Ask** next to the navigation bar to choose a topic, enter a question or hear the answer. On-device topic recognition is optional. The photo button opens the [wallpaper gallery](../../docs/wallpapers). Use **Save or share** to export the sky without city details or the sample clock.
 
 To install the paired watchOS 10+ app and iOS 16+ widgets, follow the [native setup and device checklist](../../docs/apple-experience.md#setup-and-verification). The Runner, ForecastWidget and MausamWatch targets build together. Apple Intelligence requires an eligible iPhone running iOS 26 or later.
+
+## Compare forecasts
+
+<img src="../../docs/ios/locations.jpg" width="280" alt="Srinagar and Jammu with their current sample temperatures"> <img src="../../docs/ios/week.jpg" width="280" alt="A selected day with low and high temperatures and precipitation chance">
+
+Tap the city name to switch locations. Scroll horizontally through the hourly temperatures or tap a reading to inspect the chart. Tap a day below the chart to compare daily highs, lows and precipitation across the week.
 
 ## Explore the sky
 

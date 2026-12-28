@@ -19,9 +19,15 @@ Reviewed the following first-party guides, product pages and App Store descripti
 
 The opening view should answer when rain moves, whether an official instruction applies, and where to check it. The Srinagar sample shifts rain from 8 PM to 6 PM. The Jammu sample removes that rain window. Neither scenario establishes road status. Separate local reports and official links, and keep cancellation history out of active warnings.
 
-The sky follows the selected forecast hour. The pilot uses the provider’s day and night flag. The demo uses a fixed 6 AM to 7 PM daylight window in IST. Two generated cloud textures sit behind the light, stars and precipitation drawn by Flutter. The effects illustrate condition categories. Particle speed and density are decorative.
+The sky follows the selected forecast hour. The pilot uses the provider’s day and night flag. The demo uses a fixed 6 AM to 7 PM daylight window in IST. Three generated sky textures provide the daylight, cloud and overcast backgrounds. Flutter draws the moon, stars, precipitation and clear-day sun. The effects illustrate condition categories. Particle speed and density are decorative.
 
 Use a static frame when Reduce Motion is enabled and a neutral background when pilot data is missing or expired. Dismiss the hourly chart to return to the current hour. The two pilot places are manual selections. Location and notification permissions are unnecessary.
+
+## Reading the forecast
+
+The location, source and forecast time stay together above the current temperature. In the hourly strip, each dot lines up with a tappable reading. The strip and detail chart use the same smooth curve, bounded by the measured values at neighboring hours. Only the dots represent hourly estimates. The line between them helps show the trend.
+
+The city picker uses a still sky for each location. In the private pilot it only shows a temperature when that city has a current estimate. The seven-day sheet uses the same temperature range across the week, so switching days keeps the comparison scale fixed.
 
 ## Device checks before beta
 

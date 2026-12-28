@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import AVFoundation
 import WidgetKit
 import WatchConnectivity
 #if canImport(FoundationModels)
@@ -8,13 +9,14 @@ import FoundationModels
 @available(iOS 26.0, *)
 @Generable
 private enum ForecastTopic: String {
-    case precipitation, dryWindow, temperature, changes, wind, sunlight, overview, unsupported
+    case precipitation, dryWindow, temperature, packing, changes, wind, sunlight, overview, unsupported
 }
 #endif
 
 final class Companion: NSObject, WCSessionDelegate {
     private let store = UserDefaults(suiteName: ForecastCard.suite)
     private let channel: FlutterMethodChannel
+    private let speaker = AVSpeechSynthesizer()
 
     init(_ messenger: FlutterBinaryMessenger) {
         channel = FlutterMethodChannel(name: "in.mausamjk/companion", binaryMessenger: messenger)
@@ -30,6 +32,15 @@ final class Companion: NSObject, WCSessionDelegate {
                     WidgetCenter.shared.reloadTimelines(ofKind: "MausamForecast")
                 }
                 self.send()
+                result(nil)
+            case "speak":
+                let speaking = self.speaker.isSpeaking
+                self.speaker.stopSpeaking(at: .immediate)
+                if !speaking, let text = call.arguments as? String, !text.isEmpty {
+                    let utterance = AVSpeechUtterance(string: String(text.prefix(900)))
+                    utterance.voice = AVSpeechSynthesisVoice(language: "en-IN")
+                    self.speaker.speak(utterance)
+                }
                 result(nil)
             case "share":
                 self.share(call.arguments as? FlutterStandardTypedData, result)

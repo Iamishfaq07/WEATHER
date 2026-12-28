@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mausam_jk/main.dart';
+import 'package:mausam_jk/atmosphere.dart';
 import 'package:mausam_jk/weather.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -108,6 +109,54 @@ void main() {
 
     await open('srinagar');
     await shot('srinagar');
+    await t.tap(find.text('Ask Mausam'));
+    await t.pumpAndSettle();
+    await shot('assistant');
+    await t.tap(find.byIcon(CupertinoIcons.xmark_circle_fill));
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(CupertinoIcons.photo_on_rectangle));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Snow'));
+    await t.pumpAndSettle();
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
+    await t.pumpAndSettle();
+    await shot('wallpapers');
+    if (const bool.fromEnvironment('CAPTURE_WALLPAPERS')) {
+      for (final name in [
+        'Rain',
+        'Snow',
+        'Moonlight',
+        'Sunlight',
+        'Mist',
+        'Storm',
+      ]) {
+        await t.tap(find.text(name));
+        await t.pumpAndSettle();
+        await t.runAsync(
+          () => Future.delayed(const Duration(milliseconds: 300)),
+        );
+        await t.pumpAndSettle();
+        final boundary = t.renderObject<RenderRepaintBoundary>(
+          find
+              .ancestor(
+                of: find.byType(WallpaperSky),
+                matching: find.byType(RepaintBoundary),
+              )
+              .first,
+        );
+        await t.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 3);
+          expect(image.width, 1290);
+          expect(image.height, 2796);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          image.dispose();
+          File('build/previews/sky-${name.toLowerCase()}.png')
+              .writeAsBytesSync(bytes!.buffer.asUint8List());
+        });
+      }
+    }
+    await t.tap(find.byIcon(CupertinoIcons.xmark_circle_fill));
+    await t.pumpAndSettle();
     await t.tap(find.text('Now'));
     await t.pumpAndSettle();
     final chart = t.getRect(find.byKey(const ValueKey('hour-chart')));

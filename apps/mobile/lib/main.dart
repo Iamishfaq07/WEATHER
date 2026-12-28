@@ -8,6 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'atmosphere.dart';
+import 'assistant.dart';
+import 'outlook.dart';
+import 'wallpapers.dart';
 import 'components.dart';
 import 'companion.dart';
 import 'weather.dart';
@@ -255,6 +258,30 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                               ),
                             ),
                           ),
+                          const Spacer(),
+                          Tap(
+                            label: 'Sky wallpapers',
+                            onTap: () => Navigator.of(context).push(
+                              CupertinoPageRoute<void>(
+                                builder: (_) => Wallpapers(
+                                  missing || data.expired
+                                      ? null
+                                      : data.hours.first,
+                                ),
+                              ),
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.all(7),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0x55062143),
+                              ),
+                              child: const Icon(
+                                CupertinoIcons.photo_on_rectangle,
+                                size: 17,
+                              ),
+                            ),
+                          ),
                           Tap(
                             onTap: settings,
                             label: 'Temperature unit',
@@ -390,6 +417,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                                     ),
                                   ),
                                 ),
+                              if (preview == null && !data.expired) ...[
+                                const SizedBox(height: 16),
+                                AskButton(Outlook(data, temp)),
+                              ],
                               const SizedBox(height: 18),
                             ],
                           ),

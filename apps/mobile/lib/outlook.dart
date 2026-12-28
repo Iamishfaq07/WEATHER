@@ -1,0 +1,187 @@
+import 'weather.dart';
+
+enum Topic {
+  overview('The next 24 hours'),
+  precipitation('Rain & snow'),
+  dryWindow('Time outside'),
+  temperature('Temperature'),
+  packing('What to pack'),
+  changes('What changed?'),
+  wind('Wind'),
+  sunlight('UV index'),
+  unsupported('Outside this forecast');
+
+  const Topic(this.title);
+  final String title;
+}
+
+bool wet(Hour h) => switch (h.sky) {
+  Sky.rain || Sky.snow || Sky.storm || Sky.drizzle || Sky.freezing => true,
+  _ => false,
+};
+
+// Free text chooses a topic. Only the validated snapshot supplies facts.
+Topic routeQuestion(String input, Forecast data, {String? model}) {
+  final q = input.toLowerCase();
+  bool mentions(String pattern) =>
+      RegExp('\\b(?:$pattern)\\b', caseSensitive: false).hasMatch(q);
+  if (q.trim().isEmpty ||
+      mentions(
+        'danger|safety|safe|risk|flood|avalanche|emergency|warning|alert|closed|closure|road|nh44|travel|drive|driving|school|landslide|yesterday|next week|tomorrow|weekend',
+      ) ||
+      places.any((p) => p != data.id && q.contains(p))) {
+    return Topic.unsupported;
+  }
+  if (mentions('pack|wear|clothes|clothing|jacket|coat|layers')) {
+    return Topic.packing;
+  }
+  if (model != null) {
+    return Topic.values.where((t) => t.name == model).firstOrNull ??
+        Topic.unsupported;
+  }
+  if (mentions('change|changed|shifted|earlier|later|updated|difference')) {
+    return Topic.changes;
+  }
+  if (mentions('walk|run|outside|outdoors|jog|cycle|ride|dry|laundry|picnic')) {
+    return Topic.dryWindow;
+  }
+  if (mentions(
+    'rain|rainy|raining|snow|snowing|wet|umbrella|precipitation|showers|storm|drizzle|barish|baarish|baraf',
+  )) {
+    return Topic.precipitation;
+  }
+  if (mentions(
+    'warm|warmest|hot|hottest|cold|cool|coldest|temperature|temp|jacket|coat|coolest',
+  )) {
+    return Topic.temperature;
+  }
+  if (mentions('wind|breeze|windy')) return Topic.wind;
+  if (mentions('uv|sunburn|sunscreen|ultraviolet')) return Topic.sunlight;
+  if (mentions('forecast|weather|today|outlook|summary|brief|mausam')) {
+    return Topic.overview;
+  }
+  return Topic.unsupported;
+}
+
+class Outlook {
+  Outlook(this.data, this.temp);
+  final Forecast data;
+  final String Function(int) temp;
+  List<Hour> get hours => data.hours;
+  String when(Hour h) =>
+      h.time.day == data.asOf.day ? hour(h.time) : 'tomorrow ${hour(h.time)}';
+  Hour get high =>
+      hours.reduce((a, b) => a.temperature >= b.temperature ? a : b);
+  Hour get low =>
+      hours.reduce((a, b) => a.temperature <= b.temperature ? a : b);
+  Hour? get firstWet => hours.where(wet).firstOrNull;
+  String get headline {
+    final first = firstWet;
+    if (first == null) {
+      return 'Peak of ${temp(high.temperature)} · ${when(high)}';
+    }
+    return '${first.sky.label} · ${when(first)}';
+  }
+
+  List<Hour> get outside {
+    for (var i = 0; i + 1 < hours.length; i++) {
+      final pair = hours.sublist(i, i + 2);
+      if (pair.every(
+        (h) =>
+            !h.night &&
+            !wet(h) &&
+            h.sky != Sky.fog &&
+            (h.probability ?? 0) < 30,
+      )) {
+        return pair;
+      }
+    }
+    return [];
+  }
+
+  String get precipitation {
+    final first = firstWet;
+    if (first == null) {
+      return 'The next 24 hourly estimates show no rain or snow. Conditions can still change.';
+    }
+    final run = hours
+        .skip(hours.indexOf(first))
+        .takeWhile((h) => h.sky == first.sky)
+        .toList();
+    final chance = first.probability;
+    return '${first.sky.label} is forecast at ${when(first)}${run.length == 1 ? "" : " through ${when(run.last)}"}.${chance == null ? "" : " Precipitation chance at that first hour is $chance%."}';
+  }
+
+  Hour? requestedHour(String? question) {
+    if (question == null) return null;
+    final match = RegExp(
+      r'\b(1[0-2]|[1-9])(?::00)?\s*(am|pm)\b',
+      caseSensitive: false,
+    ).firstMatch(question);
+    if (match == null) return null;
+    final target =
+        int.parse(match[1]!) % 12 + (match[2]!.toLowerCase() == 'pm' ? 12 : 0);
+    return hours.firstWhere((h) => h.time.hour == target);
+  }
+
+  String describe(Topic topic, {Hour? at}) {
+    if (data.expired) {
+      return 'This estimate has expired. Refresh the forecast to ask about the next 24 hours.';
+    }
+    if (at != null && topic != Topic.unsupported) {
+      return '${date(at.time)} at ${clock(at.time)} · ${at.sky.describe(at.night)}, ${temp(at.temperature)}. ${at.probability == null ? "Hourly precipitation probability is unavailable." : "Precipitation chance is ${at.probability}%."}';
+    }
+    switch (topic) {
+      case Topic.packing:
+        final next = hours.take(6);
+        final coolest = next
+            .map((h) => h.temperature)
+            .reduce((a, b) => a < b ? a : b);
+        final warmest = next
+            .map((h) => h.temperature)
+            .reduce((a, b) => a > b ? a : b);
+        final wetHour = next
+            .where((h) => wet(h) || (h.probability ?? 0) >= 40)
+            .firstOrNull;
+        final tips = [
+          if (coolest <= 12)
+            'a warm layer'
+          else if (coolest < 20)
+            'a light layer',
+          if (wetHour != null) 'a waterproof outer layer',
+          if (data.uv >= 3 && !hours.first.night) 'sun protection',
+          if (warmest >= 27) 'water',
+        ];
+        return 'Next six hours · ${temp(coolest)} to ${temp(warmest)}. ${tips.isEmpty ? "Choose comfortable layers." : "Consider ${tips.join(", ")}."}${wetHour == null ? "" : " Precipitation is possible at ${when(wetHour)}."}';
+      case Topic.overview:
+        return '${hours.first.sky.describe(hours.first.night)} and ${temp(hours.first.temperature)} at ${hour(data.asOf)}. Expect a high of ${temp(high.temperature)} at ${when(high)}.\n\n$precipitation';
+      case Topic.precipitation:
+        return precipitation;
+      case Topic.dryWindow:
+        final pair = outside;
+        if (pair.isEmpty) {
+          return 'No two consecutive daylight hours match the filter. It excludes fog and precipitation, and requires less than 30% precipitation chance when available.';
+        }
+        return 'Try ${when(pair.first)} and ${when(pair.last)}. The forecast shows ${temp(pair.first.temperature)} then ${temp(pair.last.temperature)}, with daylight and no fog or precipitation symbols.\n\n${pair.first.probability == null ? "Hourly probabilities are unavailable in the demo." : "Precipitation chances are ${pair.first.probability}% and ${pair.last.probability}%."} Check official alerts before heading out.';
+      case Topic.temperature:
+        return 'Over the next 24 hours the warmest reading is ${temp(high.temperature)} (${when(high)}), and the coolest is ${temp(low.temperature)} (${when(low)}). The current estimate feels like ${temp(data.feels)}.';
+      case Topic.changes:
+        if (data.baseline == null) {
+          return 'There is no earlier matching forecast saved for this city.';
+        }
+        return '${data.summary}\n\nCompared with ${date(data.baseline!)} at ${clock(data.baseline!)}. Only hours shared by both forecasts are compared.';
+      case Topic.wind:
+        return 'At ${clock(data.asOf)}, the model puts the wind at ${data.wind} km/h from the ${data.direction}. Gusts are unavailable.';
+      case Topic.sunlight:
+        return 'The UV index at ${clock(data.asOf)} is ${data.uv} (${switch (data.uv) {
+          <= 2 => "low",
+          <= 5 => "moderate",
+          <= 7 => "high",
+          <= 10 => "very high",
+          _ => "extreme",
+        }}). Hourly UV forecasts are unavailable.';
+      case Topic.unsupported:
+        return 'Ask about the next 24 hours for ${data.city}. For road conditions, warnings and safety decisions, check the official links in Alerts.';
+    }
+  }
+}

@@ -37,8 +37,26 @@ class WeatherSky extends StatelessWidget {
   }
 }
 
+/// A static, full-height rendering with space for the system clock.
+class WallpaperSky extends StatelessWidget {
+  const WallpaperSky(this.sky, this.night, {super.key});
+  final Sky sky;
+  final bool night;
+
+  @override
+  Widget build(BuildContext context) =>
+      _Atmosphere(sky, night, false, wallpaper: true);
+}
+
 class _Atmosphere extends StatelessWidget {
-  const _Atmosphere(this.sky, this.night, this.motion, {super.key});
+  const _Atmosphere(
+    this.sky,
+    this.night,
+    this.motion, {
+    super.key,
+    this.wallpaper = false,
+  });
+  final bool wallpaper;
   final Sky sky;
   final bool night, motion;
 
@@ -86,7 +104,7 @@ class _Atmosphere extends StatelessWidget {
                 Align(
                   alignment: Alignment.topCenter,
                   child: FractionallySizedBox(
-                    heightFactor: .64,
+                    heightFactor: wallpaper ? 1 : .64,
                     widthFactor: 1,
                     child: Image.asset(
                       open ? 'assets/clouds.webp' : 'assets/overcast.webp',
@@ -111,18 +129,31 @@ class _Atmosphere extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      const Color(0x19012143),
-                      const Color(0x56042749),
-                      const Color(0x12092747),
-                      night ? const Color(0xff0d2346) : const Color(0xff254f76),
-                      const Color(0xff082849),
-                    ],
-                    stops: const [0, .32, .48, .639, 1],
+                    colors: wallpaper
+                        ? const [
+                            Color(0x65011b3a),
+                            Color(0x52011d44),
+                            Color(0x04162952),
+                            Color(0x00244f87),
+                            Color(0x98021c39),
+                          ]
+                        : [
+                            const Color(0x19012143),
+                            const Color(0x56042749),
+                            const Color(0x12092747),
+                            night
+                                ? const Color(0xff0d2346)
+                                : const Color(0xff254f76),
+                            const Color(0xff082849),
+                          ],
+                    stops: wallpaper
+                        ? const [0, .19, .36, .71, 1]
+                        : const [0, .32, .48, .639, 1],
                   ),
                 ),
               ),
-              if (open) CustomPaint(painter: _Celestial(night, clear)),
+              if (open)
+                CustomPaint(painter: _Celestial(night, clear, wallpaper)),
             ],
           ),
         ),
@@ -131,7 +162,7 @@ class _Atmosphere extends StatelessWidget {
             alignment: Alignment.topCenter,
             child: FractionallySizedBox(
               widthFactor: 1,
-              heightFactor: .64,
+              heightFactor: wallpaper ? 1 : .64,
               child: _Precipitation(sky, motion),
             ),
           ),
@@ -141,11 +172,14 @@ class _Atmosphere extends StatelessWidget {
 }
 
 class _Celestial extends CustomPainter {
-  const _Celestial(this.night, this.clear);
+  const _Celestial(this.night, this.clear, this.wallpaper);
+  final bool wallpaper;
   final bool night, clear;
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * .841, size.height * .174);
+    final center = wallpaper
+        ? Offset(size.width * .71, size.height * .36)
+        : Offset(size.width * .841, size.height * .174);
     final radius = math.min(size.width * .062, size.height * .036);
     final paint = Paint();
     if (night) {
@@ -153,7 +187,7 @@ class _Celestial extends CustomPainter {
       for (int i = 0; i < (clear ? 190 : 62); i++) {
         final p = Offset(
           size.width * random.nextDouble(),
-          size.height * random.nextDouble() * .58,
+          size.height * random.nextDouble() * (wallpaper ? .98 : .58),
         );
         if ((p - center).distance < radius * 1.5) continue;
         final z = random.nextDouble();
@@ -200,7 +234,7 @@ class _Celestial extends CustomPainter {
 
   @override
   bool shouldRepaint(_Celestial old) =>
-      old.night != night || old.clear != clear;
+      old.night != night || old.clear != clear || old.wallpaper != wallpaper;
 }
 
 class _Precipitation extends StatefulWidget {

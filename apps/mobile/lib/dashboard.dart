@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'components.dart';
+import 'metrics.dart';
 import 'hour_chart.dart';
 import 'weather.dart';
 
@@ -15,7 +16,6 @@ class Dashboard extends StatelessWidget {
     final railWidth = MediaQuery.sizeOf(context).width.clamp(0, 620) - 46;
     final hourWidth =
         railWidth / (railWidth / (56 * scale)).floor().clamp(1, 9);
-    final wide = MediaQuery.sizeOf(context).width / scale >= 340;
     return Column(
       children: [
         Panel(
@@ -244,53 +244,7 @@ class Dashboard extends StatelessWidget {
             ],
           ),
         ),
-        LayoutBuilder(
-          builder: (ctx, c) => Wrap(
-            spacing: 12,
-            children: [
-              for (final (name, value, icon) in [
-                ('Feels like', temp(data.feels), CupertinoIcons.thermometer),
-                (
-                  'Wind',
-                  '${data.wind} km/h ${data.direction}',
-                  CupertinoIcons.wind,
-                ),
-                ('Humidity', '${data.humidity}%', CupertinoIcons.drop_fill),
-                (
-                  'UV index',
-                  '${data.uv} · ${switch (data.uv) {
-                    <= 2 => 'Low',
-                    <= 5 => 'Moderate',
-                    <= 7 => 'High',
-                    <= 10 => 'Very high',
-                    _ => 'Extreme',
-                  }}',
-                  CupertinoIcons.sun_max,
-                ),
-                ('Visibility', '${data.visibility} km', CupertinoIcons.eye),
-                ('Station', 'Unavailable', CupertinoIcons.location),
-              ])
-                SizedBox(
-                  width: wide ? (c.maxWidth - 12) / 2 : c.maxWidth,
-                  child: Panel(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SectionTitle(icon, name),
-                        Text(
-                          value,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+        Conditions(data, temp),
       ],
     );
   }

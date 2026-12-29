@@ -12,6 +12,20 @@ with sync_playwright() as p:
     for width in [320, 390, 768, 1024, 1440]:
         page.set_viewport_size({'width': width, 'height': 840})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    planner = page.locator('.decisions')
+    page.set_viewport_size({'width': 320, 'height': 840})
+    for label, direction, heading in [
+        ('اردو', 'rtl', 'دن کی منصوبہ بندی'),
+        ('हिन्दी', 'ltr', 'दिन की योजना'),
+        ('English', 'ltr', 'Plan the day'),
+    ]:
+        planner.get_by_role('button', name=label, exact=True).click()
+        expect(planner).to_have_attribute('dir', direction)
+        expect(planner).to_contain_text(heading)
+        if label != 'English':
+            expect(planner).to_contain_text('needs native review')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.set_viewport_size({'width': 1440, 'height': 840})
     page.get_by_label('Later hours').click()
     expect(page.get_by_label('Earlier hours')).to_be_enabled()
     page.locator('.hour').nth(8).click()

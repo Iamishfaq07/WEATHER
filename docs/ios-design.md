@@ -19,9 +19,9 @@ Reviewed the following first-party guides, product pages and App Store descripti
 
 The opening view should answer when rain moves, whether an official instruction applies, and where to check it. The Srinagar sample shifts rain from 8 PM to 6 PM. The Jammu sample removes that rain window. Neither scenario establishes road status. Separate local reports and official links, and keep cancellation history out of active warnings.
 
-The sky follows the selected forecast hour. The pilot uses the provider’s day and night flag. The demo uses a fixed 6 AM to 7 PM daylight window in IST. Three generated sky textures provide the daylight, cloud and overcast backgrounds. Flutter draws the moon, stars, precipitation and clear-day sun. The effects illustrate condition categories. Particle speed and density are decorative.
+The sky follows the selected forecast hour. The pilot uses the provider’s day and night flag. The demo uses a fixed 6 AM to 7 PM daylight window in IST. The dashboard interpolates a vector sky using local time. Chinar leaves, mist, warm steam and reflected light respond to the forecast. First light and blue hour describe palettes, not computed sunrise or sunset. Three generated textures are retained for wallpapers. Flutter draws the moon, stars, precipitation and clear-day sun. The effects illustrate condition categories. Particle speed and density are decorative.
 
-Use a static frame when Reduce Motion is enabled and a neutral background when pilot data is missing or expired. Dismiss the hourly chart to return to the current hour. The two pilot places are manual selections. Location and notification permissions are unnecessary.
+Use a static frame when Reduce Motion is enabled and a neutral background when pilot data is missing or expired. Dismiss the hourly chart to return to the current hour. The two pilot places are manual selections. Default use needs no permissions. Only enabling a reminder requests notification permission.
 
 ## Reading the forecast
 

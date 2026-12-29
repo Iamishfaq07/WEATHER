@@ -23,7 +23,7 @@ class ForecastHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time = data.asOf;
-    final sourceName = pilot ? 'Pilot' : 'Demo';
+    final sourceName = pilot ? 'Open-Meteo estimate' : 'Fictional demo';
     final textScale = MediaQuery.textScalerOf(context);
     final compact = textScale.scale(16) > 21;
     final stamp = '${hour(time)} IST'.replaceAll(' ', '\u00a0');

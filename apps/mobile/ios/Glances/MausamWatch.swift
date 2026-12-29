@@ -1,8 +1,9 @@
 import SwiftUI
+import WidgetKit
 import WatchConnectivity
 
 final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
-    @Published private(set) var card = ForecastCard.read(UserDefaults.standard.data(forKey: ForecastCard.key))
+    @Published private(set) var card = ForecastCard.read(UserDefaults(suiteName: ForecastCard.suite)?.data(forKey: ForecastCard.key))
 
     override init() {
         super.init()
@@ -24,7 +25,8 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
         guard let bytes = context[ForecastCard.key] as? Data else { return }
         DispatchQueue.main.async {
             self.card = ForecastCard.read(bytes)
-            UserDefaults.standard.set(bytes, forKey: ForecastCard.key)
+            UserDefaults(suiteName: ForecastCard.suite)?.set(bytes, forKey: ForecastCard.key)
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 }
@@ -38,26 +40,32 @@ struct MausamWatch: App {
                 if let c = receiver.card, c.current(at: time.date) {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 5) {
-                            Text(c.city).font(.headline).foregroundStyle(.cyan)
+                            Text(c.city).font(.headline).foregroundStyle(.primary)
                             HStack {
-                                Text(c.temperature).font(.system(size: 47, weight: .light))
+                                Text(c.temperature + (c.unit?.last.map { String($0) } ?? "")).font(.system(size: 47, weight: .light))
                                 Spacer()
-                                Image(systemName: c.icon).font(.title).symbolRenderingMode(.multicolor)
+                                Image(systemName: c.icon).font(.title).symbolRenderingMode(.monochrome)
                             }
                             Text(c.condition).bold()
                             Text(c.range).font(.caption)
-                            Text("\(c.demo ? "Demo" : "Open-Meteo") · \(c.stamp)")
-                                .font(.caption2).foregroundStyle(.cyan)
+                            Text("\(c.demo ? "Fictional" : "Open-Meteo estimate") · \(c.stamp)")
+                                .font(.caption2).foregroundStyle(.primary)
+                            if !c.demo, let received = c.retrieved, time.date.timeIntervalSince1970 - received >= 1800 {
+                                Text("Stale · check phone").font(.caption2)
+                            }
+                            if let index = c.aqi {
+                                Text("US AQI \(index) · \(c.airSource ?? "")").font(.caption2)
+                            }
                             Divider()
                             Text(c.summary).font(.caption)
-                            ForEach(c.hours, id: \.time) { h in
+                            ForEach(c.hours.prefix(12), id: \.time) { h in
                                 HStack {
                                     Text(h.time)
                                     Spacer()
                                     if let chance = h.probability {
-                                        Text("\(chance)%").foregroundStyle(.cyan)
+                                        Text("\(chance)%").foregroundStyle(.primary)
                                     }
-                                    Image(systemName: h.icon).symbolRenderingMode(.multicolor)
+                                    Image(systemName: h.icon).symbolRenderingMode(.monochrome)
                                     Text(h.temperature).bold()
                                 }.font(.caption)
                             }
@@ -66,7 +74,7 @@ struct MausamWatch: App {
                                                 startPoint: .top, endPoint: .bottom).ignoresSafeArea())
                 } else {
                     VStack {
-                        Image(systemName: "iphone.and.arrow.forward").foregroundStyle(.cyan)
+                        Image(systemName: "iphone.and.arrow.forward").foregroundStyle(.primary)
                         Text(receiver.card == nil ? "Waiting for forecast" : "Forecast expired").bold()
                         Text("Open Mausam JK on your iPhone to sync.").font(.caption)
                     }.multilineTextAlignment(.center)

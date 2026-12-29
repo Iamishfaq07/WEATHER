@@ -3,10 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'weather.dart';
+import 'valley.dart';
 
 /// Decorative only. Missing and expired estimates get a neutral background.
 class WeatherSky extends StatelessWidget {
-  const WeatherSky(this.hour, {super.key});
+  const WeatherSky(this.hour, {super.key, this.scrub});
+  final ValueNotifier<double?>? scrub;
   final Hour? hour;
 
   @override
@@ -29,6 +31,8 @@ class WeatherSky extends StatelessWidget {
                   h.sky,
                   h.night,
                   !reduceMotion,
+                  reading: h,
+                  scrub: scrub,
                   key: ValueKey((h.sky, h.night)),
                 ),
         ),
@@ -55,8 +59,12 @@ class _Atmosphere extends StatelessWidget {
     this.motion, {
     super.key,
     this.wallpaper = false,
+    this.reading,
+    this.scrub,
   });
   final bool wallpaper;
+  final Hour? reading;
+  final ValueNotifier<double?>? scrub;
   final Sky sky;
   final bool night, motion;
 
@@ -106,7 +114,7 @@ class _Atmosphere extends StatelessWidget {
                   ),
                 ),
               ),
-              if (!clear)
+              if (!clear && reading == null)
                 Align(
                   alignment: Alignment.topCenter,
                   child: FractionallySizedBox(
@@ -178,6 +186,17 @@ class _Atmosphere extends StatelessWidget {
                         Color(0x06121832),
                       ],
                       stops: [0, .45, .74],
+                    ),
+                  ),
+                ),
+              if (reading != null)
+                ListenableBuilder(
+                  listenable: scrub ?? const AlwaysStoppedAnimation<double>(0),
+                  builder: (ctx, _) => CustomPaint(
+                    painter: Valley(
+                      reading!,
+                      scrub?.value ?? reading!.time.hour.toDouble(),
+                      MediaQuery.platformBrightnessOf(ctx) == Brightness.light,
                     ),
                   ),
                 ),
@@ -299,7 +318,7 @@ class _PrecipitationState extends State<_Precipitation>
     duration: const Duration(seconds: 12),
   );
   void sync() {
-    if (widget.motion) {
+    if (widget.motion && TickerMode.valuesOf(context).enabled) {
       controller.repeat();
     } else {
       controller.stop();
@@ -307,8 +326,8 @@ class _PrecipitationState extends State<_Precipitation>
   }
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     sync();
   }
 
@@ -369,10 +388,10 @@ class _Particles extends CustomPainter {
     final random = math.Random(41);
     final mist = sky == Sky.drizzle;
     final count = switch (sky) {
-      Sky.storm => 360,
+      Sky.storm => 160,
       Sky.drizzle => 124,
-      Sky.snow => 202,
-      _ => 244,
+      Sky.snow => 120,
+      _ => 148,
     };
     // Depth changes apparent velocity, size and opacity. Integer passes per
     // cycle let drops wrap beyond the viewport without a jump at the seam.

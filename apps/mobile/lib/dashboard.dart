@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'components.dart';
+import 'decisions.dart';
 import 'week_plot.dart';
 import 'metrics.dart';
 import 'hour_chart.dart';
@@ -83,6 +84,7 @@ class Dashboard extends StatelessWidget {
         ),
         const SizedBox(height: 48),
         WeekPlot(data, temp),
+        DecisionsView(data, inches: temp(0) == "32°"),
         Conditions(data, temp),
       ],
     );

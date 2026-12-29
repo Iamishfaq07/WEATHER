@@ -6,7 +6,1113 @@
     "revision": 2,
     "as_of": "2026-03-27T04:30:00Z",
     "valid_until": "2026-03-27T05:30:00Z",
-    "kind": "model_estimate",
+    "kind": "fictional",
+    "attribution": "Fictional demo",
+    "retrieved_at": "2026-03-27T04:30:00Z",
+    "decisions": {
+      "windows": [
+        {
+          "kind": "dry",
+          "start": "2026-03-27T04:30:00Z",
+          "end": "2026-03-27T11:30:00Z",
+          "peak_start": null,
+          "peak_end": null,
+          "amount": 0.0,
+          "unit": "mm",
+          "probability": 5,
+          "continues": false
+        },
+        {
+          "kind": "rain",
+          "start": "2026-03-27T12:30:00Z",
+          "end": "2026-03-27T14:30:00Z",
+          "peak_start": "2026-03-27T12:30:00Z",
+          "peak_end": "2026-03-27T14:30:00Z",
+          "amount": 3.2,
+          "unit": "mm",
+          "probability": 40,
+          "continues": false
+        },
+        {
+          "kind": "dry",
+          "start": "2026-03-27T14:30:00Z",
+          "end": "2026-03-28T04:30:00Z",
+          "peak_start": null,
+          "peak_end": null,
+          "amount": 0.0,
+          "unit": "mm",
+          "probability": 5,
+          "continues": true
+        }
+      ],
+      "visibility_m": [
+        10000,
+        10000,
+        10000,
+        10000,
+        350,
+        350,
+        10000
+      ],
+      "air_episode": false,
+      "pm_peak": "2026-03-27T08:30:00Z",
+      "frost": false,
+      "chill_hours": 0,
+      "storm_proxy": false,
+      "winter": false,
+      "outlook": "orange",
+      "sites": [
+        {
+          "place": "apharwat",
+          "elevation_m": 3980,
+          "snow24": 14.0,
+          "snow7": 28.0,
+          "previous24": 11.200000000000001,
+          "previous7": 21.0,
+          "wind_kmh": 18.0,
+          "visibility_m": 2400,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "kongdoori",
+          "elevation_m": 3050,
+          "snow24": 10.0,
+          "snow7": 20.0,
+          "previous24": 8.0,
+          "previous7": 15.0,
+          "wind_kmh": 17.0,
+          "visibility_m": 2800,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "sonamarg",
+          "elevation_m": 2730,
+          "snow24": 8.0,
+          "snow7": 16.0,
+          "previous24": 6.4,
+          "previous7": 12.0,
+          "wind_kmh": 12.0,
+          "visibility_m": 4800,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "gulmarg",
+          "elevation_m": 2650,
+          "snow24": 6.0,
+          "snow7": 12.0,
+          "previous24": 4.800000000000001,
+          "previous7": 9.0,
+          "wind_kmh": 11.0,
+          "visibility_m": 5200,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "pahalgam",
+          "elevation_m": 2130,
+          "snow24": 1.0,
+          "snow7": 2.0,
+          "previous24": 0.8,
+          "previous7": 1.5,
+          "wind_kmh": 13.0,
+          "visibility_m": 4400,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "banihal",
+          "elevation_m": 1666,
+          "snow24": 0.0,
+          "snow7": 0.0,
+          "previous24": 0.0,
+          "previous7": 0.0,
+          "wind_kmh": 15.0,
+          "visibility_m": 3600,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "jammu",
+          "elevation_m": 327,
+          "snow24": 0.0,
+          "snow7": 0.0,
+          "previous24": 0.0,
+          "previous7": 0.0,
+          "wind_kmh": 10.0,
+          "visibility_m": 5600,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "kupwara",
+          "elevation_m": 1577,
+          "snow24": 0.0,
+          "snow7": 0.0,
+          "previous24": 0.0,
+          "previous7": 0.0,
+          "wind_kmh": 16.0,
+          "visibility_m": 3200,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "patnitop",
+          "elevation_m": 2024,
+          "snow24": 0.0,
+          "snow7": 0.0,
+          "previous24": 0.0,
+          "previous7": 0.0,
+          "wind_kmh": 14.0,
+          "visibility_m": 4000,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "srinagar",
+          "elevation_m": 1585,
+          "snow24": 0.0,
+          "snow7": 0.0,
+          "previous24": 0.0,
+          "previous7": 0.0,
+          "wind_kmh": 9.0,
+          "visibility_m": 6000,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        }
+      ],
+      "comparison": {
+        "samples": 0,
+        "earlier_snow_cm": null,
+        "revised_snow_cm": null,
+        "mean_absolute_error_c": null,
+        "snow_agreement_pct": null
+      }
+    },
+    "cards": [
+      {
+        "key": "timing",
+        "title": "Rain expected around 27 Mar 18:00 IST",
+        "lines": [
+          "Rain \u00b7 27 Mar 18:00\u201327 Mar 20:00 IST \u00b7 3.2 mm \u00b7 peak 27 Mar 18:00\u201327 Mar 20:00 IST \u00b7 max precipitation chance 40%",
+          "Drier gap \u00b7 27 Mar 10:00\u201327 Mar 17:00 IST \u00b7 max chance 5%",
+          "Drier gap \u00b7 27 Mar 20:00\u201328 Mar 10:00 IST \u00b7 max chance 5%"
+        ],
+        "imperial": [
+          "Rain \u00b7 27 Mar 18:00\u201327 Mar 20:00 IST \u00b7 0.13 in \u00b7 peak 27 Mar 18:00\u201327 Mar 20:00 IST \u00b7 max precipitation chance 40%",
+          "Drier gap \u00b7 27 Mar 10:00\u201327 Mar 17:00 IST \u00b7 max chance 5%",
+          "Drier gap \u00b7 27 Mar 20:00\u201328 Mar 10:00 IST \u00b7 max chance 5%"
+        ],
+        "source": "Srinagar \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Student",
+          "Farmer"
+        ],
+        "level": null
+      },
+      {
+        "key": "air",
+        "title": "Air at a glance",
+        "lines": [
+          "PM\u2082.\u2085 12.0 \u00b5g/m\u00b3 \u00b7 PM\u2081\u2080 86.0 \u00b5g/m\u00b3 \u00b7 US AQI 55 \u00b7 European AQI 49",
+          "Peak PM\u2082.\u2085 \u00b7 16 \u00b5g/m\u00b3 at 27 Mar 14:00 IST"
+        ],
+        "imperial": [
+          "PM\u2082.\u2085 12.0 \u00b5g/m\u00b3 \u00b7 PM\u2081\u2080 86.0 \u00b5g/m\u00b3 \u00b7 US AQI 55 \u00b7 European AQI 49",
+          "Peak PM\u2082.\u2085 \u00b7 16 \u00b5g/m\u00b3 at 27 Mar 14:00 IST"
+        ],
+        "source": "Srinagar \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Student"
+        ],
+        "level": null
+      },
+      {
+        "key": "visibility",
+        "title": "Allow extra time in poor visibility",
+        "lines": [
+          "27 Mar 10:00\u201327 Mar 16:00 IST \u00b7 hourly metres (m) \u00b7 10000 \u2192 10000 \u2192 10000 \u2192 10000 \u2192 350 \u2192 350 \u2192 10000",
+          "This city forecast cannot confirm fog or the status of Srinagar airport or NH-44. Check official updates."
+        ],
+        "imperial": [
+          "27 Mar 10:00\u201327 Mar 16:00 IST \u00b7 hourly metres (m) \u00b7 10000 \u2192 10000 \u2192 10000 \u2192 10000 \u2192 350 \u2192 350 \u2192 10000",
+          "This city forecast cannot confirm fog or the status of Srinagar airport or NH-44. Check official updates."
+        ],
+        "source": "Srinagar \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Driver",
+          "Student"
+        ],
+        "level": null
+      },
+      {
+        "key": "outlook",
+        "title": "Fictional visibility exercise",
+        "lines": [
+          "Srinagar \u00b7 27 Mar 10:00\u201327 Mar 16:00 IST \u00b7 minimum 350 m",
+          "No official warning or travel status."
+        ],
+        "imperial": [
+          "Srinagar \u00b7 27 Mar 10:00\u201327 Mar 16:00 IST \u00b7 minimum 350 m",
+          "No official warning or travel status."
+        ],
+        "source": "Srinagar \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Driver",
+          "Student"
+        ],
+        "level": "orange"
+      },
+      {
+        "key": "freezing",
+        "title": "Where air reaches freezing",
+        "lines": [
+          "Estimated 0 \u00b0C level \u00b7 2400 m above sea level",
+          "Srinagar ~1585 m below \u00b7 Gulmarg ~2650 m near",
+          "One model column. Snow also depends on moisture and the air below this level."
+        ],
+        "imperial": [
+          "Estimated 32 \u00b0F level \u00b7 2400 m above sea level",
+          "Srinagar ~1585 m below \u00b7 Gulmarg ~2650 m near",
+          "One model column. Snow also depends on moisture and the air below this level."
+        ],
+        "source": "Srinagar \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Tourist",
+          "Driver"
+        ],
+        "level": null
+      },
+      {
+        "key": "snow24",
+        "title": "Expected snow by place",
+        "lines": [
+          "27 Mar 10:00\u201328 Mar 10:00 IST",
+          "Sonamarg \u00b7 8 cm \u00b7 runs 6.4\u20138 cm \u00b7 27 Mar 10:00 IST",
+          "Gulmarg \u00b7 6 cm \u00b7 runs 4.8\u20136 cm \u00b7 27 Mar 10:00 IST",
+          "Pahalgam \u00b7 1 cm \u00b7 runs 0.8\u20131 cm \u00b7 27 Mar 10:00 IST",
+          "Banihal \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Jammu \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Kupwara \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Patnitop \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Srinagar \u00b7 0 cm \u00b7 27 Mar 10:00 IST"
+        ],
+        "imperial": [
+          "27 Mar 10:00\u201328 Mar 10:00 IST",
+          "Sonamarg \u00b7 3.15 in \u00b7 runs 2.52\u20133.15 in \u00b7 27 Mar 10:00 IST",
+          "Gulmarg \u00b7 2.36 in \u00b7 runs 1.89\u20132.36 in \u00b7 27 Mar 10:00 IST",
+          "Pahalgam \u00b7 0.39 in \u00b7 runs 0.31\u20130.39 in \u00b7 27 Mar 10:00 IST",
+          "Banihal \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Jammu \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Kupwara \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Patnitop \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Srinagar \u00b7 0.00 in \u00b7 27 Mar 10:00 IST"
+        ],
+        "source": "Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Tourist",
+          "Driver"
+        ],
+        "level": null
+      },
+      {
+        "key": "snow7",
+        "title": "Expected snow by place",
+        "lines": [
+          "27 Mar 10:00\u201303 Apr 10:00 IST",
+          "Sonamarg \u00b7 16 cm \u00b7 runs 12\u201316 cm \u00b7 27 Mar 10:00 IST",
+          "Gulmarg \u00b7 12 cm \u00b7 runs 9\u201312 cm \u00b7 27 Mar 10:00 IST",
+          "Pahalgam \u00b7 2 cm \u00b7 runs 1.5\u20132 cm \u00b7 27 Mar 10:00 IST",
+          "Banihal \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Jammu \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Kupwara \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Patnitop \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Srinagar \u00b7 0 cm \u00b7 27 Mar 10:00 IST"
+        ],
+        "imperial": [
+          "27 Mar 10:00\u201303 Apr 10:00 IST",
+          "Sonamarg \u00b7 6.30 in \u00b7 runs 4.72\u20136.30 in \u00b7 27 Mar 10:00 IST",
+          "Gulmarg \u00b7 4.72 in \u00b7 runs 3.54\u20134.72 in \u00b7 27 Mar 10:00 IST",
+          "Pahalgam \u00b7 0.79 in \u00b7 runs 0.59\u20130.79 in \u00b7 27 Mar 10:00 IST",
+          "Banihal \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Jammu \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Kupwara \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Patnitop \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Srinagar \u00b7 0.00 in \u00b7 27 Mar 10:00 IST"
+        ],
+        "source": "Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Tourist",
+          "Driver"
+        ],
+        "level": null
+      },
+      {
+        "key": "gulmarg",
+        "title": "Compare Gulmarg elevations",
+        "lines": [
+          "Gulmarg \u00b7 ~2650 m \u00b7 6 cm next 24 h \u00b7 now 11 km/h \u00b7 5200 m visibility \u00b7 27 Mar 10:00 IST",
+          "Kongdoori \u00b7 ~3050 m \u00b7 10 cm next 24 h \u00b7 now 17 km/h \u00b7 2800 m visibility \u00b7 27 Mar 10:00 IST",
+          "Apharwat \u00b7 ~3980 m \u00b7 14 cm next 24 h \u00b7 now 18 km/h \u00b7 2400 m visibility \u00b7 27 Mar 10:00 IST"
+        ],
+        "imperial": [
+          "Gulmarg \u00b7 ~2650 m \u00b7 2.36 in next 24 h \u00b7 now 11 km/h \u00b7 5200 m visibility \u00b7 27 Mar 10:00 IST",
+          "Kongdoori \u00b7 ~3050 m \u00b7 3.94 in next 24 h \u00b7 now 17 km/h \u00b7 2800 m visibility \u00b7 27 Mar 10:00 IST",
+          "Apharwat \u00b7 ~3980 m \u00b7 5.51 in next 24 h \u00b7 now 18 km/h \u00b7 2400 m visibility \u00b7 27 Mar 10:00 IST"
+        ],
+        "source": "Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Tourist"
+        ],
+        "level": null
+      },
+      {
+        "key": "orchard",
+        "title": "Orchard outlook",
+        "lines": [
+          "Next 24 h \u00b7 0 h below 7 \u00b0C \u00b7 short-term apple chill proxy",
+          "No storm code. This proxy cannot rule out hail."
+        ],
+        "imperial": [
+          "Next 24 h \u00b7 0 h below 44.6 \u00b0F \u00b7 short-term apple chill proxy",
+          "No storm code. This proxy cannot rule out hail."
+        ],
+        "source": "Srinagar \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Farmer"
+        ],
+        "level": null
+      },
+      {
+        "key": "verification",
+        "title": "Forecast vs later model",
+        "lines": [
+          "Waiting for 24 matched model hours.",
+          "No station verification or climate normal available."
+        ],
+        "imperial": [
+          "Waiting for 24 matched model hours.",
+          "No station verification or climate normal available."
+        ],
+        "source": "Srinagar \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [],
+        "level": null
+      }
+    ],
+    "air_quality": {
+      "pm2_5": 12.0,
+      "pm10": 86.0,
+      "us_aqi": 55,
+      "european_aqi": 49,
+      "kind": "fictional",
+      "source_id": "synthetic-v1",
+      "attribution": "Fictional example",
+      "hourly": [
+        {
+          "pm2_5": 12.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T04:30:00Z"
+        },
+        {
+          "pm2_5": 13.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T05:30:00Z"
+        },
+        {
+          "pm2_5": 14.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T06:30:00Z"
+        },
+        {
+          "pm2_5": 15.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T07:30:00Z"
+        },
+        {
+          "pm2_5": 16.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T08:30:00Z"
+        },
+        {
+          "pm2_5": 12.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T09:30:00Z"
+        },
+        {
+          "pm2_5": 13.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T10:30:00Z"
+        },
+        {
+          "pm2_5": 14.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T11:30:00Z"
+        },
+        {
+          "pm2_5": 15.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T12:30:00Z"
+        },
+        {
+          "pm2_5": 16.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T13:30:00Z"
+        },
+        {
+          "pm2_5": 12.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T14:30:00Z"
+        },
+        {
+          "pm2_5": 13.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T15:30:00Z"
+        },
+        {
+          "pm2_5": 14.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T16:30:00Z"
+        },
+        {
+          "pm2_5": 15.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T17:30:00Z"
+        },
+        {
+          "pm2_5": 16.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T18:30:00Z"
+        },
+        {
+          "pm2_5": 12.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T19:30:00Z"
+        },
+        {
+          "pm2_5": 13.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T20:30:00Z"
+        },
+        {
+          "pm2_5": 14.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T21:30:00Z"
+        },
+        {
+          "pm2_5": 15.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T22:30:00Z"
+        },
+        {
+          "pm2_5": 16.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-27T23:30:00Z"
+        },
+        {
+          "pm2_5": 12.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-28T00:30:00Z"
+        },
+        {
+          "pm2_5": 13.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-28T01:30:00Z"
+        },
+        {
+          "pm2_5": 14.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-28T02:30:00Z"
+        },
+        {
+          "pm2_5": 15.0,
+          "pm10": 86.0,
+          "us_aqi": 55,
+          "european_aqi": 49,
+          "time": "2026-03-28T03:30:00Z"
+        }
+      ],
+      "retrieved_at": "2026-03-27T04:30:00Z",
+      "valid_until": "2026-03-27T05:30:00Z"
+    },
+    "freezing_level_m": 2400,
+    "travel_hours": [
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T04:30:00Z",
+        "temperature": 18,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T05:30:00Z",
+        "temperature": 19,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T06:30:00Z",
+        "temperature": 20,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T07:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 350,
+        "cloud_cover": 20,
+        "time": "2026-03-27T08:30:00Z",
+        "temperature": 22,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 350,
+        "cloud_cover": 20,
+        "time": "2026-03-27T09:30:00Z",
+        "temperature": 21,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T10:30:00Z",
+        "temperature": 20,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T11:30:00Z",
+        "temperature": 18,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 40,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T12:30:00Z",
+        "temperature": 16,
+        "condition": "rain"
+      },
+      {
+        "probability": 40,
+        "rain_mm": 1.6,
+        "precipitation_mm": 1.6,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 80,
+        "time": "2026-03-27T13:30:00Z",
+        "temperature": 15,
+        "condition": "rain"
+      },
+      {
+        "probability": 40,
+        "rain_mm": 1.6,
+        "precipitation_mm": 1.6,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 80,
+        "time": "2026-03-27T14:30:00Z",
+        "temperature": 14,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T15:30:00Z",
+        "temperature": 13,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T16:30:00Z",
+        "temperature": 13,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T17:30:00Z",
+        "temperature": 12,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T18:30:00Z",
+        "temperature": 11,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T19:30:00Z",
+        "temperature": 11,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T20:30:00Z",
+        "temperature": 10,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T21:30:00Z",
+        "temperature": 10,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T22:30:00Z",
+        "temperature": 9,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T23:30:00Z",
+        "temperature": 9,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T00:30:00Z",
+        "temperature": 11,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T01:30:00Z",
+        "temperature": 13,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T02:30:00Z",
+        "temperature": 15,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T03:30:00Z",
+        "temperature": 17,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T04:30:00Z",
+        "temperature": 18,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T05:30:00Z",
+        "temperature": 19,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T06:30:00Z",
+        "temperature": 20,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T07:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 350,
+        "cloud_cover": 20,
+        "time": "2026-03-28T08:30:00Z",
+        "temperature": 22,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 350,
+        "cloud_cover": 20,
+        "time": "2026-03-28T09:30:00Z",
+        "temperature": 21,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T10:30:00Z",
+        "temperature": 20,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T11:30:00Z",
+        "temperature": 18,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 40,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T12:30:00Z",
+        "temperature": 16,
+        "condition": "rain"
+      },
+      {
+        "probability": 40,
+        "rain_mm": 1.6,
+        "precipitation_mm": 1.6,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 80,
+        "time": "2026-03-28T13:30:00Z",
+        "temperature": 15,
+        "condition": "rain"
+      },
+      {
+        "probability": 40,
+        "rain_mm": 1.6,
+        "precipitation_mm": 1.6,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 80,
+        "time": "2026-03-28T14:30:00Z",
+        "temperature": 14,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T15:30:00Z",
+        "temperature": 13,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T16:30:00Z",
+        "temperature": 13,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T17:30:00Z",
+        "temperature": 12,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T18:30:00Z",
+        "temperature": 11,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T19:30:00Z",
+        "temperature": 11,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T20:30:00Z",
+        "temperature": 10,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T21:30:00Z",
+        "temperature": 10,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T22:30:00Z",
+        "temperature": 9,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T23:30:00Z",
+        "temperature": 9,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-29T00:30:00Z",
+        "temperature": 11,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-29T01:30:00Z",
+        "temperature": 13,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-29T02:30:00Z",
+        "temperature": 15,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
+        "time": "2026-03-29T03:30:00Z",
+        "temperature": 17,
+        "condition": "partly"
+      }
+    ],
     "source_id": "synthetic-v1",
     "station_available": false,
     "feels": 17,
@@ -17,121 +1123,265 @@
     "uv": 4,
     "hourly": [
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T04:30:00Z",
         "temperature": 18,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T05:30:00Z",
         "temperature": 19,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T06:30:00Z",
         "temperature": 20,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T07:30:00Z",
         "temperature": 21,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 350,
+        "cloud_cover": 20,
         "time": "2026-03-27T08:30:00Z",
         "temperature": 22,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 350,
+        "cloud_cover": 20,
         "time": "2026-03-27T09:30:00Z",
         "temperature": 21,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T10:30:00Z",
         "temperature": 20,
         "condition": "cloudy"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T11:30:00Z",
         "temperature": 18,
         "condition": "cloudy"
       },
       {
+        "probability": 40,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T12:30:00Z",
         "temperature": 16,
         "condition": "rain"
       },
       {
+        "probability": 40,
+        "rain_mm": 1.6,
+        "precipitation_mm": 1.6,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 80,
         "time": "2026-03-27T13:30:00Z",
         "temperature": 15,
         "condition": "rain"
       },
       {
+        "probability": 40,
+        "rain_mm": 1.6,
+        "precipitation_mm": 1.6,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 80,
         "time": "2026-03-27T14:30:00Z",
         "temperature": 14,
         "condition": "cloudy"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T15:30:00Z",
         "temperature": 13,
         "condition": "cloudy"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T16:30:00Z",
         "temperature": 13,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T17:30:00Z",
         "temperature": 12,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T18:30:00Z",
         "temperature": 11,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T19:30:00Z",
         "temperature": 11,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T20:30:00Z",
         "temperature": 10,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T21:30:00Z",
         "temperature": 10,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T22:30:00Z",
         "temperature": 9,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-27T23:30:00Z",
         "temperature": 9,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-28T00:30:00Z",
         "temperature": 11,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-28T01:30:00Z",
         "temperature": 13,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-28T02:30:00Z",
         "temperature": 15,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 10000,
+        "cloud_cover": 20,
         "time": "2026-03-28T03:30:00Z",
         "temperature": 17,
         "condition": "partly"
@@ -266,7 +1516,1071 @@
     "revision": 2,
     "as_of": "2026-03-27T04:30:00Z",
     "valid_until": "2026-03-27T05:30:00Z",
-    "kind": "model_estimate",
+    "kind": "fictional",
+    "attribution": "Fictional demo",
+    "retrieved_at": "2026-03-27T04:30:00Z",
+    "decisions": {
+      "windows": [
+        {
+          "kind": "dry",
+          "start": "2026-03-27T04:30:00Z",
+          "end": "2026-03-28T04:30:00Z",
+          "peak_start": null,
+          "peak_end": null,
+          "amount": 0.0,
+          "unit": "mm",
+          "probability": 5,
+          "continues": true
+        }
+      ],
+      "visibility_m": [
+        12000,
+        12000,
+        12000,
+        12000,
+        12000,
+        12000,
+        12000
+      ],
+      "air_episode": true,
+      "pm_peak": "2026-03-27T08:30:00Z",
+      "frost": false,
+      "chill_hours": 0,
+      "storm_proxy": false,
+      "winter": false,
+      "outlook": null,
+      "sites": [
+        {
+          "place": "apharwat",
+          "elevation_m": 3980,
+          "snow24": 14.0,
+          "snow7": 28.0,
+          "previous24": 11.200000000000001,
+          "previous7": 21.0,
+          "wind_kmh": 18.0,
+          "visibility_m": 2400,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "kongdoori",
+          "elevation_m": 3050,
+          "snow24": 10.0,
+          "snow7": 20.0,
+          "previous24": 8.0,
+          "previous7": 15.0,
+          "wind_kmh": 17.0,
+          "visibility_m": 2800,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "sonamarg",
+          "elevation_m": 2730,
+          "snow24": 8.0,
+          "snow7": 16.0,
+          "previous24": 6.4,
+          "previous7": 12.0,
+          "wind_kmh": 12.0,
+          "visibility_m": 4800,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "gulmarg",
+          "elevation_m": 2650,
+          "snow24": 6.0,
+          "snow7": 12.0,
+          "previous24": 4.800000000000001,
+          "previous7": 9.0,
+          "wind_kmh": 11.0,
+          "visibility_m": 5200,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "pahalgam",
+          "elevation_m": 2130,
+          "snow24": 1.0,
+          "snow7": 2.0,
+          "previous24": 0.8,
+          "previous7": 1.5,
+          "wind_kmh": 13.0,
+          "visibility_m": 4400,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "banihal",
+          "elevation_m": 1666,
+          "snow24": 0.0,
+          "snow7": 0.0,
+          "previous24": 0.0,
+          "previous7": 0.0,
+          "wind_kmh": 15.0,
+          "visibility_m": 3600,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "jammu",
+          "elevation_m": 327,
+          "snow24": 0.0,
+          "snow7": 0.0,
+          "previous24": 0.0,
+          "previous7": 0.0,
+          "wind_kmh": 10.0,
+          "visibility_m": 5600,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "kupwara",
+          "elevation_m": 1577,
+          "snow24": 0.0,
+          "snow7": 0.0,
+          "previous24": 0.0,
+          "previous7": 0.0,
+          "wind_kmh": 16.0,
+          "visibility_m": 3200,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "patnitop",
+          "elevation_m": 2024,
+          "snow24": 0.0,
+          "snow7": 0.0,
+          "previous24": 0.0,
+          "previous7": 0.0,
+          "wind_kmh": 14.0,
+          "visibility_m": 4000,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        },
+        {
+          "place": "srinagar",
+          "elevation_m": 1585,
+          "snow24": 0.0,
+          "snow7": 0.0,
+          "previous24": 0.0,
+          "previous7": 0.0,
+          "wind_kmh": 9.0,
+          "visibility_m": 6000,
+          "freezing_level_m": 2400,
+          "retrieved_at": "2026-03-27T04:30:00Z"
+        }
+      ],
+      "comparison": {
+        "samples": 0,
+        "earlier_snow_cm": null,
+        "revised_snow_cm": null,
+        "mean_absolute_error_c": null,
+        "snow_agreement_pct": null
+      }
+    },
+    "cards": [
+      {
+        "key": "timing",
+        "title": "No measurable wet window in this run",
+        "lines": [
+          "Drier gap \u00b7 27 Mar 10:00\u201328 Mar 10:00 IST \u00b7 max chance 5%"
+        ],
+        "imperial": [
+          "Drier gap \u00b7 27 Mar 10:00\u201328 Mar 10:00 IST \u00b7 max chance 5%"
+        ],
+        "source": "Jammu \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Student",
+          "Farmer"
+        ],
+        "level": null
+      },
+      {
+        "key": "air",
+        "title": "Elevated particles expected",
+        "lines": [
+          "PM\u2082.\u2085 54.0 \u00b5g/m\u00b3 \u00b7 PM\u2081\u2080 86.0 \u00b5g/m\u00b3 \u00b7 US AQI 146 \u00b7 European AQI 49",
+          "Peak PM\u2082.\u2085 \u00b7 58 \u00b5g/m\u00b3 at 27 Mar 14:00 IST",
+          "Reduce strenuous outdoor activity. Consider a well-fitting particulate mask on the school run and filtered indoor air."
+        ],
+        "imperial": [
+          "PM\u2082.\u2085 54.0 \u00b5g/m\u00b3 \u00b7 PM\u2081\u2080 86.0 \u00b5g/m\u00b3 \u00b7 US AQI 146 \u00b7 European AQI 49",
+          "Peak PM\u2082.\u2085 \u00b7 58 \u00b5g/m\u00b3 at 27 Mar 14:00 IST",
+          "Reduce strenuous outdoor activity. Consider a well-fitting particulate mask on the school run and filtered indoor air."
+        ],
+        "source": "Jammu \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Student"
+        ],
+        "level": "episode"
+      },
+      {
+        "key": "visibility",
+        "title": "Visibility along your day",
+        "lines": [
+          "27 Mar 10:00\u201327 Mar 16:00 IST \u00b7 hourly metres (m) \u00b7 12000 \u2192 12000 \u2192 12000 \u2192 12000 \u2192 12000 \u2192 12000 \u2192 12000",
+          "This city forecast cannot confirm fog or the status of Srinagar airport or NH-44. Check official updates."
+        ],
+        "imperial": [
+          "27 Mar 10:00\u201327 Mar 16:00 IST \u00b7 hourly metres (m) \u00b7 12000 \u2192 12000 \u2192 12000 \u2192 12000 \u2192 12000 \u2192 12000 \u2192 12000",
+          "This city forecast cannot confirm fog or the status of Srinagar airport or NH-44. Check official updates."
+        ],
+        "source": "Jammu \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Driver",
+          "Student"
+        ],
+        "level": null
+      },
+      {
+        "key": "freezing",
+        "title": "Where air reaches freezing",
+        "lines": [
+          "Estimated 0 \u00b0C level \u00b7 2400 m above sea level",
+          "Srinagar ~1585 m below \u00b7 Gulmarg ~2650 m near",
+          "One model column. Snow also depends on moisture and the air below this level."
+        ],
+        "imperial": [
+          "Estimated 32 \u00b0F level \u00b7 2400 m above sea level",
+          "Srinagar ~1585 m below \u00b7 Gulmarg ~2650 m near",
+          "One model column. Snow also depends on moisture and the air below this level."
+        ],
+        "source": "Jammu \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Tourist",
+          "Driver"
+        ],
+        "level": null
+      },
+      {
+        "key": "snow24",
+        "title": "Expected snow by place",
+        "lines": [
+          "27 Mar 10:00\u201328 Mar 10:00 IST",
+          "Sonamarg \u00b7 8 cm \u00b7 runs 6.4\u20138 cm \u00b7 27 Mar 10:00 IST",
+          "Gulmarg \u00b7 6 cm \u00b7 runs 4.8\u20136 cm \u00b7 27 Mar 10:00 IST",
+          "Pahalgam \u00b7 1 cm \u00b7 runs 0.8\u20131 cm \u00b7 27 Mar 10:00 IST",
+          "Banihal \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Jammu \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Kupwara \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Patnitop \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Srinagar \u00b7 0 cm \u00b7 27 Mar 10:00 IST"
+        ],
+        "imperial": [
+          "27 Mar 10:00\u201328 Mar 10:00 IST",
+          "Sonamarg \u00b7 3.15 in \u00b7 runs 2.52\u20133.15 in \u00b7 27 Mar 10:00 IST",
+          "Gulmarg \u00b7 2.36 in \u00b7 runs 1.89\u20132.36 in \u00b7 27 Mar 10:00 IST",
+          "Pahalgam \u00b7 0.39 in \u00b7 runs 0.31\u20130.39 in \u00b7 27 Mar 10:00 IST",
+          "Banihal \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Jammu \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Kupwara \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Patnitop \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Srinagar \u00b7 0.00 in \u00b7 27 Mar 10:00 IST"
+        ],
+        "source": "Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Tourist",
+          "Driver"
+        ],
+        "level": null
+      },
+      {
+        "key": "snow7",
+        "title": "Expected snow by place",
+        "lines": [
+          "27 Mar 10:00\u201303 Apr 10:00 IST",
+          "Sonamarg \u00b7 16 cm \u00b7 runs 12\u201316 cm \u00b7 27 Mar 10:00 IST",
+          "Gulmarg \u00b7 12 cm \u00b7 runs 9\u201312 cm \u00b7 27 Mar 10:00 IST",
+          "Pahalgam \u00b7 2 cm \u00b7 runs 1.5\u20132 cm \u00b7 27 Mar 10:00 IST",
+          "Banihal \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Jammu \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Kupwara \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Patnitop \u00b7 0 cm \u00b7 27 Mar 10:00 IST",
+          "Srinagar \u00b7 0 cm \u00b7 27 Mar 10:00 IST"
+        ],
+        "imperial": [
+          "27 Mar 10:00\u201303 Apr 10:00 IST",
+          "Sonamarg \u00b7 6.30 in \u00b7 runs 4.72\u20136.30 in \u00b7 27 Mar 10:00 IST",
+          "Gulmarg \u00b7 4.72 in \u00b7 runs 3.54\u20134.72 in \u00b7 27 Mar 10:00 IST",
+          "Pahalgam \u00b7 0.79 in \u00b7 runs 0.59\u20130.79 in \u00b7 27 Mar 10:00 IST",
+          "Banihal \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Jammu \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Kupwara \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Patnitop \u00b7 0.00 in \u00b7 27 Mar 10:00 IST",
+          "Srinagar \u00b7 0.00 in \u00b7 27 Mar 10:00 IST"
+        ],
+        "source": "Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Tourist",
+          "Driver"
+        ],
+        "level": null
+      },
+      {
+        "key": "gulmarg",
+        "title": "Compare Gulmarg elevations",
+        "lines": [
+          "Gulmarg \u00b7 ~2650 m \u00b7 6 cm next 24 h \u00b7 now 11 km/h \u00b7 5200 m visibility \u00b7 27 Mar 10:00 IST",
+          "Kongdoori \u00b7 ~3050 m \u00b7 10 cm next 24 h \u00b7 now 17 km/h \u00b7 2800 m visibility \u00b7 27 Mar 10:00 IST",
+          "Apharwat \u00b7 ~3980 m \u00b7 14 cm next 24 h \u00b7 now 18 km/h \u00b7 2400 m visibility \u00b7 27 Mar 10:00 IST"
+        ],
+        "imperial": [
+          "Gulmarg \u00b7 ~2650 m \u00b7 2.36 in next 24 h \u00b7 now 11 km/h \u00b7 5200 m visibility \u00b7 27 Mar 10:00 IST",
+          "Kongdoori \u00b7 ~3050 m \u00b7 3.94 in next 24 h \u00b7 now 17 km/h \u00b7 2800 m visibility \u00b7 27 Mar 10:00 IST",
+          "Apharwat \u00b7 ~3980 m \u00b7 5.51 in next 24 h \u00b7 now 18 km/h \u00b7 2400 m visibility \u00b7 27 Mar 10:00 IST"
+        ],
+        "source": "Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Tourist"
+        ],
+        "level": null
+      },
+      {
+        "key": "orchard",
+        "title": "Orchard outlook",
+        "lines": [
+          "Next 24 h \u00b7 0 h below 7 \u00b0C \u00b7 short-term apple chill proxy",
+          "No storm code. This proxy cannot rule out hail."
+        ],
+        "imperial": [
+          "Next 24 h \u00b7 0 h below 44.6 \u00b0F \u00b7 short-term apple chill proxy",
+          "No storm code. This proxy cannot rule out hail."
+        ],
+        "source": "Jammu \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [
+          "Farmer"
+        ],
+        "level": null
+      },
+      {
+        "key": "verification",
+        "title": "Forecast vs later model",
+        "lines": [
+          "Waiting for 24 matched model hours.",
+          "No station verification or climate normal available."
+        ],
+        "imperial": [
+          "Waiting for 24 matched model hours.",
+          "No station verification or climate normal available."
+        ],
+        "source": "Jammu \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
+        "audience": [],
+        "level": null
+      }
+    ],
+    "air_quality": {
+      "pm2_5": 54.0,
+      "pm10": 86.0,
+      "us_aqi": 146,
+      "european_aqi": 49,
+      "kind": "fictional",
+      "source_id": "synthetic-v1",
+      "attribution": "Fictional example",
+      "hourly": [
+        {
+          "pm2_5": 54.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T04:30:00Z"
+        },
+        {
+          "pm2_5": 55.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T05:30:00Z"
+        },
+        {
+          "pm2_5": 56.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T06:30:00Z"
+        },
+        {
+          "pm2_5": 57.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T07:30:00Z"
+        },
+        {
+          "pm2_5": 58.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T08:30:00Z"
+        },
+        {
+          "pm2_5": 54.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T09:30:00Z"
+        },
+        {
+          "pm2_5": 55.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T10:30:00Z"
+        },
+        {
+          "pm2_5": 56.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T11:30:00Z"
+        },
+        {
+          "pm2_5": 57.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T12:30:00Z"
+        },
+        {
+          "pm2_5": 58.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T13:30:00Z"
+        },
+        {
+          "pm2_5": 54.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T14:30:00Z"
+        },
+        {
+          "pm2_5": 55.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T15:30:00Z"
+        },
+        {
+          "pm2_5": 56.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T16:30:00Z"
+        },
+        {
+          "pm2_5": 57.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T17:30:00Z"
+        },
+        {
+          "pm2_5": 58.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T18:30:00Z"
+        },
+        {
+          "pm2_5": 54.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T19:30:00Z"
+        },
+        {
+          "pm2_5": 55.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T20:30:00Z"
+        },
+        {
+          "pm2_5": 56.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T21:30:00Z"
+        },
+        {
+          "pm2_5": 57.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T22:30:00Z"
+        },
+        {
+          "pm2_5": 58.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-27T23:30:00Z"
+        },
+        {
+          "pm2_5": 54.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-28T00:30:00Z"
+        },
+        {
+          "pm2_5": 55.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-28T01:30:00Z"
+        },
+        {
+          "pm2_5": 56.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-28T02:30:00Z"
+        },
+        {
+          "pm2_5": 57.0,
+          "pm10": 86.0,
+          "us_aqi": 146,
+          "european_aqi": 49,
+          "time": "2026-03-28T03:30:00Z"
+        }
+      ],
+      "retrieved_at": "2026-03-27T04:30:00Z",
+      "valid_until": "2026-03-27T05:30:00Z"
+    },
+    "freezing_level_m": 2400,
+    "travel_hours": [
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T04:30:00Z",
+        "temperature": 27,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T05:30:00Z",
+        "temperature": 29,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T06:30:00Z",
+        "temperature": 30,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T07:30:00Z",
+        "temperature": 31,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T08:30:00Z",
+        "temperature": 32,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T09:30:00Z",
+        "temperature": 32,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T10:30:00Z",
+        "temperature": 31,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T11:30:00Z",
+        "temperature": 29,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T12:30:00Z",
+        "temperature": 27,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T13:30:00Z",
+        "temperature": 26,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T14:30:00Z",
+        "temperature": 25,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T15:30:00Z",
+        "temperature": 24,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T16:30:00Z",
+        "temperature": 23,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T17:30:00Z",
+        "temperature": 22,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T18:30:00Z",
+        "temperature": 22,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T19:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T20:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T21:30:00Z",
+        "temperature": 20,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T22:30:00Z",
+        "temperature": 19,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-27T23:30:00Z",
+        "temperature": 19,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T00:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T01:30:00Z",
+        "temperature": 23,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T02:30:00Z",
+        "temperature": 25,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T03:30:00Z",
+        "temperature": 27,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T04:30:00Z",
+        "temperature": 27,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T05:30:00Z",
+        "temperature": 29,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T06:30:00Z",
+        "temperature": 30,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T07:30:00Z",
+        "temperature": 31,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T08:30:00Z",
+        "temperature": 32,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T09:30:00Z",
+        "temperature": 32,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T10:30:00Z",
+        "temperature": 31,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T11:30:00Z",
+        "temperature": 29,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T12:30:00Z",
+        "temperature": 27,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T13:30:00Z",
+        "temperature": 26,
+        "condition": "cloudy"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T14:30:00Z",
+        "temperature": 25,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T15:30:00Z",
+        "temperature": 24,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T16:30:00Z",
+        "temperature": 23,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T17:30:00Z",
+        "temperature": 22,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T18:30:00Z",
+        "temperature": 22,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T19:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T20:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T21:30:00Z",
+        "temperature": 20,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T22:30:00Z",
+        "temperature": 19,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-28T23:30:00Z",
+        "temperature": 19,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-29T00:30:00Z",
+        "temperature": 21,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-29T01:30:00Z",
+        "temperature": 23,
+        "condition": "sunny"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-29T02:30:00Z",
+        "temperature": 25,
+        "condition": "partly"
+      },
+      {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
+        "time": "2026-03-29T03:30:00Z",
+        "temperature": 27,
+        "condition": "partly"
+      }
+    ],
     "source_id": "synthetic-v1",
     "station_available": false,
     "feels": 28,
@@ -277,121 +2591,265 @@
     "uv": 6,
     "hourly": [
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T04:30:00Z",
         "temperature": 27,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T05:30:00Z",
         "temperature": 29,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T06:30:00Z",
         "temperature": 30,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T07:30:00Z",
         "temperature": 31,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T08:30:00Z",
         "temperature": 32,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T09:30:00Z",
         "temperature": 32,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T10:30:00Z",
         "temperature": 31,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T11:30:00Z",
         "temperature": 29,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T12:30:00Z",
         "temperature": 27,
         "condition": "cloudy"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T13:30:00Z",
         "temperature": 26,
         "condition": "cloudy"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T14:30:00Z",
         "temperature": 25,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T15:30:00Z",
         "temperature": 24,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T16:30:00Z",
         "temperature": 23,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T17:30:00Z",
         "temperature": 22,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T18:30:00Z",
         "temperature": 22,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T19:30:00Z",
         "temperature": 21,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T20:30:00Z",
         "temperature": 21,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T21:30:00Z",
         "temperature": 20,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T22:30:00Z",
         "temperature": 19,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-27T23:30:00Z",
         "temperature": 19,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-28T00:30:00Z",
         "temperature": 21,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-28T01:30:00Z",
         "temperature": 23,
         "condition": "sunny"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-28T02:30:00Z",
         "temperature": 25,
         "condition": "partly"
       },
       {
+        "probability": 5,
+        "rain_mm": 0.0,
+        "precipitation_mm": 0.0,
+        "snowfall_cm": 0.0,
+        "visibility_m": 12000,
+        "cloud_cover": 20,
         "time": "2026-03-28T03:30:00Z",
         "temperature": 27,
         "condition": "partly"

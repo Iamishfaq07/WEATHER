@@ -1,6 +1,6 @@
 <h1 align="center">Mausam JK</h1>
 <p align="center"><strong>An open-source weather app for Jammu &amp; Kashmir</strong><br>
-Turn the dial to see the next 24 hours in Srinagar and Jammu.</p>
+Find a dry gap in Srinagar, compare snow across the mountains or check the air in Jammu.</p>
 
 <p align="center">
   <a href="apps/mobile/README.md">Run on iPhone</a> ·
@@ -12,22 +12,23 @@ Turn the dial to see the next 24 hours in Srinagar and Jammu.</p>
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/ios/sky.jpg">
-    <img src="docs/ios/sky.gif" width="920" alt="Three Flutter previews of Srinagar showing falling rain, a partly cloudy day and drifting snow">
-  </picture>
-  <br><sub>Flutter previews with sample conditions and simulated phone frames · <a href="docs/ios/sky.jpg">Still image</a></sub>
+  <img src="docs/ios/sky-dial.jpg" width="30%" alt="Srinagar at 10 AM with rain expected around 6 PM">
+  <img src="docs/ios/decisions.jpg" width="30%" alt="Fictional low visibility exercise, two rain hours and dry gaps">
+  <img src="docs/ios/story.jpg" width="30%" alt="Fictional morning story comparing Srinagar with Jammu">
+  <br><sub>Fictional forecasts · Flutter renders with simulated safe areas · <a href="docs/ios/hi.jpg">Hindi preview</a> · <a href="docs/ios/ur.jpg">Urdu preview</a> · <a href="docs/ios/feed.jpg">Feed card</a></sub>
 </p>
 
 ## Will it rain before you get home?
 
 In the Srinagar demo, the previous forecast put rain at **8 PM**. The update brings it forward to **6 PM**. [Turn the dial](docs/ios/dial.gif) clockwise to **6 PM**. The sky fills with rain, the temperature falls to 16° and the point on the curve moves with you. Tap the temperature to open the detailed chart, or tap **Back to now** to return to the morning.
 
+<details><summary>Earlier design studies and <a href="docs/ios/sky.gif">weather motion preview</a></summary>
 <p align="center">
   <img src="docs/ios/dial.jpg" width="29%" alt="The dial turned to 6 PM, with rain and a reading of 16 degrees">
   <img src="docs/ios/assistant.jpg" width="29%" alt="Ask Mausam explains the rain forecast and highlights the relevant hours">
   <img src="docs/ios/outlook.jpg" width="29%" alt="One scale for all seven days with highs, lows and precipitation chances">
 </p>
+</details>
 
 - **Compare two cities.** Tap the city name for [both forecasts](docs/ios/locations.jpg). Tap a day to [compare the week](docs/ios/week.jpg).
 - **Check what changed.** Compare matching hours across forecasts, with all times shown in IST.
@@ -37,13 +38,23 @@ In the Srinagar demo, the previous forecast put rain at **8 PM**. The update bri
 
 **The default app uses fictional data.** The sample forecasts, reports and alert exercises are for exploration only. For travel and safety decisions, consult [IMD](https://mausam.imd.gov.in/responsive/districtWiseWarningGIS.php) and [NDMA SACHET](https://sachet.ndma.gov.in/).
 
+## Plan the day
+
+Choose **Driver** for the next six hours of visibility and official travel links. **Tourist** compares the three Gulmarg elevations when those forecasts are available. **Farmer** moves frost and apple chill hours up the page. **Student** shows the timing of rain and air quality. Everyone sees the same safety information for free.
+
+- **Read the evidence.** A wet window includes a peak and a total. The snow table covers the next 24 hours or seven days. Two different runs for the same period can give a range. It describes a change in the forecast.
+- **Check the air.** The private pilot uses CAMS model estimates, not a CPCB station. It shows US and European AQI separately. The indoor comparison stays on your device.
+- **Save before leaving.** Sources & offline holds 48 hourly estimates per saved place. An expired pack stays dated for reference. It cannot trigger a new reminder.
+- **Read in your language.** Hindi and right-to-left Urdu previews cover key decisions and alert labels. Some copy remains in English. All safety translations and the optional Kashmiri greeting need native review.
+
 ## From your phone to your wrist
 
 | Feature | Try it |
 | --- | --- |
 | **Ask Mausam** | Ask “Rain at 6 PM?” or “What should I pack?” Listen to the answer or check the hourly readings behind it. Supported iPhones use Apple Intelligence to identify the topic. Common questions and all topic buttons work without the model. |
-| **Widgets** | Add a small or medium forecast to the Home Screen, or an inline or rectangular widget to the Lock Screen. The phone supplies the city, units and timestamp. |
-| **Apple Watch** | Check current conditions, the forecast change summary and twelve hourly estimates from the paired iPhone. Expired estimates prompt a refresh on the phone. |
+| **Widgets** | Small, medium and large Home Screen layouts plus circular, inline and rectangular accessories. The large layout includes a 24-hour temperature curve, precipitation bars and US AQI when available. |
+| **Apple Watch** | Check current conditions, the forecast change summary and twelve hourly estimates from the paired iPhone. Circular, inline and rectangular complications share the same expiry. |
+| **Day planner** | Export an attributed story or feed card. Private estimates enable opt-in local reminders during refresh and a manual departure countdown on supported iPhones. |
 | **Sky wallpapers** | Export a still of your selected sky, or [download six wallpapers](docs/wallpapers) for free. |
 
 [Apple platform setup, research and limitations](docs/apple-experience.md) · [Source availability](docs/sources.md)
@@ -59,7 +70,7 @@ open -a Simulator
 flutter run
 ```
 
-For real hourly model forecasts, follow the [private Open-Meteo setup](apps/mobile/README.md#private-forecast-pilot). This two-city pilot is for personal, noncommercial testing. The iPhone app is in development. Android is planned next.
+For real hourly model forecasts, follow the [private Open-Meteo setup](apps/mobile/README.md#private-forecast-pilot). The private writer defaults to two cities. [Regional and radar settings](docs/development.md) are for personal, noncommercial testing. Native Apple additions still need Xcode and device verification. The iPhone app is in development. Android is planned next.
 
 ## Web demo
 
@@ -89,4 +100,4 @@ Copyright © 2026 Ishfaq Ahmad Bhat. The code is available under the [MIT Licens
 
 The iPhone app bundles [Fraunces](https://github.com/undercasetype/Fraunces) under the [SIL Open Font License](apps/mobile/fonts/OFL.txt).
 
-The optional pilot uses [Open-Meteo](https://open-meteo.com/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [source notes](docs/sources.md) for transformations, provider terms and coverage.
+The optional pilot uses [Open-Meteo](https://open-meteo.com/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CAMS via Open-Meteo supplies the air model. Weather data by RainViewer for past radar only. Local coverage is unverified. The free services have use restrictions and the MIT license covers code only. See [source notes](docs/sources.md) for transformations, provider terms and coverage.

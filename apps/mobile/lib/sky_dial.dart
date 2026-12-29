@@ -6,6 +6,8 @@ import 'package:flutter/gestures.dart';
 
 import 'components.dart';
 import 'weather.dart';
+import 'valley.dart';
+import 'language.dart';
 
 // The first and last hours sit on either side of the opening at the bottom.
 const _start = 138 * math.pi / 180;
@@ -15,14 +17,14 @@ const _anchors = [0, 4, 8, 12, 16, 20, 23];
 Offset _at(num index, double radius) =>
     Offset.fromDirection(_start + index * _step, radius);
 
-int? _hourAt(Offset delta, double width) {
+double? _hourAt(Offset delta, double width) {
   if (delta.distance < width * .268 || delta.distance > width * .51) {
     return null;
   }
   final angle =
       (delta.direction - _start + math.pi / 2) % (2 * math.pi) - math.pi / 2;
   final index = angle / _step;
-  return index < -1 || index > 24 ? null : index.round().clamp(0, 23);
+  return index < -1 || index > 24 ? null : index.clamp(0.0, 23.0);
 }
 
 class SkyDial extends StatelessWidget {
@@ -32,9 +34,11 @@ class SkyDial extends StatelessWidget {
     this.preview, {
     super.key,
     required this.choose,
+    required this.scrub,
     required this.open,
   });
   final Forecast data;
+  final ValueNotifier<double?> scrub;
   final String Function(int) temp;
   final Hour? preview;
   final ValueChanged<Hour?> choose;
@@ -70,7 +74,12 @@ class SkyDial extends StatelessWidget {
             final center = Offset(w / 2, w / 2);
             void scrub(Offset point) {
               final i = _hourAt(point - center, w);
-              if (i != null) select(i);
+              if (i != null) {
+                if (!MediaQuery.disableAnimationsOf(context)) {
+                  this.scrub.value = (hours.first.time.hour + i) % 24;
+                }
+                select(i.round());
+              }
             }
 
             return Column(
@@ -111,6 +120,8 @@ class SkyDial extends StatelessWidget {
                             },
                             child: Listener(
                               onPointerDown: (e) => scrub(e.localPosition),
+                              onPointerUp: (_) => this.scrub.value = null,
+                              onPointerCancel: (_) => this.scrub.value = null,
                               onPointerMove: (e) => scrub(e.localPosition),
                               child: CustomPaint(
                                 key: const ValueKey('sky-dial'),
@@ -193,15 +204,34 @@ class SkyDial extends StatelessWidget {
                                     ),
                                     FittedBox(
                                       fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        temp(h.temperature),
-                                        textScaler: TextScaler.noScaling,
-                                        style: display.copyWith(
-                                          fontSize: 102,
-                                          height: 1.06,
-                                          letterSpacing: -4,
-                                          shadows: shadow,
-                                        ),
+                                      child: ValueListenableBuilder<double?>(
+                                        valueListenable: this.scrub,
+                                        builder: (ctx, v, _) {
+                                          final pos = v == null
+                                              ? index.toDouble()
+                                              : ((v - hours.first.time.hour) %
+                                                        24)
+                                                    .clamp(0.0, 23.0);
+                                          final a =
+                                              hours[pos.floor()].temperature;
+                                          final b =
+                                              hours[pos.ceil()].temperature;
+                                          return Text(
+                                            temp(
+                                              (a +
+                                                      (b - a) *
+                                                          (pos - pos.floor()))
+                                                  .round(),
+                                            ),
+                                            textScaler: TextScaler.noScaling,
+                                            style: display.copyWith(
+                                              fontSize: 102,
+                                              height: 1.06,
+                                              letterSpacing: -4,
+                                              shadows: shadow,
+                                            ),
+                                          );
+                                        },
                                       ),
                                     ),
                                     Text(
@@ -294,6 +324,23 @@ class SkyDial extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (!selected && !data.expired && data.cards.isNotEmpty)
+                  LocalCards((context) {
+                    final card = data.cards.firstWhere(
+                      (c) => c['key'] == 'timing',
+                      orElse: () => data.cards.first,
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        tr(card['title']),
+                        textAlign: TextAlign.center,
+                        style: display.copyWith(fontSize: 17, height: 1.35),
+                      ),
+                    );
+                  }),
+                if (selected && [5, 6, 18, 19].contains(h.time.hour))
+                  Text(moment(h), style: const TextStyle(color: paper)),
                 if (large)
                   Padding(
                     padding: const EdgeInsets.only(top: 14),

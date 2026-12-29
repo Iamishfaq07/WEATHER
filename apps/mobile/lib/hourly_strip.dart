@@ -24,6 +24,12 @@ class HourlyStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final hours = data.hours;
+    final rain = [for (final h in hours) h.precipitation?.toDouble() ?? 0.0];
+    final maxRain = rain.reduce(math.max);
+    final inches = temp(0) == '32°';
+    final wetSummary = maxRain == 0
+        ? ''
+        : 'Hourly precipitation ending at each tick · max ${(maxRain / (inches ? 25.4 : 1)).toStringAsFixed(inches ? 2 : 1)} ${inches ? "in" : "mm"}';
     final temperatures = hours.map((h) => h.temperature).toList();
     final low = temperatures.reduce(math.min);
     final high = temperatures.reduce(math.max);
@@ -49,69 +55,82 @@ class HourlyStrip extends StatelessWidget {
             28 * scale +
             (high == low ? 31 : 62 * (high - temperatures[i]) / (high - low));
         final points = List<Offset>.generate(24, (i) => Offset(x(i), y(i)));
-        return SizedBox(
-          height: 28 * scale + 90 + math.max(44, 22 * scale),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                bottom: math.max(44, 22 * scale),
-                child: GestureDetector(
-                  excludeFromSemantics: true,
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (e) => open(
-                    ((e.localPosition.dx - pad) * 23 / span).round().clamp(
-                      0,
-                      23,
+        return Column(
+          children: [
+            Semantics(
+              label:
+                  '24 hourly temperatures. ${data.demo ? "Fictional demo" : "Open-Meteo estimate"} · ${date(data.asOf)} ${clock(data.asOf)}',
+              child: SizedBox(
+                height: 28 * scale + 90 + math.max(44, 22 * scale),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      bottom: math.max(44, 22 * scale),
+                      child: GestureDetector(
+                        excludeFromSemantics: true,
+                        behavior: HitTestBehavior.opaque,
+                        onTapUp: (e) => open(
+                          ((e.localPosition.dx - pad) * 23 / span)
+                              .round()
+                              .clamp(0, 23),
+                        ),
+                        child: CustomPaint(
+                          painter: _Ribbon(points, selected, markers, rain),
+                        ),
+                      ),
                     ),
-                  ),
-                  child: CustomPaint(
-                    painter: _Ribbon(points, selected, markers),
-                  ),
+                    for (final i in markers)
+                      Positioned(
+                        left: x(i) - pad,
+                        top: y(i) - 28 * scale,
+                        width: pad * 2,
+                        child: IgnorePointer(
+                          child: ExcludeSemantics(
+                            child: Text(
+                              temp(temperatures[i]),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: i == selected ? saffron : paper,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    for (final i in markers)
+                      Positioned(
+                        left: x(i) - pad,
+                        bottom: 0,
+                        width: pad * 2,
+                        child: Tap(
+                          label:
+                              '${hour(hours[i].time)}, ${hours[i].sky.describe(hours[i].night)}, ${temp(temperatures[i])}',
+                          onTap: () => open(i),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              i == 0 ? data.firstLabel : hour(hours[i].time),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: i == selected ? saffron : secondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              for (final i in markers)
-                Positioned(
-                  left: x(i) - pad,
-                  top: y(i) - 28 * scale,
-                  width: pad * 2,
-                  child: IgnorePointer(
-                    child: ExcludeSemantics(
-                      child: Text(
-                        temp(temperatures[i]),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: i == selected ? saffron : paper,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              for (final i in markers)
-                Positioned(
-                  left: x(i) - pad,
-                  bottom: 0,
-                  width: pad * 2,
-                  child: Tap(
-                    label:
-                        '${hour(hours[i].time)}, ${hours[i].sky.describe(hours[i].night)}, ${temp(temperatures[i])}',
-                    onTap: () => open(i),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        i == 0 ? data.firstLabel : hour(hours[i].time),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: i == selected ? saffron : secondary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+            ),
+            if (maxRain > 0)
+              Text(
+                '$wetSummary · ${data.demo ? "Fictional demo" : "Open-Meteo estimate"} · ${date(data.asOf)} ${clock(data.asOf)}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: secondary, fontSize: 13),
+              ),
+          ],
         );
       },
     );
@@ -119,7 +138,8 @@ class HourlyStrip extends StatelessWidget {
 }
 
 class _Ribbon extends CustomPainter {
-  const _Ribbon(this.points, this.selected, this.markers);
+  const _Ribbon(this.points, this.selected, this.markers, this.rain);
+  final List<double> rain;
   final List<Offset> points;
   final int selected;
   final List<int> markers;
@@ -168,6 +188,21 @@ class _Ribbon extends CustomPainter {
         ..shader = shader
         ..strokeWidth = 2.5,
     );
+    final maximum = rain.reduce(math.max);
+    if (maximum > 0) {
+      final bars = Paint()
+        ..color = aqua
+        ..strokeWidth = (points[1].dx - points[0].dx) * .55;
+      for (final (i, value) in rain.indexed) {
+        if (value == 0) continue;
+        final bottom = Offset(points[i].dx, size.height - 2);
+        canvas.drawLine(
+          bottom,
+          bottom.translate(0, -20 * value / maximum),
+          bars,
+        );
+      }
+    }
     final dots = Paint();
     for (final i in {...markers, selected}) {
       final p = points[i];

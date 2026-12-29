@@ -36,7 +36,7 @@ Use `npm run dev` for editing. The service worker runs only on production builds
 
 - Tap the city name to switch cities. Change °C to °F in Settings. Both choices stay on the device.
 - Browse the next 24 hours, expand a day, and open Forecast changes to compare two fixed revisions with matching valid hours. The comparison is against the demo's previous run, independent of visit history.
-- Tap Model estimate for the source and expiry. The app includes both sample snapshots in the build and caches the public shell for offline reloads. It does not store live forecasts or alerts.
+- Tap Fictional demo for the source and expiry. The app includes both sample snapshots in the build and caches the public shell for offline reloads. Only the private pilot stores model snapshots.
 - Open Alerts for official links and a fictional exercise timeline. Open JK Live for sample reports filtered by review status. NH44 status stays unknown.
 
 ## Verify and regenerate
@@ -47,7 +47,7 @@ From the repository root with the venv active and web dependencies installed, ru
 python -m pytest -q
 python -m backend.main
 npm run contract --prefix apps/web
-git diff --exit-code -- contracts apps/mobile/assets/demo.json apps/web/app/demo.json apps/web/app/api.d.ts
+git diff --exit-code -- contracts apps/mobile/assets/{demo,phrases}.json apps/web/app/{demo,phrases}.json apps/web/app/api.d.ts
 ```
 
 For the browser smoke test, leave both production servers running and run the following.
@@ -56,10 +56,43 @@ For the browser smoke test, leave both production servers running and run the fo
 pip install playwright
 python -m playwright install chromium
 python apps/web/smoke.py
+mock=$(python -m backend.tests.preview)
+python apps/web/pilot_smoke.py "$mock"
+(cd apps/mobile && flutter test --dart-define=MOCK_ESTIMATE="$mock/synthetic-estimate.json" test/contract_preview.dart)
 ```
+
+## Private writer and offline packs
+
+Keep one process writing to a private directory. Use the same MAUSAM_STORE in the writer and API process. The default is .pilot relative to the repository root. Do not serve that directory over HTTP. No keys are required for the fictional app.
+
+```sh
+# From the repository root, in the activated backend environment
+python -m backend.pilot          # one refresh of both city models and past radar metadata
+python -m backend.pilot --watch # alternative long-running writer
+```
+
+Select **Open private pilot** on the web forecast or set WEATHER_API for Flutter. The API only reads stored files. GET /pilot/weather/srinagar and GET /pilot/weather/jammu return 503 until populated. GET /pilot/radar can succeed even when GET /pilot/radar/{epoch}.png has no validated tile. Check the frame clock and the expiry. A missing tile cannot establish dry weather.
+
+Export the switches in [.env.example](../.env.example) in the writer shell. The file is a reference and is not loaded automatically.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| MAUSAM_FORECAST | 1 | Refresh eight calendar days hourly. Two cities by default. |
+| MAUSAM_AIR | 1 | Reuse validated CAMS payloads for up to six hours. Publish null on failure. |
+| MAUSAM_RADAR | 1 | Refresh the past manifest every ten minutes. |
+| MAUSAM_TILES | 0 | Opt in to cache a fixed regional tile after checking RainViewer rights and coverage. |
+| MAUSAM_REGIONAL | 0 | Request eight town models plus two upper Gulmarg levels. |
+| MAUSAM_COMMERCIAL | 0 | Any nonzero value stops the free writer. A paid provider and rights review are required for commercial use. |
+
+Turning off ingestion does not delete earlier files. Use a separate store to isolate configurations. Run only mocked tests in CI. Backend tests block real HTTP transports. Editing fixtures/phrases.json requires the same generation step as a forecast change. Read [the source registry](sources.md) before changing any thresholds or provider.
 
 ## Before a public pilot
 
-The demo uses a fixed clock at 10 AM IST on 27 March 2026. Official sources remain links only. The fixture replay runs in memory. It does not ingest CAP or send notifications. There is no staff console, Android target, database, map, AI service or live warning feed yet.
+The demo uses a fixed clock at 10 AM IST on 27 March 2026. Official sources remain links only. The fixture replay runs in memory. It does not ingest CAP or send notifications. There is no staff console, Android target, database, remote AI service or live warning feed. The radar view is a private prototype.
 
 Before a public pilot, verify provider rights and dated samples, implement durable intake and withdrawal handling, then validate freshness, permissions, connectivity and offline expiry on real devices. See [source status](sources.md).
+
+
+## Deferred scope
+
+Release gates include Xcode builds, paired-device and accessibility testing, frame timing, reviewed translations, provider permissions and local radar coverage. Until they pass, phase six is deferred. This includes ensemble percentiles, NASA GIBS, SACHET CAP, keyed IMD and CPCB, moderated reports and webcams, fixed-point snow measurements, in-app voting and changelogs, and paid customization. Do not derive normals, records or measured accuracy until a dated, representative observation archive exists.

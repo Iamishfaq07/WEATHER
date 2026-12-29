@@ -1,3 +1,9 @@
+import 'language.dart';
+import 'trust.dart';
+import 'radar.dart';
+import 'tools_sheet.dart';
+import 'reminders.dart';
+
 import 'dart:async';
 
 import 'pilot.dart';
@@ -24,6 +30,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final data = await Forecast.load();
   final prefs = await SharedPreferences.getInstance();
+  await loadLanguages();
+  language.value = (prefs.getInt('language') ?? 0).clamp(0, 2);
   runApp(
     Mausam(
       data,
@@ -65,6 +73,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   late bool fahrenheit = widget.prefs.getBool('fahrenheit') ?? false;
   int tab = 0;
   Hour? preview;
+  final scrub = ValueNotifier<double?>(null);
   final scroll = ScrollController(keepScrollOffset: false);
   final forecasts = <String, Forecast>{};
   final pending = <String>{}, failed = <String>{};
@@ -89,6 +98,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     publish();
     refresh();
     timer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() {});
       if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
           (missing || data.expired)) {
         refresh();
@@ -99,6 +109,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    scrub.dispose();
     scroll.dispose();
     timer?.cancel();
     super.dispose();
@@ -123,6 +134,14 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         if (city == id) preview = null;
       }
       failed.remove(city);
+      final reminders = Reminders(widget.prefs);
+      unawaited(reminders.check(result));
+      for (final other in reminderPlaces) {
+        if (other != city &&
+            reminders.enabled.any((s) => s.startsWith('$other/'))) {
+          unawaited(checkSaved(other, reminders));
+        }
+      }
       if (city == id) publish();
     } catch (_) {
       failed.add(city);
@@ -133,6 +152,23 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
 
   String temp(int c) => '${fahrenheit ? (c * 1.8 + 32).round() : c}°';
   String get unit => fahrenheit ? 'F' : 'C';
+
+  Future<void> checkSaved(String other, Reminders reminders) async {
+    if (!pending.add(other)) return;
+    try {
+      final f = await widget.pilot!.refresh(other);
+      if (mounted) {
+        setState(() => forecasts[other] = f);
+        if (id == other) publish();
+      }
+      await reminders.check(f);
+    } on Exception {
+      return;
+    } finally {
+      pending.remove(other);
+      if (mounted) setState(() {});
+    }
+  }
 
   void pickCity() async {
     final next = await showCupertinoModalPopup<int>(
@@ -162,8 +198,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     final next = await showCupertinoModalPopup<bool>(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Temperature unit'),
-        message: const Text('Saved on this iPhone'),
+        title: const Text('Temperature and precipitation'),
+        message: const Text('Celsius uses mm and cm. Fahrenheit uses inches.'),
         actions: [
           for (final f in [false, true])
             CupertinoActionSheetAction(
@@ -194,7 +230,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         ])
       : details(context, 'Demo mode', [
           'Fictional weather for ${data.city} on ${date(data.asOf)} at ${clock(data.asOf)}. This sample is stored on your phone.',
-          'Model estimate · No station observation. The estimate expired at ${clock(data.expires)}. Sky effects reflect the selected sample hour.',
+          'Fictional demo · No station observation. The estimate expired at ${clock(data.expires)}. Sky effects reflect the selected sample hour.',
           'Live warnings have not been checked. Use official sources for safety and travel decisions.',
         ]);
 
@@ -213,7 +249,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            WeatherSky(missing || data.expired ? null : displayed),
+            WeatherSky(
+              missing || data.expired ? null : displayed,
+              scrub: scrub,
+            ),
             if (tab != 0)
               const ColoredBox(color: Color(0x58032240))
             else
@@ -282,6 +321,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                           temp,
                           preview,
                           choose: choose,
+                          scrub: scrub,
                           open: (i) =>
                               showHours(context, data, temp, i, choose),
                         ),
@@ -308,8 +348,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                                           : '${data.expired
                                                 ? 'Expired · ${date(data.asOf)}'
                                                 : failed.contains(id)
-                                                ? 'Saved estimate'
-                                                : 'Open-Meteo estimate'} · ${clock(data.asOf)}',
+                                                ? 'Saved · ${data.ageLabel}'
+                                                : data.ageLabel} · ${clock(data.asOf)}',
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         fontSize: 13,
@@ -329,7 +369,42 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                               'Refresh failed. Showing the last saved forecast.',
                             ),
                           ),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 16,
+                          children: [
+                            Tap(
+                              onTap: () => Navigator.of(context).push(
+                                CupertinoPageRoute<void>(
+                                  builder: (_) => Trust(data, widget.pilot),
+                                ),
+                              ),
+                              child: const Text(
+                                'Sources & offline',
+                                style: TextStyle(color: aqua, fontSize: 15),
+                              ),
+                            ),
+                            Tap(
+                              onTap: () => Navigator.of(context).push(
+                                CupertinoPageRoute<void>(
+                                  builder: (_) => ToolsSheet(
+                                    data,
+                                    pilot
+                                        ? forecasts[places[1 - index]]
+                                        : widget.forecasts[1 - index],
+                                    widget.prefs,
+                                  ),
+                                ),
+                              ),
+                              child: const Text(
+                                'Day planner',
+                                style: TextStyle(color: aqua, fontSize: 15),
+                              ),
+                            ),
+                          ],
+                        ),
                         Dashboard(
+                          key: ValueKey(data.id),
                           preview: preview,
                           data,
                           temp,
@@ -362,7 +437,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                         Tap(
                           onTap: about,
                           child: Text(
-                            'Demo · ${date(data.asOf)} · ${clock(data.asOf)}\nModel estimate · Source information',
+                            'Demo · ${date(data.asOf)} · ${clock(data.asOf)}\nFictional demo · Source information',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: secondary,
@@ -459,6 +534,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   }
 
   List<Widget> live() => [
+    if (pilot) RadarView(widget.pilot!),
     if (pilot)
       const Panel(
         child: Text(
@@ -538,14 +614,23 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionTitle(CupertinoIcons.bell_fill, 'Official alerts'),
-          const Text(
-            'Live warnings unavailable',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'No successful warning check yet. Check the agencies directly for current notices.',
+          LocalCards(
+            (_) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionTitle(CupertinoIcons.bell_fill, tr('Official alerts')),
+                Text(
+                  tr('Live warnings unavailable'),
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(tr('Check IMD and SACHET directly.')),
+                LanguagePicker(key: ValueKey(language.value)),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           agency('NDMA SACHET', 'https://sachet.ndma.gov.in/'),

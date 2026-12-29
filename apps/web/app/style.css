@@ -806,3 +806,206 @@ dialog .heading {
     gap: 10px;
   }
 }
+.decisions,
+.pilot {
+  color: #f8f3e9;
+  background: #101627;
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: 26px;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.decisions h2,
+.decision h3,
+.pilot h1 {
+  color: #fff3dd;
+  font-family: Georgia, serif;
+  font-weight: 500;
+  margin: 0 0 12px;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+}
+.pilot h1 {
+  font-size: 34px;
+  text-align: left;
+  margin-top: 24px;
+}
+.pilot {
+  max-width: 840px;
+  margin-block: 24px;
+}
+.decisions h2 {
+  font-size: 32px;
+}
+.decision h3 {
+  font-size: 24px;
+}
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+.modes button,
+.pilot button,
+.pilotLink {
+  min-height: 44px;
+  border-radius: 16px;
+  padding: 8px 12px;
+  background: #293350;
+  color: white;
+}
+.modes button[aria-pressed="true"] {
+  background: #ffe0b3;
+  color: #161928;
+  text-decoration: underline;
+}
+.decision {
+  padding: 24px 0;
+  border-top: 1px solid #505971;
+}
+.decision p,
+.pilot p {
+  color: #edf0fc;
+  margin: 8px 0;
+  line-height: 1.55;
+}
+.decision small {
+  display: block;
+  color: #c4d4e8;
+  line-height: 1.45;
+  margin-top: 16px;
+}
+.decision strong {
+  display: block;
+  margin-bottom: 12px;
+  color: #ffde90;
+}
+.decision.orange strong {
+  color: #ffbc85;
+}
+.decision.red strong {
+  color: #ff9ea1;
+}
+.decision.episode {
+  background: #353046;
+  border-radius: 18px;
+  padding: 20px;
+}
+.decision a,
+.pilot a {
+  color: #a4eced;
+  text-decoration: underline;
+}
+.radarMap {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 520px;
+  background:
+    repeating-linear-gradient(90deg, #233350 0 1px, transparent 1px 20%),
+    repeating-linear-gradient(#233350 0 1px, #111d31 1px 20%);
+  overflow: hidden;
+  border-radius: 14px;
+}
+.radarMap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.radarMap b,
+.radarMap span {
+  position: absolute;
+  font-size: 14px;
+  background: #101627ee;
+  color: white;
+  padding: 4px;
+  border-radius: 6px;
+}
+.radarMap b {
+  bottom: 4px;
+  left: 4px;
+}
+.radar i {
+  display: inline-block;
+  width: 14px;
+  height: 18px;
+}
+.radar i + i {
+  border-top: 3px dotted white;
+}
+.radar input {
+  flex: 1;
+  min-width: 72px;
+}
+.decisions[dir="rtl"],
+[dir="rtl"] h2 {
+  text-align: right;
+}
+.pilot details {
+  padding: 16px 0;
+}
+.pilot summary {
+  cursor: pointer;
+  color: #ffddb0;
+  min-height: 44px;
+}
+.modes button:focus-visible {
+  outline: 3px solid #59d5dd;
+}
+
+.decision input {
+  display: block;
+  max-width: 100%;
+  background: #172441;
+  color: white;
+  border: 1px solid #abc6e0;
+  padding: 10px;
+  border-radius: 10px;
+  margin-block: 8px;
+}
+.decisions[lang="ur"] h2,
+.decisions[lang="ur"] h3,
+.decisions[lang="ur"] p {
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+
+.timingHook {
+  display: inline-block;
+  background: #122139e6;
+  color: #fff5df;
+  font:
+    500 18px/1.35 Georgia,
+    serif;
+  padding: 8px 16px;
+  border-radius: 18px;
+  margin: 8px 0;
+}
+
+.pilotHero {
+  background:
+    radial-gradient(circle at 85% 110%, #5b4354, transparent 60%),
+    linear-gradient(140deg, #1d3b57, #18213d);
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: 24px;
+  margin-block: 16px;
+}
+.pilotHero strong {
+  font:
+    500 clamp(64px, 9vw, 96px)/1.12 Georgia,
+    serif;
+  color: #fff5df;
+}
+.pilotHero h2 {
+  font:
+    500 25px/1.3 Georgia,
+    serif;
+  color: #fff5df;
+  margin-block: 8px;
+}
+.pilotHero small {
+  display: block;
+  line-height: 1.55;
+  color: #dce9ff;
+}

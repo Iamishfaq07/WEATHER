@@ -5,6 +5,59 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/pilot/radar": {
+      "get": {
+        "summary": "Read Radar",
+        "operationId": "read_radar_pilot_radar_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Radar"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pilot/radar/{stamp}.png": {
+      "get": {
+        "summary": "Read Tile",
+        "operationId": "read_tile_pilot_radar__stamp__png_get",
+        "parameters": [
+          {
+            "name": "stamp",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stamp"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pilot/weather/{place}": {
       "get": {
         "summary": "Read Weather",
@@ -184,6 +237,187 @@
   },
   "components": {
     "schemas": {
+      "AirHour": {
+        "properties": {
+          "pm2_5": {
+            "type": "number",
+            "maximum": 5000.0,
+            "minimum": 0.0,
+            "title": "Pm2 5"
+          },
+          "pm10": {
+            "type": "number",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Pm10"
+          },
+          "us_aqi": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Us Aqi"
+          },
+          "european_aqi": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "European Aqi"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pm2_5",
+          "pm10",
+          "us_aqi",
+          "european_aqi",
+          "time"
+        ],
+        "title": "AirHour"
+      },
+      "AirQuality": {
+        "properties": {
+          "pm2_5": {
+            "type": "number",
+            "maximum": 5000.0,
+            "minimum": 0.0,
+            "title": "Pm2 5"
+          },
+          "pm10": {
+            "type": "number",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Pm10"
+          },
+          "us_aqi": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Us Aqi"
+          },
+          "european_aqi": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "European Aqi"
+          },
+          "kind": {
+            "type": "string",
+            "const": "model_estimate",
+            "title": "Kind",
+            "default": "model_estimate"
+          },
+          "source_id": {
+            "type": "string",
+            "const": "cams-global",
+            "title": "Source Id",
+            "default": "cams-global"
+          },
+          "label": {
+            "type": "string",
+            "const": "CAMS model estimate, not a CPCB station",
+            "title": "Label",
+            "default": "CAMS model estimate, not a CPCB station"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "default": "CAMS via Open-Meteo \u00b7 CC BY 4.0"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid Until"
+          },
+          "hourly": {
+            "items": {
+              "$ref": "#/components/schemas/AirHour"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "minItems": 24,
+            "title": "Hourly"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pm2_5",
+          "pm10",
+          "us_aqi",
+          "european_aqi",
+          "retrieved_at",
+          "valid_until",
+          "hourly"
+        ],
+        "title": "AirQuality"
+      },
+      "Card": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "imperial": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Imperial"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "audience": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Audience"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "lines",
+          "imperial",
+          "source",
+          "audience"
+        ],
+        "title": "Card"
+      },
       "Change": {
         "properties": {
           "time": {
@@ -258,6 +492,61 @@
         ],
         "title": "Comparison"
       },
+      "ComparisonScore": {
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "title": "Samples",
+            "default": 0
+          },
+          "earlier_snow_cm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earlier Snow Cm"
+          },
+          "revised_snow_cm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revised Snow Cm"
+          },
+          "mean_absolute_error_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Absolute Error C"
+          },
+          "snow_agreement_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snow Agreement Pct"
+          }
+        },
+        "type": "object",
+        "title": "ComparisonScore"
+      },
       "Day": {
         "properties": {
           "start": {
@@ -298,15 +587,258 @@
         ],
         "title": "Day"
       },
+      "Decisions": {
+        "properties": {
+          "windows": {
+            "items": {
+              "$ref": "#/components/schemas/Window"
+            },
+            "type": "array",
+            "title": "Windows"
+          },
+          "visibility_m": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Visibility M"
+          },
+          "air_episode": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air Episode"
+          },
+          "pm_peak": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pm Peak"
+          },
+          "frost": {
+            "type": "boolean",
+            "title": "Frost"
+          },
+          "chill_hours": {
+            "type": "integer",
+            "title": "Chill Hours"
+          },
+          "storm_proxy": {
+            "type": "boolean",
+            "title": "Storm Proxy"
+          },
+          "winter": {
+            "type": "boolean",
+            "title": "Winter"
+          },
+          "outlook": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yellow",
+                  "orange",
+                  "red"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outlook"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/Site"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/ComparisonScore"
+          }
+        },
+        "type": "object",
+        "required": [
+          "windows",
+          "visibility_m",
+          "air_episode",
+          "pm_peak",
+          "frost",
+          "chill_hours",
+          "storm_proxy",
+          "winter",
+          "outlook",
+          "sites",
+          "comparison"
+        ],
+        "title": "Decisions"
+      },
+      "DemoAir": {
+        "properties": {
+          "pm2_5": {
+            "type": "number",
+            "maximum": 5000.0,
+            "minimum": 0.0,
+            "title": "Pm2 5"
+          },
+          "pm10": {
+            "type": "number",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Pm10"
+          },
+          "us_aqi": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Us Aqi"
+          },
+          "european_aqi": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "European Aqi"
+          },
+          "kind": {
+            "type": "string",
+            "const": "fictional",
+            "title": "Kind",
+            "default": "fictional"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id",
+            "default": "synthetic-v1"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "default": "Fictional example"
+          },
+          "hourly": {
+            "items": {
+              "$ref": "#/components/schemas/AirHour"
+            },
+            "type": "array",
+            "title": "Hourly"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pm2_5",
+          "pm10",
+          "us_aqi",
+          "european_aqi",
+          "hourly",
+          "retrieved_at",
+          "valid_until"
+        ],
+        "title": "DemoAir"
+      },
       "Estimate": {
         "properties": {
+          "rain_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rain Mm"
+          },
+          "precipitation_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Precipitation Mm"
+          },
+          "snowfall_cm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Snowfall Cm"
+          },
+          "cloud_cover": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Cloud Cover"
+          },
+          "freezing_level_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freezing Level M"
+          },
+          "air_quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AirQuality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visibility_m": {
+            "type": "integer",
+            "title": "Visibility M"
+          },
           "place_id": {
             "type": "string",
             "enum": [
               "srinagar",
-              "jammu"
+              "jammu",
+              "gulmarg",
+              "sonamarg",
+              "pahalgam",
+              "patnitop",
+              "banihal",
+              "kupwara",
+              "kongdoori",
+              "apharwat"
             ],
             "title": "Place Id"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            },
+            "type": "array",
+            "title": "Cards"
+          },
+          "decisions": {
+            "$ref": "#/components/schemas/Decisions"
+          },
+          "travel_hours": {
+            "items": {
+              "$ref": "#/components/schemas/PilotHour"
+            },
+            "type": "array",
+            "maxItems": 48,
+            "minItems": 48,
+            "title": "Travel Hours"
           },
           "demo": {
             "type": "boolean",
@@ -433,7 +965,14 @@
         },
         "type": "object",
         "required": [
+          "rain_mm",
+          "precipitation_mm",
+          "snowfall_cm",
+          "cloud_cover",
+          "visibility_m",
           "place_id",
+          "decisions",
+          "travel_hours",
           "requested_point",
           "grid_point",
           "elevation_m",
@@ -451,6 +990,26 @@
         ],
         "title": "Estimate"
       },
+      "Frame": {
+        "properties": {
+          "time": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Time"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^/v2/radar/[a-zA-Z0-9_-]{1,100}$",
+            "title": "Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time",
+          "path"
+        ],
+        "title": "Frame"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -466,6 +1025,30 @@
       },
       "Hour": {
         "properties": {
+          "probability": {
+            "type": "integer",
+            "title": "Probability"
+          },
+          "rain_mm": {
+            "type": "number",
+            "title": "Rain Mm"
+          },
+          "precipitation_mm": {
+            "type": "number",
+            "title": "Precipitation Mm"
+          },
+          "snowfall_cm": {
+            "type": "number",
+            "title": "Snowfall Cm"
+          },
+          "visibility_m": {
+            "type": "integer",
+            "title": "Visibility M"
+          },
+          "cloud_cover": {
+            "type": "integer",
+            "title": "Cloud Cover"
+          },
           "time": {
             "type": "string",
             "format": "date-time",
@@ -488,6 +1071,12 @@
         },
         "type": "object",
         "required": [
+          "probability",
+          "rain_mm",
+          "precipitation_mm",
+          "snowfall_cm",
+          "visibility_m",
+          "cloud_cover",
           "time",
           "temperature",
           "condition"
@@ -549,6 +1138,27 @@
       },
       "PilotDay": {
         "properties": {
+          "rain_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rain Mm"
+          },
+          "precipitation_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Precipitation Mm"
+          },
+          "snowfall_cm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Snowfall Cm"
+          },
+          "cloud_cover": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Cloud Cover"
+          },
           "start": {
             "type": "string",
             "format": "date-time",
@@ -573,6 +1183,10 @@
         },
         "type": "object",
         "required": [
+          "rain_mm",
+          "precipitation_mm",
+          "snowfall_cm",
+          "cloud_cover",
           "start",
           "low",
           "high",
@@ -583,6 +1197,46 @@
       },
       "PilotHour": {
         "properties": {
+          "rain_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rain Mm"
+          },
+          "precipitation_mm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Precipitation Mm"
+          },
+          "snowfall_cm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Snowfall Cm"
+          },
+          "cloud_cover": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Cloud Cover"
+          },
+          "freezing_level_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freezing Level M"
+          },
+          "visibility_m": {
+            "type": "integer",
+            "title": "Visibility M"
+          },
+          "wind_kmh": {
+            "type": "number",
+            "title": "Wind Kmh"
+          },
           "time": {
             "type": "string",
             "format": "date-time",
@@ -611,6 +1265,12 @@
         },
         "type": "object",
         "required": [
+          "rain_mm",
+          "precipitation_mm",
+          "snowfall_cm",
+          "cloud_cover",
+          "visibility_m",
+          "wind_kmh",
           "time",
           "temperature",
           "condition",
@@ -619,6 +1279,65 @@
           "probability"
         ],
         "title": "PilotHour"
+      },
+      "Radar": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "radar_observation",
+            "title": "Kind",
+            "default": "radar_observation"
+          },
+          "source_id": {
+            "type": "string",
+            "const": "rainviewer",
+            "title": "Source Id",
+            "default": "rainviewer"
+          },
+          "attribution": {
+            "type": "string",
+            "const": "Weather data by RainViewer",
+            "title": "Attribution",
+            "default": "Weather data by RainViewer"
+          },
+          "host": {
+            "type": "string",
+            "title": "Host"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid Until"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/Frame"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Frames"
+          },
+          "tile_template": {
+            "type": "string",
+            "const": "{host}{path}/256/{z}/{x}/{y}/2/1_1.png",
+            "title": "Tile Template",
+            "default": "{host}{path}/256/{z}/{x}/{y}/2/1_1.png"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "retrieved_at",
+          "valid_until",
+          "frames"
+        ],
+        "title": "Radar"
       },
       "Report": {
         "properties": {
@@ -648,6 +1367,91 @@
           "text"
         ],
         "title": "Report"
+      },
+      "Site": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "elevation_m": {
+            "type": "integer",
+            "title": "Elevation M"
+          },
+          "snow24": {
+            "type": "number",
+            "title": "Snow24"
+          },
+          "snow7": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snow7"
+          },
+          "previous24": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous24"
+          },
+          "previous7": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous7"
+          },
+          "wind_kmh": {
+            "type": "number",
+            "title": "Wind Kmh"
+          },
+          "visibility_m": {
+            "type": "integer",
+            "title": "Visibility M"
+          },
+          "freezing_level_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freezing Level M"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "elevation_m",
+          "snow24",
+          "snow7",
+          "wind_kmh",
+          "visibility_m",
+          "freezing_level_m",
+          "retrieved_at"
+        ],
+        "title": "Site"
       },
       "Snapshot": {
         "properties": {
@@ -681,9 +1485,43 @@
           },
           "kind": {
             "type": "string",
-            "const": "model_estimate",
+            "const": "fictional",
             "title": "Kind",
-            "default": "model_estimate"
+            "default": "fictional"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "default": "Fictional demo"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          },
+          "decisions": {
+            "$ref": "#/components/schemas/Decisions"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            },
+            "type": "array",
+            "title": "Cards"
+          },
+          "air_quality": {
+            "$ref": "#/components/schemas/DemoAir"
+          },
+          "freezing_level_m": {
+            "type": "integer",
+            "title": "Freezing Level M"
+          },
+          "travel_hours": {
+            "items": {
+              "$ref": "#/components/schemas/Hour"
+            },
+            "type": "array",
+            "title": "Travel Hours"
           },
           "source_id": {
             "type": "string",
@@ -776,6 +1614,11 @@
           "revision",
           "as_of",
           "valid_until",
+          "retrieved_at",
+          "decisions",
+          "air_quality",
+          "freezing_level_m",
+          "travel_hours",
           "feels",
           "wind",
           "direction",
@@ -822,6 +1665,85 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Window": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "snow",
+              "rain",
+              "precipitation",
+              "dry"
+            ],
+            "title": "Kind"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "peak_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Start"
+          },
+          "peak_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak End"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "cm",
+              "mm"
+            ],
+            "title": "Unit"
+          },
+          "probability": {
+            "type": "integer",
+            "title": "Probability"
+          },
+          "continues": {
+            "type": "boolean",
+            "title": "Continues"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "start",
+          "end",
+          "amount",
+          "unit",
+          "probability",
+          "continues"
+        ],
+        "title": "Window"
       }
     }
   }

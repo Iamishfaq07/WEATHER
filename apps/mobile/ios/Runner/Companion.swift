@@ -1,5 +1,7 @@
 import Flutter
 import UIKit
+import ActivityKit
+import UserNotifications
 import AVFoundation
 import WidgetKit
 import WatchConnectivity
@@ -13,7 +15,7 @@ private enum ForecastTopic: String {
 }
 #endif
 
-final class Companion: NSObject, WCSessionDelegate {
+final class Companion: NSObject, WCSessionDelegate, UNUserNotificationCenterDelegate {
     private let store = UserDefaults(suiteName: ForecastCard.suite)
     private let channel: FlutterMethodChannel
     private let speaker = AVSpeechSynthesizer()
@@ -21,6 +23,7 @@ final class Companion: NSObject, WCSessionDelegate {
     init(_ messenger: FlutterBinaryMessenger) {
         channel = FlutterMethodChannel(name: "in.mausamjk/companion", binaryMessenger: messenger)
         super.init()
+        UNUserNotificationCenter.current().delegate = self
         channel.setMethodCallHandler { [weak self] call, result in
             guard let self else { result(nil); return }
             switch call.method {
@@ -33,6 +36,40 @@ final class Companion: NSObject, WCSessionDelegate {
                 }
                 self.send()
                 result(nil)
+            case "authorize":
+                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
+                    DispatchQueue.main.async { result(granted) }
+                }
+            case "notify":
+                guard let message = call.arguments as? String else { result(false); return }
+                let content = UNMutableNotificationContent()
+                content.title = "Mausam JK · Model outlook"
+                content.body = message
+                content.sound = .default
+                let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+                UNUserNotificationCenter.current().add(request) { error in
+                    DispatchQueue.main.async { result(error == nil) }
+                }
+            case "departure":
+                guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled,
+                      let args = call.arguments as? [String:Any], let minutes = args["minutes"] as? Int,
+                      [5,15,30].contains(minutes),
+                      let c = ForecastCard.read(self.store?.data(forKey: ForecastCard.key)), !c.demo,
+                      c.city == args["place"] as? String, Int(c.start) == args["start"] as? Int,
+                      c.current(at: Date()) else { result(false); return }
+                let now = Date()
+                let end = now.addingTimeInterval(Double(minutes * 60))
+                guard end < c.expiry else { result(false); return }
+                let attributes = Departure(city: c.city, outlook: c.window ?? c.condition,
+                    source: "Open-Meteo estimate · CC BY 4.0 · " + c.stamp, start: now, end: end)
+                do {
+                    _ = try Activity.request(attributes: attributes,
+                        content: ActivityContent(state: Departure.ContentState(), staleDate: end), pushType: nil)
+                    result(true)
+                } catch { result(false) }
+            case "story":
+                let args = call.arguments as? [String:Any]
+                self.share(args?["png"] as? FlutterStandardTypedData, result, caption: args?["caption"] as? String)
             case "speak":
                 let speaking = self.speaker.isSpeaking
                 self.speaker.stopSpeaking(at: .immediate)
@@ -55,6 +92,12 @@ final class Companion: NSObject, WCSessionDelegate {
         }
     }
 
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+
     private func send() {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
@@ -71,7 +114,7 @@ final class Companion: NSObject, WCSessionDelegate {
     func sessionDidBecomeInactive(_ session: WCSession) {}
     func sessionDidDeactivate(_ session: WCSession) { session.activate() }
 
-    private func share(_ bytes: FlutterStandardTypedData?, _ result: @escaping FlutterResult) {
+    private func share(_ bytes: FlutterStandardTypedData?, _ result: @escaping FlutterResult, caption: String? = nil) {
         guard let bytes, let image = UIImage(data: bytes.data),
               let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene,
               var host = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
@@ -79,7 +122,9 @@ final class Companion: NSObject, WCSessionDelegate {
             return
         }
         while let top = host.presentedViewController { host = top }
-        let sheet = UIActivityViewController(activityItems: [image], applicationActivities: nil)
+        var items: [Any] = [image]
+        if let caption { items.append(caption) }
+        let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = host.view
         sheet.popoverPresentationController?.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
         sheet.completionWithItemsHandler = { _, _, _, error in result(error == nil) }

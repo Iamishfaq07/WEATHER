@@ -45,7 +45,7 @@ class Pilot {
       if (response.statusCode != 200) throw const HttpException('No forecast');
       final bytes = <int>[];
       await for (final chunk in response) {
-        if (bytes.length + chunk.length > 65536) {
+        if (bytes.length + chunk.length > 262144) {
           throw const FormatException('Oversize snapshot');
         }
         bytes.addAll(chunk);
@@ -56,9 +56,13 @@ class Pilot {
     }
   }
 
+  Future<String> radar() =>
+      _request(Uri.parse(baseUrl).resolve("/pilot/radar"))
+          .timeout(const Duration(seconds: 10));
+
   Future<Forecast> refresh(String id) async {
     final uri = Uri.parse(baseUrl).resolve('/pilot/weather/$id');
-    if (!places.contains(id) ||
+    if (!region.contains(id) ||
         (uri.scheme != 'https' &&
             !(uri.scheme == 'http' &&
                 ['localhost', '127.0.0.1'].contains(uri.host)))) {

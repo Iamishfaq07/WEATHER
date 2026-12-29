@@ -26,7 +26,11 @@ Choose the iPhone simulator if prompted. For a physical device, configure your d
 
 Tap the eight-petal **Ask** button in the navigation bar to choose a topic, enter a question or hear the answer. On-device topic recognition is optional. The photo button opens the [wallpaper gallery](../../docs/wallpapers). Use **Save or share** to export the sky without city details or the sample clock.
 
-To install the paired watchOS 10+ app and iOS 16+ widgets, follow the [native setup and device checklist](../../docs/apple-experience.md#setup-and-verification). The Runner, ForecastWidget and MausamWatch targets build together. Apple Intelligence requires an eligible iPhone running iOS 26 or later.
+To install the paired watchOS 10+ app and iOS 16+ widgets, follow the [native setup and device checklist](../../docs/apple-experience.md#setup-and-verification). Configure Runner, ForecastWidget, MausamWatch and WatchForecast together. The new extensions require a Mac build and paired-device checks. Apple Intelligence requires an eligible iPhone running iOS 26 or later.
+
+## Plan the day
+
+Scroll to the decision cards to choose an audience or try Hindi and Urdu. Keep the review notice visible during localization tests. **Sources & offline** opens saved packs and the model comparison history. **Day planner** exports a story or feed image, with an explicit fictional label for sample forecasts. Enable local reminders only in the private pilot. See [writer flags](../../docs/development.md) for the additional towns and radar.
 
 ## Compare forecasts
 
@@ -75,3 +79,6 @@ The tests exercise the rain comparison, saved location and temperature preferenc
 ### Reproduce the screenshots
 
 From this directory, run `flutter test test/capture.dart`. It writes PNGs into `build/previews`. The test loads Open Sans Light, Regular, Semibold and Bold from `/usr/share/fonts/truetype/open-sans`. Use `--dart-define=FONT_PATH=/path/to/fonts` for another directory and `--dart-define=CAPTURE_MOTION=true` for dial, rain and snow frames. Add `--dart-define=CAPTURE_WALLPAPERS=true` to render six 1290 × 2796 PNGs. The capture test only changes weather samples in memory.
+
+
+Linux golden tests use the bundled Fraunces font and static skies. To intentionally update the baselines run `flutter test --update-goldens test/hero_test.dart` and inspect both images. The separate capture suite also loads Noto Sans Arabic and Devanagari when installed under /usr/share/fonts/truetype/noto. Test renders use substitute fonts and do not establish iPhone performance or native text quality.

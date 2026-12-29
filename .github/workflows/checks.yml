@@ -19,7 +19,7 @@ jobs:
       - run: |
           python -m backend.main
           npm run contract --prefix apps/web
-          git diff --exit-code -- apps/mobile/assets/demo.json apps/web/app/demo.json apps/web/app/api.d.ts contracts/openapi.json
+          git diff --exit-code -- apps/mobile/assets/demo.json apps/mobile/assets/phrases.json apps/web/app/phrases.json apps/web/app/demo.json apps/web/app/api.d.ts contracts/openapi.json
       - run: npm run build --prefix apps/web
       - run: |
           python -m playwright install --with-deps chromium
@@ -27,3 +27,4 @@ jobs:
           npm start --prefix apps/web &
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://localhost:3000/api/weather/jammu > /dev/null
           python apps/web/smoke.py
+          python apps/web/pilot_smoke.py "$(python -m backend.tests.preview)"

@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import type { components } from "./api";
 import { labels, Sky } from "./Sky";
+import { Alerts } from "./Language";
+import { Decisions, Pilot } from "./Decisions";
 import examples from "./demo.json";
 
 type Data = components["schemas"]["Snapshot"];
@@ -245,6 +247,7 @@ function Daily({ data, temp }: { data: Data; temp: (n: number) => string }) {
 }
 
 export default function Home() {
+  const [pilot, setPilot] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [city, setCity] = useState<City>("srinagar");
   const [tab, setTab] = useState<(typeof tabs)[number]>("Forecast");
@@ -325,6 +328,7 @@ export default function Home() {
     else dialog.current?.close();
   }, [modal]);
   const temp = (c: number) => (fahrenheit ? Math.round(c * 1.8 + 32) : c) + "°";
+  if (pilot) return <Pilot city={city} back={() => setPilot(false)} />;
   const { changes, baseline } = data.comparison;
   const rainStart = changes.find((c) => c.after === "rain");
   const oldStart = changes.find((c) => c.before === "rain");
@@ -377,7 +381,7 @@ export default function Home() {
           <div className="tools">
             <button className="demo" onClick={() => setModal("Demo mode")}>
               <i />
-              Demo mode
+              Fictional demo
             </button>
             <button aria-label="Settings" onClick={() => setModal("Settings")}>
               <Settings />
@@ -441,6 +445,11 @@ export default function Home() {
                   )}
                 </div>
               </div>
+              {step === 0 && (
+                <p className="timingHook">
+                  {data.cards?.find((c) => c.key === "timing")?.title}
+                </p>
+              )}
               <div className="limits">
                 <ArrowUp />
                 {temp(today.high)} <ArrowDown />
@@ -488,7 +497,7 @@ export default function Home() {
                 onClick={() => setModal("Forecast source")}
               >
                 <Info />
-                Model estimate
+                Fictional demo
               </button>
             </>
           )}
@@ -507,6 +516,10 @@ export default function Home() {
                 selected={selected}
                 setSelected={setSelected}
               />
+              <button className="pilotLink" onClick={() => setPilot(true)}>
+                Open private pilot · {cities[city]} →
+              </button>
+              <Decisions data={data} inches={fahrenheit} />
               <section className="card changes">
                 <button
                   className="heading"
@@ -563,14 +576,7 @@ export default function Home() {
         ) : tab === "Alerts" ? (
           <div className="grid">
             <section className="card">
-              <h2>
-                <Bell />
-                Official alerts
-              </h2>
-              <p>
-                Warning feed unavailable. No successful live check yet. Check
-                the agencies below for current warnings.
-              </p>
+              <Alerts />
               {sources}
             </section>
             <section className="card">
@@ -666,7 +672,7 @@ export default function Home() {
               notices. Do not use it for safety or travel decisions.
             </p>
             <p>
-              Model estimate · No station observation available. Demo revision{" "}
+              Fictional demo · No station observation available. Demo revision{" "}
               {data.revision} from {dayDate(data.as_of)}, {clock(data.as_of)}{" "}
               IST. The estimate expired at {clock(data.valid_until)} IST that
               day.

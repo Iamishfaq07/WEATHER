@@ -23,8 +23,8 @@ void main() {
       cardPayload(city, (n) => '${(n * 1.8 + 32).round()}°'),
     );
     expect(card['temperature'], '64°');
-    expect(card['hours'].length, 12);
-    expect(card['stamp'], '10:00 AM IST');
+    expect(card['hours'].length, 24);
+    expect(card['stamp'], '27 Mar 2026 · 10:00 AM IST');
     expect(card['hours'][8]['icon'], 'cloud.rain.fill');
     expect(
       card['start'],
@@ -57,6 +57,16 @@ void main() {
     expect(outlook.outside.map((h) => h.time.hour), [10, 11]);
     expect(outlook.describe(Topic.temperature), contains('22°'));
     expect(outlook.describe(Topic.changes), contains('8 PM'));
+  });
+  test('decision answers carry provenance and refuse unsupported places', () {
+    final out = Outlook(city, temp);
+    expect(out.describe(Topic.air), contains('Fictional demo'));
+    expect(out.describe(Topic.timing), contains('IST'));
+    expect(
+      routeQuestion('Snow in Gulmarg?', city, model: 'precipitation'),
+      Topic.unsupported,
+    );
+    expect(routeQuestion('Is the flight cancelled?', city), Topic.unsupported);
   });
   test('no daylight suggestion in snow or above threshold, expired answers withheld', () {
     final source = sample();
@@ -104,7 +114,11 @@ void main() {
       await t.tap(find.byIcon(CupertinoIcons.arrow_up_circle_fill));
       await t.pumpAndSettle();
       expect(find.textContaining('6 PM through 7 PM'), findsOneWidget);
-      await t.ensureVisible(find.text('Time outside'));
+      await t.dragUntilVisible(
+        find.text('Time outside'),
+        find.byType(ListView),
+        const Offset(0, -140),
+      );
       await t.pumpAndSettle();
       await t.tap(find.text('Time outside'));
       await t.pumpAndSettle();

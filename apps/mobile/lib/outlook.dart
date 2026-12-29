@@ -2,6 +2,8 @@ import 'weather.dart';
 
 enum Topic {
   overview('The next 24 hours'),
+  air('Air quality'),
+  timing('Timing windows'),
   precipitation('Rain & snow'),
   dryWindow('Time outside'),
   temperature('Temperature'),
@@ -25,13 +27,44 @@ Topic routeQuestion(String input, Forecast data, {String? model}) {
   final q = input.toLowerCase();
   bool mentions(String pattern) =>
       RegExp('\\b(?:$pattern)\\b', caseSensitive: false).hasMatch(q);
+  final foreign = RegExp(r'\b(?:in|at|near|for)\s+([a-z]+)\b')
+      .allMatches(q)
+      .map((m) => m[1]!)
+      .where(
+        (word) => ![
+          data.id,
+          'the',
+          'this',
+          'a',
+          'an',
+          'my',
+          'me',
+          'today',
+          'now',
+          'tonight',
+          'rain',
+          'snow',
+          'walk',
+          'sun',
+          'evening',
+          'morning',
+          'night',
+          'afternoon',
+          'outside',
+          'next',
+          'us',
+        ].contains(word),
+      );
   if (q.trim().isEmpty ||
+      foreign.isNotEmpty ||
       mentions(
-        'danger|safety|safe|risk|flood|avalanche|emergency|warning|alert|closed|closure|road|nh44|travel|drive|driving|school|landslide|yesterday|next week|tomorrow|weekend',
+        'kargil|pulwama|anantnag|baramulla|kathua|rajouri|doda|samba|london|dubai|gulmarg|pahalgam|sonamarg|patnitop|banihal|kupwara|leh|delhi|mumbai|flight|airport|cancelled|minutes?|danger|safety|safe|risk|flood|avalanche|emergency|warning|alert|closed|closure|road|nh44|travel|drive|driving|school|landslide|yesterday|next week|tomorrow|weekend',
       ) ||
       places.any((p) => p != data.id && q.contains(p))) {
     return Topic.unsupported;
   }
+  if (mentions('aqi|pm2|pollution|air quality')) return Topic.air;
+  if (mentions('window|windows|peak|heaviest|dry gap')) return Topic.timing;
   if (mentions('pack|wear|clothes|clothing|jacket|coat|layers')) {
     return Topic.packing;
   }
@@ -101,8 +134,12 @@ class Outlook {
 
   String get precipitation {
     final first = firstWet;
+    final timing = data.cards.where((c) => c['key'] == 'timing').firstOrNull;
+    if (timing != null && !data.demo) {
+      return "${timing['title']}\n${timing['lines'].join('\n')}";
+    }
     if (first == null) {
-      return 'The next 24 hourly estimates show no rain or snow. Conditions can still change.';
+      return 'No wet symbols in the next 24 hourly readings. Conditions can still change.';
     }
     final run = hours
         .skip(hours.indexOf(first))
@@ -128,10 +165,26 @@ class Outlook {
     if (data.expired) {
       return 'This estimate has expired. Refresh the forecast to ask about the next 24 hours.';
     }
+    final source =
+        '${data.demo ? "Fictional demo" : "Open-Meteo estimate"} · ${data.city} · ${date(data.asOf)} ${clock(data.asOf)} · valid to ${date(data.expires)} ${clock(data.expires)} · ${temp(0) == '32°' ? '°F' : '°C'}';
+    return '${_describe(topic, at: at)}\n\n$source';
+  }
+
+  String _describe(Topic topic, {Hour? at}) {
+    if (topic == Topic.air || topic == Topic.timing) {
+      final card = data.cards.where((e) => e['key'] == topic.name).firstOrNull;
+      if (card == null || at != null) {
+        return 'That interval is unavailable. Check the dated decision card.';
+      }
+      return "${card['title']}\n${card['lines'].join('\n')}\n${card['source']}";
+    }
     if (at != null && topic != Topic.unsupported) {
       return '${date(at.time)} at ${clock(at.time)} · ${at.sky.describe(at.night)}, ${temp(at.temperature)}. ${at.probability == null ? "Hourly precipitation probability is unavailable." : "Precipitation chance is ${at.probability}%."}';
     }
     switch (topic) {
+      case Topic.timing:
+      case Topic.air:
+        return 'No estimate available.';
       case Topic.packing:
         final next = hours.take(6);
         final coolest = next

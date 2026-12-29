@@ -23,8 +23,11 @@
 		EC56BE6378F1B39FECED3646 /* MausamWatch Glances/Watch.xcassets */ = {isa = PBXBuildFile; fileRef = F97E1CDBB49D597D82A3E11F; };
 		A7442593CE3FEF259A2A10A7 /* MausamWatch embed */ = {isa = PBXBuildFile; fileRef = FDCAA8CA2F5C64ABD8EFE4B9; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		56C558159ABCA3E7A0B9FD8C /* ForecastWidget Glances/ForecastCard.swift */ = {isa = PBXBuildFile; fileRef = F04F2739C8478DD7A7403D94; };
+		FACE00000000000000000000 /* WatchForecast Glances/ForecastCard.swift */ = {isa = PBXBuildFile; fileRef = F04F2739C8478DD7A7403D94; };
 		B5AC196F03DE5D1C6AA42A07 /* ForecastWidget Glances/ForecastWidget.swift */ = {isa = PBXBuildFile; fileRef = EFA958B147E64DF58352AED0; };
+		FACE00000000000000000001 /* WatchForecast Glances/ForecastWidget.swift */ = {isa = PBXBuildFile; fileRef = EFA958B147E64DF58352AED0; };
 		A45B7570A94398114C6319D0 /* ForecastWidget embed */ = {isa = PBXBuildFile; fileRef = AD162CF00589D2ABB8E46729; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FACE00000000000000000002 /* WatchForecast embed */ = {isa = PBXBuildFile; fileRef = FACE00000000000000000003; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,6 +40,7 @@
 		};
 		3A70C7D51ADD5A8EA6C41641 /* MausamWatch proxy */ = {isa = PBXContainerItemProxy; containerPortal = 97C146E61CF9000F007C117D; proxyType = 1; remoteGlobalIDString = 066E3BE0B904C274CC15BF48; remoteInfo = MausamWatch; };
 		5AE22662C4DD77374D2B8087 /* ForecastWidget proxy */ = {isa = PBXContainerItemProxy; containerPortal = 97C146E61CF9000F007C117D; proxyType = 1; remoteGlobalIDString = 3FA3E53254CAD0E5331150F0; remoteInfo = ForecastWidget; };
+		FACE00000000000000000004 /* WatchForecast proxy */ = {isa = PBXContainerItemProxy; containerPortal = 97C146E61CF9000F007C117D; proxyType = 1; remoteGlobalIDString = FACE00000000000000000006; remoteInfo = WatchForecast; };
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -52,6 +56,7 @@
 		};
 		B303503AD0501D6A5C73C0AA /* Embed Watch Content */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = "$(CONTENTS_FOLDER_PATH)/Watch"; dstSubfolderSpec = 16; files = (A7442593CE3FEF259A2A10A7, ); name = "Embed Watch Content"; runOnlyForDeploymentPostprocessing = 0; };
 		9DA83EF0DB4832331CD4CCC1 /* Embed Foundation Extensions */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (A45B7570A94398114C6319D0, ); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		FACE00000000000000000005 /* Embed Watch Complications */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (FACE00000000000000000002, ); name = "Embed Watch Complications"; runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -81,6 +86,7 @@
 		F97E1CDBB49D597D82A3E11F /* Glances/Watch.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Glances/Watch.xcassets; sourceTree = "<group>"; };
 		64CA9C0B54C49649A0D6D17E /* Glances/ForecastWidget.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Glances/ForecastWidget.plist; sourceTree = "<group>"; };
 		AD162CF00589D2ABB8E46729 /* ForecastWidget.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = ForecastWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FACE00000000000000000003 /* WatchForecast.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = WatchForecast.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EFA958B147E64DF58352AED0 /* Glances/ForecastWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glances/ForecastWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -95,6 +101,7 @@
 		};
 		36D322A838F23B51EA688B3D /* MausamWatch Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		A9C31E05D234E0E7EE6500DF /* ForecastWidget Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		FACE00000000000000000009 /* WatchForecast Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -141,6 +148,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				AD162CF00589D2ABB8E46729 /* ForecastWidget */,
+				FACE00000000000000000003 /* WatchForecast */,
 				FDCAA8CA2F5C64ABD8EFE4B9 /* MausamWatch */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 			);
@@ -210,8 +218,9 @@
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
 		};
-		066E3BE0B904C274CC15BF48 /* MausamWatch */ = {isa = PBXNativeTarget; buildConfigurationList = 002358D50B1BBAFFEC92A193; buildPhases = (79AB0272CE84C101873D867E, 36D322A838F23B51EA688B3D, 6A75233E6FE2C93B78E8D5A3); buildRules = (); dependencies = (); name = MausamWatch; productName = MausamWatch; productReference = FDCAA8CA2F5C64ABD8EFE4B9; productType = "com.apple.product-type.application"; };
+		066E3BE0B904C274CC15BF48 /* MausamWatch */ = {isa = PBXNativeTarget; buildConfigurationList = 002358D50B1BBAFFEC92A193; buildPhases = (79AB0272CE84C101873D867E, 36D322A838F23B51EA688B3D, 6A75233E6FE2C93B78E8D5A3, FACE00000000000000000005); buildRules = (); dependencies = (FACE0000000000000000000B); name = MausamWatch; productName = MausamWatch; productReference = FDCAA8CA2F5C64ABD8EFE4B9; productType = "com.apple.product-type.application"; };
 		3FA3E53254CAD0E5331150F0 /* ForecastWidget */ = {isa = PBXNativeTarget; buildConfigurationList = 166D8543AEB2825B79F4060C; buildPhases = (EB3E2157838AC71934799380, A9C31E05D234E0E7EE6500DF, AB79D46E55E0E0E128A2C750); buildRules = (); dependencies = (); name = ForecastWidget; productName = ForecastWidget; productReference = AD162CF00589D2ABB8E46729; productType = "com.apple.product-type.app-extension"; };
+		FACE00000000000000000006 /* WatchForecast */ = {isa = PBXNativeTarget; buildConfigurationList = FACE00000000000000000007; buildPhases = (FACE00000000000000000008, FACE00000000000000000009, FACE0000000000000000000A); buildRules = (); dependencies = (); name = WatchForecast; productName = WatchForecast; productReference = FACE00000000000000000003; productType = "com.apple.product-type.app-extension"; };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -249,6 +258,7 @@
 			projectRoot = "";
 			targets = (
 				3FA3E53254CAD0E5331150F0 /* ForecastWidget */,
+				FACE00000000000000000006 /* WatchForecast */,
 				066E3BE0B904C274CC15BF48 /* MausamWatch */,
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
@@ -277,6 +287,7 @@
 		};
 		6A75233E6FE2C93B78E8D5A3 /* MausamWatch Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (EC56BE6378F1B39FECED3646); runOnlyForDeploymentPostprocessing = 0; };
 		AB79D46E55E0E0E128A2C750 /* ForecastWidget Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		FACE0000000000000000000A /* WatchForecast Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
@@ -336,6 +347,7 @@
 		};
 		79AB0272CE84C101873D867E /* MausamWatch Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (465447257C3189ABC83C8F6D, 9B4F7F516FABCC8978C88219); runOnlyForDeploymentPostprocessing = 0; };
 		EB3E2157838AC71934799380 /* ForecastWidget Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (56C558159ABCA3E7A0B9FD8C, B5AC196F03DE5D1C6AA42A07); runOnlyForDeploymentPostprocessing = 0; };
+		FACE00000000000000000008 /* WatchForecast Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (FACE00000000000000000000, FACE00000000000000000001); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -346,6 +358,7 @@
 		};
 		9E56005615C3C3B017099A23 /* MausamWatch dependency */ = {isa = PBXTargetDependency; target = 066E3BE0B904C274CC15BF48; targetProxy = 3A70C7D51ADD5A8EA6C41641; };
 		16D6779FD9761B1A5A344CF5 /* ForecastWidget dependency */ = {isa = PBXTargetDependency; target = 3FA3E53254CAD0E5331150F0; targetProxy = 5AE22662C4DD77374D2B8087; };
+		FACE0000000000000000000B /* WatchForecast dependency */ = {isa = PBXTargetDependency; target = FACE00000000000000000006; targetProxy = FACE00000000000000000004; };
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -652,6 +665,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = Glances/MausamWatch.plist;
+				CODE_SIGN_ENTITLEMENTS = Glances/Mausam.entitlements;
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = in.mausamjk.mausamJk.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -668,6 +682,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = Glances/MausamWatch.plist;
+				CODE_SIGN_ENTITLEMENTS = Glances/Mausam.entitlements;
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = in.mausamjk.mausamJk.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -684,6 +699,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = Glances/MausamWatch.plist;
+				CODE_SIGN_ENTITLEMENTS = Glances/Mausam.entitlements;
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = in.mausamjk.mausamJk.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -713,6 +729,23 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = Glances/Mausam.entitlements;
 			}; name = Debug; };
+		FACE0000000000000000000C /* WatchForecast Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Glances/ForecastWidget.plist;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = in.mausamjk.mausamJk.watchkitapp.forecast;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Glances/Mausam.entitlements;
+			}; name = Debug; };
 		60E62A7C1967DB52C1525420 /* ForecastWidget Release */ = {isa = XCBuildConfiguration; buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -730,6 +763,23 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = Glances/Mausam.entitlements;
 			}; name = Release; };
+		FACE0000000000000000000D /* WatchForecast Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Glances/ForecastWidget.plist;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = in.mausamjk.mausamJk.watchkitapp.forecast;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Glances/Mausam.entitlements;
+			}; name = Release; };
 		281D31B859C4A5917C1BC741 /* ForecastWidget Profile */ = {isa = XCBuildConfiguration; buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -744,6 +794,23 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Glances/Mausam.entitlements;
+			}; name = Profile; };
+		FACE0000000000000000000E /* WatchForecast Profile */ = {isa = XCBuildConfiguration; buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Glances/ForecastWidget.plist;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = in.mausamjk.mausamJk.watchkitapp.forecast;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = Glances/Mausam.entitlements;
 			}; name = Profile; };
@@ -782,6 +849,7 @@
 		};
 		002358D50B1BBAFFEC92A193 /* MausamWatch configuration */ = {isa = XCConfigurationList; buildConfigurations = (86D9DC138E6F31F7FD6457E4, 6D73A68CB59C1EE11D2180C1, 78B090D58BA2ED464A282B45); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		166D8543AEB2825B79F4060C /* ForecastWidget configuration */ = {isa = XCConfigurationList; buildConfigurations = (9127DEFF84C59FAC152D06F1, 60E62A7C1967DB52C1525420, 281D31B859C4A5917C1BC741); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		FACE00000000000000000007 /* WatchForecast configuration */ = {isa = XCConfigurationList; buildConfigurations = (FACE0000000000000000000C, FACE0000000000000000000D, FACE0000000000000000000E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */

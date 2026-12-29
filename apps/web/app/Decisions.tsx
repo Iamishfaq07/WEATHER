@@ -1,0 +1,356 @@
+"use client";
+import { useLanguage } from "./Language";
+import { Radar } from "./Radar";
+import { useEffect, useState } from "react";
+import type { components } from "./api";
+type Model = components["schemas"]["Estimate"];
+type Data = components["schemas"]["Snapshot"] | Model;
+type Card = components["schemas"]["Card"];
+
+function Monitor({ outdoor }: { outdoor: number }) {
+  const [reading, setReading] = useState<{ value: string; stamp: string }>();
+  return (
+    <div>
+      <label>
+        Indoor PM₂.₅ now · µg/m³{" "}
+        <input
+          type="number"
+          min="0"
+          max="5000"
+          step="0.1"
+          onChange={(e) =>
+            setReading({
+              value: e.target.value,
+              stamp: new Date().toLocaleString("en-IN", {
+                timeZone: "Asia/Kolkata",
+                dateStyle: "short",
+                timeStyle: "short",
+              }),
+            })
+          }
+        />
+      </label>
+      {reading?.value &&
+        Number(reading.value) >= 0 &&
+        Number(reading.value) <= 5000 && (
+          <p>
+            Your monitor · {reading.stamp} IST ·{" "}
+            {Number(reading.value).toFixed(1)} µg/m³ indoors. Outdoor model
+            estimate {outdoor} µg/m³. Different sources and averaging periods.
+          </p>
+        )}
+    </div>
+  );
+}
+
+export function Decisions({
+  data,
+  inches = false,
+}: {
+  data: Data;
+  inches?: boolean;
+}) {
+  const { t, picker, dir, code } = useLanguage();
+  const [mode, choose] = useState("Student");
+  const [week, setWeek] = useState(false);
+  const rank = (c: Card) => (c.level ? 0 : c.audience.includes(mode) ? 1 : 2);
+  const items = (data.cards ?? [])
+    .filter((c) => c.key !== (week ? "snow24" : "snow7"))
+    .sort((a, b) => rank(a) - rank(b));
+  return (
+    <section className="decisions" dir={dir} lang={code}>
+      <h2>{t("Plan the day")}</h2>
+      {picker}
+      <div className="modes">
+        {["Student", "Driver", "Tourist", "Farmer"].map((m) => (
+          <button key={m} aria-pressed={mode === m} onClick={() => choose(m)}>
+            {t(m)}
+          </button>
+        ))}
+      </div>
+      {!items.length && <p>No decision cards available.</p>}
+      {items.map((c) => (
+        <section className={"decision " + (c.level ?? "")} key={c.key}>
+          {c.level && (
+            <strong>
+              {data.place_id.toUpperCase()} · {t(c.level).toUpperCase()}
+            </strong>
+          )}
+          <h3>{t(c.title)}</h3>
+          {c.key.startsWith("snow") && (
+            <div className="modes">
+              {[false, true].map((v) => (
+                <button
+                  key={String(v)}
+                  aria-pressed={v === week}
+                  onClick={() => setWeek(v)}
+                >
+                  {t(v ? "7 days" : "24 hours")}
+                </button>
+              ))}
+            </div>
+          )}
+          {c.key === "air" && data.air_quality && (
+            <Plot
+              values={data.air_quality.hourly.map((h) => h.pm2_5)}
+              unit="µg/m³"
+              name="PM₂.₅"
+            />
+          )}
+          {c.key === "timing" && (
+            <Plot
+              values={data.travel_hours
+                .slice(1, 25)
+                .map((h) => h.precipitation_mm / (inches ? 25.4 : 1))}
+              unit={inches ? "in" : "mm"}
+              name="Precipitation"
+              bars
+            />
+          )}
+          {c.key === "timing" &&
+            data.travel_hours.slice(1, 25).some((h) => h.snowfall_cm > 0) && (
+              <Plot
+                values={data.travel_hours
+                  .slice(1, 25)
+                  .map((h) => h.snowfall_cm / (inches ? 2.54 : 1))}
+                unit={inches ? "in" : "cm"}
+                name="Snow"
+              />
+            )}
+          {(inches ? c.imperial : c.lines).map((l, i) => (
+            <p key={i}>{t(l)}</p>
+          ))}
+          {c.key === "air" && !data.demo && data.air_quality && (
+            <Monitor key={data.retrieved_at} outdoor={data.air_quality.pm2_5} />
+          )}
+          {c.key === "visibility" && (
+            <p>
+              <a href="https://trafficpolice.jk.gov.in/">NH-44 traffic ↗</a> ·{" "}
+              <a href="https://www.aai.aero/en/airports/srinagar">Airport ↗</a>
+            </p>
+          )}
+          <small>{t(c.source)}</small>
+        </section>
+      ))}
+    </section>
+  );
+}
+
+function ist(stamp: string) {
+  return (
+    new Date(stamp).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      dateStyle: "medium",
+      timeStyle: "short",
+    }) + " IST"
+  );
+}
+export function Pilot({ city, back }: { city: string; back: () => void }) {
+  const [inches, setUnits] = useState(false);
+  const [now, time] = useState(0);
+  const [model, setModel] = useState<Model>();
+  const [error, setError] = useState(false);
+  const temperature = (v: number) =>
+    inches ? Math.round(v * 1.8 + 32) + " °F" : v + " °C";
+  const amount = (v: number, snow = false) =>
+    inches
+      ? (v / (snow ? 2.54 : 25.4)).toFixed(2) + " in"
+      : v + (snow ? " cm" : " mm");
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const key = "estimate-v2-" + city;
+    const valid = (m: Model) =>
+      m.demo === false &&
+      m.kind === "model_estimate" &&
+      m.source_id === "open-meteo-blend-v1" &&
+      (!m.air_quality ||
+        (m.air_quality.kind === "model_estimate" &&
+          m.air_quality.source_id === "cams-global" &&
+          m.air_quality.hourly?.length === 24 &&
+          Date.parse(m.air_quality.valid_until) ===
+            Date.parse(m.valid_until))) &&
+      m.place_id === city &&
+      m.cards?.length &&
+      m.hourly.length === 24 &&
+      m.travel_hours.length === 48 &&
+      Date.parse(m.valid_until) - Date.parse(m.as_of) === 3600000 &&
+      Date.parse(m.retrieved_at) >= Date.parse(m.as_of) &&
+      Date.parse(m.retrieved_at) < Date.parse(m.valid_until) &&
+      Date.parse(m.retrieved_at) <= Date.now() + 300000;
+    let saved: Model | undefined;
+    time(Date.now());
+    try {
+      const m = JSON.parse(localStorage.getItem(key) ?? "null");
+      if (m && valid(m)) {
+        saved = m;
+        setModel(m);
+      }
+    } catch {}
+    const timer = setInterval(() => setTick((t) => t + 1), 60000);
+    const invalidate = () => time(Date.now());
+    const clock = setInterval(invalidate, 1000);
+    document.addEventListener("visibilitychange", invalidate);
+    setError(false);
+    fetch("/api/pilot/weather/" + city, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    })
+      .then(async (r) => {
+        if (!r.ok) throw Error();
+        const m: Model = await r.json();
+        if (
+          !valid(m) ||
+          (saved && Date.parse(saved.retrieved_at) > Date.parse(m.retrieved_at))
+        )
+          throw Error();
+        if (alive) {
+          setModel(m);
+          try {
+            localStorage.setItem(key, JSON.stringify(m));
+          } catch {}
+        }
+      })
+      .catch(() => {
+        if (alive) setError(true);
+      });
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      clearInterval(clock);
+      document.removeEventListener("visibilitychange", invalidate);
+    };
+  }, [city, tick]);
+  return (
+    <main className="wrap pilot">
+      <button onClick={back}>← Fictional demo</button>
+      <button onClick={() => setUnits(!inches)}>
+        {inches ? "°F · in" : "°C · mm · cm"}
+      </button>
+      <h1>{city.toUpperCase()} · Private pilot</h1>
+      <p>
+        Expected weather · <a href="https://open-meteo.com/">Open-Meteo</a> ·{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+      </p>
+      {error && (
+        <p role="status">
+          Refresh unavailable.{" "}
+          <button onClick={() => setTick((t) => t + 1)}>Retry</button>
+        </p>
+      )}
+      {!model && !error && <p>Loading the stored forecast…</p>}
+      {model && now < Date.parse(model.valid_until) && (
+        <section className="pilotHero">
+          <strong>{temperature(model.hourly[0].temperature)}</strong>
+          <h2>{model.cards?.find((c) => c.key === "timing")?.title}</h2>
+          <p>
+            Hour ending {ist(model.as_of)} · rain {amount(model.rain_mm)} · snow{" "}
+            {amount(model.snowfall_cm, true)}
+          </p>
+          <small>
+            Open-Meteo estimate · CC BY 4.0 · retrieved{" "}
+            {ist(model.retrieved_at)} · valid to {ist(model.valid_until)}
+          </small>
+        </section>
+      )}
+      {model && (
+        <details>
+          <summary>
+            48-hour offline pack ·{" "}
+            {now >= Date.parse(model.valid_until)
+              ? "Expired"
+              : now - Date.parse(model.retrieved_at) >= 1800000
+                ? "Stale"
+                : "Fresh"}
+          </summary>
+          <p>
+            Open-Meteo estimate · {ist(model.retrieved_at)} · valid to{" "}
+            {ist(model.valid_until)}. Historical reference only after expiry.
+          </p>
+          {model.travel_hours.map((h) => (
+            <p key={h.time}>
+              {new Date(h.time).toLocaleString("en-IN", {
+                timeZone: "Asia/Kolkata",
+                dateStyle: "short",
+                timeStyle: "short",
+              })}{" "}
+              IST · {temperature(h.temperature)} · {h.visibility_m} m visibility
+              · {amount(h.precipitation_mm)} · {amount(h.snowfall_cm, true)}{" "}
+              snow
+            </p>
+          ))}
+        </details>
+      )}
+      {model &&
+        (Date.parse(model.valid_until) <= now ? (
+          <p>Expired · {ist(model.valid_until)}. Decisions unavailable.</p>
+        ) : (
+          <Decisions data={model} inches={inches} />
+        ))}
+      <Radar />
+      <details>
+        <summary>Sources, privacy and warnings</summary>
+        <p>
+          Estimates come from model grids. Past radar images are observations
+          where available. Air is a CAMS model estimate, not a CPCB station. No
+          official warning or travel feed is connected.
+        </p>
+        <p>
+          The pilot saves one estimate and its cards per city on this browser.
+          No analytics, location or account required.
+        </p>
+        <p>
+          Check{" "}
+          <a href="https://mausam.imd.gov.in/responsive/districtWiseWarningGIS.php">
+            IMD
+          </a>{" "}
+          and <a href="https://sachet.ndma.gov.in/">SACHET</a> for official
+          warnings.
+        </p>
+      </details>
+    </main>
+  );
+}
+
+function Plot({
+  name,
+  unit,
+  values,
+  bars = false,
+}: {
+  name: string;
+  unit: string;
+  values: number[];
+  bars?: boolean;
+}) {
+  const peak = Math.max(...values);
+  const y = (v: number) => 48 - (45 * v) / Math.max(peak, 0.001);
+  const title =
+    name + " · 24 h · peak " + peak.toFixed(unit === "in" ? 2 : 1) + " " + unit;
+  return (
+    <figure style={{ margin: "16px 0" }}>
+      <figcaption>{title}</figcaption>
+      <svg viewBox="0 0 240 52" role="img" aria-label={title}>
+        {bars ? (
+          values.map((n, i) => (
+            <rect
+              key={i}
+              x={i * 10 + 1}
+              width={7}
+              y={y(n)}
+              height={48 - y(n)}
+              fill="#9de9ed"
+            />
+          ))
+        ) : (
+          <polyline
+            fill="none"
+            stroke="#ffc58b"
+            strokeWidth="2"
+            points={values.map((v, i) => 5 + i * 10 + "," + y(v)).join(" ")}
+          />
+        )}
+      </svg>
+    </figure>
+  );
+}

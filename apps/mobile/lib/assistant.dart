@@ -165,7 +165,7 @@ class _AskState extends State<AskSheet> {
                     if (!data.expired)
                       Tap(
                         onTap: () => speak(
-                          '${data.demo ? "Demo." : "Open-Meteo estimate."} ${data.city}. ${date(data.asOf)}, ${clock(data.asOf)}. $answer',
+                          '${data.demo ? "Fictional demo." : "Open-Meteo estimate."} ${data.city}. ${date(data.asOf)}, ${clock(data.asOf)}. $answer',
                         ),
                         label: 'Listen or stop reading',
                         child: const Icon(
@@ -193,7 +193,7 @@ class _AskState extends State<AskSheet> {
                   padding: const EdgeInsets.fromLTRB(18, 3, 18, 4),
                   children: [
                     Text(
-                      '${data.city}  ·  ${data.demo ? "Demo" : "Open-Meteo"}  ·  ${date(data.asOf)}\n${clock(data.asOf)}  ·  ${data.demo ? "Sample forecast" : "Valid until ${clock(data.expires)}"}',
+                      '${data.city}  ·  ${data.demo ? "Fictional demo" : "Open-Meteo"}  ·  ${date(data.asOf)}\n${clock(data.asOf)}  ·  ${data.demo ? "Sample forecast" : "Valid until ${clock(data.expires)}"}',
                       style: const TextStyle(
                         fontSize: 13,
                         color: secondary,

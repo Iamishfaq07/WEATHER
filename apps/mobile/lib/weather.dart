@@ -3,6 +3,16 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 typedef Json = Map<String, dynamic>;
+const region = [
+  'srinagar',
+  'jammu',
+  'gulmarg',
+  'sonamarg',
+  'pahalgam',
+  'patnitop',
+  'banihal',
+  'kupwara',
+];
 const places = ['srinagar', 'jammu'];
 const weekdays = [
   'Monday',
@@ -57,7 +67,11 @@ enum Sky {
 
 class Hour {
   Hour(Json j)
-    : time = ist(j['time']),
+    : rain = j['rain_mm'],
+      snow = j['snowfall_cm'],
+      precipitation = j['precipitation_mm'],
+      visibilityM = j['visibility_m'],
+      time = ist(j['time']),
       temperature = j['temperature'],
       probability = j['probability'],
       daylightNight = j['night'],
@@ -66,6 +80,8 @@ class Hour {
   final int temperature;
   final Sky sky;
   final int? probability;
+  final num? rain, snow, precipitation;
+  final int? visibilityM;
   final bool? daylightNight;
   bool get night => daylightNight ?? (time.hour >= 19 || time.hour < 6);
 }
@@ -84,7 +100,10 @@ class Day {
 
 class Forecast {
   Forecast(Json j, {Forecast? previous})
-    : id = j['place_id'],
+    : cards = (j['cards'] as List? ?? []).cast<Json>(),
+      air = j['air_quality'],
+      travel = (j['travel_hours'] as List? ?? []).map((v) => Hour(v)).toList(),
+      id = j['place_id'],
       demo = j['demo'],
       elevation = j['elevation_m'],
       retrieved = j['retrieved_at'] == null ? null : ist(j['retrieved_at']),
@@ -104,7 +123,7 @@ class Forecast {
       feels = j['feels'],
       uv = j['uv'],
       visibility = j['visibility'] {
-    if (!places.contains(id) || hours.length != 24 || days.length != 7) {
+    if (!region.contains(id) || hours.length != 24 || days.length != 7) {
       throw const FormatException('Incomplete city forecast');
     }
     if (demo) return;
@@ -133,6 +152,30 @@ class Forecast {
         throw const FormatException('Invalid daily forecast');
       }
     }
+    if (travel.isNotEmpty &&
+        (travel.length != 48 ||
+            travel.indexed.any(
+              (p) => p.$2.time != asOf.add(Duration(hours: p.$1)),
+            ))) {
+      throw const FormatException('Invalid travel hours');
+    }
+    if (air != null &&
+        (air!['kind'] != 'model_estimate' ||
+            air!['source_id'] != 'cams-global' ||
+            ist(air!['valid_until']) != expires ||
+            air!['hourly'].length != 24)) {
+      throw const FormatException('Invalid air source');
+    }
+    for (final card in cards) {
+      if (card['source'] is! String ||
+          card['lines'] is! List ||
+          card['imperial'] is! List ||
+          card['audience'] is! List ||
+          card['title'] is! String ||
+          card['key'] is! String) {
+        throw const FormatException('Invalid decision');
+      }
+    }
     if (previous == null ||
         previous.demo ||
         previous.id != id ||
@@ -153,6 +196,9 @@ class Forecast {
       });
     }
   }
+  final List<Json> cards;
+  final Json? air;
+  final List<Hour> travel;
   final bool demo;
   final num? elevation;
   final DateTime? retrieved;
@@ -163,6 +209,20 @@ class Forecast {
           .toUtc()
           .add(const Duration(hours: 5, minutes: 30))
           .isBefore(expires);
+  String get ageLabel {
+    if (demo) return 'Fictional demo';
+    final minutes = DateTime.now()
+        .toUtc()
+        .add(const Duration(minutes: 330))
+        .difference(retrieved!)
+        .inMinutes;
+    return '${expired
+        ? "Expired"
+        : minutes >= 30
+        ? "Stale"
+        : "Fresh"} · ${minutes < 0 ? 0 : minutes} min old · Open-Meteo estimate · CC BY 4.0';
+  }
+
   String get firstLabel => expired ? hour(asOf) : 'Now';
   String get dayLabel =>
       expired ? weekdays[asOf.weekday - 1].substring(0, 3) : 'Today';

@@ -2,12 +2,13 @@
 
 Run one writer with python -m backend.pilot. HTTP reads never contact providers.
 """
+
 import argparse
-import math
+import json
 import os
 import tempfile
 import time
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -15,32 +16,77 @@ import httpx
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
 
-IST = timezone(timedelta(hours=5, minutes=30))
-POINTS = {"srinagar": (34.0837, 74.7973), "jammu": (32.7266, 74.8570)}
+from backend.cards import Card, cards
+from backend.decisions import PLACES, Decisions, decisions, score, site_summary
+from backend.products import (
+    AIR,
+    AIR_URL,
+    IST,
+    RADAR_URL,
+    AirQuality,
+    Radar,
+    air_quality,
+    check_block,
+    local_day,
+    radar_manifest,
+)
+from backend.radar import cache_tiles, png
+
+POINTS = {k: v[:2] for k, v in PLACES.items()}
 STORE = Path(os.environ.get("MAUSAM_STORE", ".pilot"))
 URL = "https://api.open-meteo.com/v1/forecast"
 HOURLY = {
-    "temperature_2m": ("°C", -90, 65), "weather_code": ("wmo code", 0, 99),
-    "relative_humidity_2m": ("%", 0, 100), "apparent_temperature": ("°C", -120, 100),
-    "wind_speed_10m": ("km/h", 0, 500), "wind_direction_10m": ("°", 0, 360),
-    "uv_index": ("", 0, 40), "visibility": ("m", 0, 200000),
-    "is_day": ("", 0, 1), "precipitation_probability": ("%", 0, 100),
+    "rain": ("mm", 0, 1000),
+    "precipitation": ("mm", 0, 1000),
+    "snowfall": ("cm", 0, 500),
+    "cloud_cover": ("%", 0, 100),
+    "temperature_2m": ("°C", -90, 65),
+    "weather_code": ("wmo code", 0, 99),
+    "relative_humidity_2m": ("%", 0, 100),
+    "apparent_temperature": ("°C", -120, 100),
+    "wind_speed_10m": ("km/h", 0, 500),
+    "wind_direction_10m": ("°", 0, 360),
+    "uv_index": ("", 0, 40),
+    "visibility": ("m", 0, 200000),
+    "is_day": ("", 0, 1),
+    "precipitation_probability": ("%", 0, 100),
 }
+FREEZING = {"freezing_level_height": ("m", -500, 12000)}
 DAILY = {
-    "weather_code": HOURLY["weather_code"], "temperature_2m_max": HOURLY["temperature_2m"],
-    "temperature_2m_min": HOURLY["temperature_2m"], "precipitation_probability_max": ("%", 0, 100),
+    "rain_sum": ("mm", 0, 3000),
+    "precipitation_sum": ("mm", 0, 3000),
+    "snowfall_sum": ("cm", 0, 1500),
+    "weather_code": HOURLY["weather_code"],
+    "temperature_2m_max": HOURLY["temperature_2m"],
+    "temperature_2m_min": HOURLY["temperature_2m"],
+    "precipitation_probability_max": ("%", 0, 100),
 }
 CODES = {
-    "sunny": (0, 1), "partly": (2,), "cloudy": (3,), "fog": (45, 48),
-    "drizzle": (51, 53, 55), "freezing": (56, 57, 66, 67),
-    "rain": (61, 63, 65, 80, 81, 82), "snow": (71, 73, 75, 77, 85, 86),
+    "sunny": (0, 1),
+    "partly": (2,),
+    "cloudy": (3,),
+    "fog": (45, 48),
+    "drizzle": (51, 53, 55),
+    "freezing": (56, 57, 66, 67),
+    "rain": (61, 63, 65, 80, 81, 82),
+    "snow": (71, 73, 75, 77, 85, 86),
     "storm": (95, 96, 99),
 }
 SKY = {code: label for label, codes in CODES.items() for code in codes}
 router = APIRouter()
 
 
-class PilotHour(BaseModel):
+class Amounts(BaseModel):
+    rain_mm: float = Field(ge=0)
+    precipitation_mm: float = Field(ge=0)
+    snowfall_cm: float = Field(ge=0)
+    cloud_cover: int = Field(ge=0, le=100)
+
+
+class PilotHour(Amounts):
+    freezing_level_m: int | None = None
+    visibility_m: int
+    wind_kmh: float
     time: datetime
     temperature: int
     condition: str
@@ -49,7 +95,7 @@ class PilotHour(BaseModel):
     probability: int
 
 
-class PilotDay(BaseModel):
+class PilotDay(Amounts):
     start: datetime
     low: int
     high: int
@@ -57,8 +103,25 @@ class PilotDay(BaseModel):
     precipitation_probability: int
 
 
-class Estimate(BaseModel):
-    place_id: Literal["srinagar", "jammu"]
+class Estimate(Amounts):
+    freezing_level_m: int | None = None
+    air_quality: AirQuality | None = None
+    visibility_m: int
+    place_id: Literal[
+        "srinagar",
+        "jammu",
+        "gulmarg",
+        "sonamarg",
+        "pahalgam",
+        "patnitop",
+        "banihal",
+        "kupwara",
+        "kongdoori",
+        "apharwat",
+    ]
+    cards: list[Card] = Field(default_factory=list)
+    decisions: Decisions
+    travel_hours: list[PilotHour] = Field(min_length=48, max_length=48)
     demo: Literal[False] = False
     source_id: Literal["open-meteo-blend-v1"] = "open-meteo-blend-v1"
     kind: Literal["model_estimate"] = "model_estimate"
@@ -81,43 +144,52 @@ class Estimate(BaseModel):
     daily: list[PilotDay] = Field(min_length=7, max_length=7)
 
 
-def check_block(raw, key, fields, length):
-    values, units = raw[key], raw[key + "_units"]
-    if units["time"] != "iso8601" or len(values["time"]) != length:
-        raise ValueError(f"Invalid {key} time axis")
-    for name, (unit, lo, hi) in fields.items():
-        samples = values[name]
-        if units[name] != unit or len(samples) != length:
-            raise ValueError(f"Invalid {key} units or length for {name}")
-        if not all(type(v) in (float, int) and lo <= v <= hi for v in samples):
-            raise ValueError(f"Missing or invalid {name}")
-    if any(code not in SKY for code in values["weather_code"]):
-        raise ValueError("Unsupported weather code")
-    return values
+def amounts(h, i):
+    return dict(
+        rain_mm=round(h["rain"][i], 1),
+        precipitation_mm=round(h["precipitation"][i], 1),
+        snowfall_cm=round(h["snowfall"][i], 1),
+        cloud_cover=round(h["cloud_cover"][i]),
+        visibility_m=round(h["visibility"][i]),
+        freezing_level_m=round(h["freezing_level_height"][i]) if "freezing_level_height" in h else None,
+    )
 
 
 def normalize(place: str, raw: dict, received: datetime) -> Estimate:
-    if received.tzinfo is None or raw["utc_offset_seconds"] != 19800 or raw["timezone"] != "Asia/Kolkata":
-        raise ValueError("Unexpected time zone")
+    return decode(place, raw, received)[0]
+
+
+def decode(place, raw, received):
+    midnight = local_day(raw, received, POINTS[place])
     grid = raw["latitude"], raw["longitude"]
-    if not math.dist(grid, POINTS[place]) <= 0.25 or not -500 <= raw["elevation"] <= 9000:
-        raise ValueError("Unexpected forecast point")
+    if not -500 <= raw["elevation"] <= 9000:
+        raise ValueError("Unexpected forecast height")
     now = received.astimezone(IST)
-    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     start = midnight + timedelta(hours=now.hour)
-    h = check_block(raw, "hourly", HOURLY, 168)
-    d = check_block(raw, "daily", DAILY, 7)
+    days_count = len(raw["daily"]["time"])
+    if days_count not in (7, 8):
+        raise ValueError("Incomplete calendar days")
+    size = 24 * days_count
+    h = check_block(raw, "hourly", HOURLY, size, midnight)
+    if "freezing_level_height" in h:
+        check_block(raw, "hourly", FREEZING, size, midnight)
+    d = check_block(raw, "daily", DAILY, days_count, midnight)
+    if any(code not in SKY for code in h["weather_code"] + d["weather_code"]):
+        raise ValueError("Unsupported weather code")
     if any(x not in (0, 1) for x in h["is_day"]):
         raise ValueError("Invalid daylight flag")
-    for i, value in enumerate(h["time"]):
-        if value != (midnight + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M"):
-            raise ValueError("Stale or discontinuous hourly series")
     hours = [
-        PilotHour(time=(midnight + timedelta(hours=i)).astimezone(UTC),
-             temperature=round(h["temperature_2m"][i]), code=h["weather_code"][i],
-             condition=SKY[h["weather_code"][i]], night=not h["is_day"][i],
-             probability=round(h["precipitation_probability"][i]))
-        for i in range(now.hour, now.hour + 24)
+        PilotHour(
+            **amounts(h, i),
+            wind_kmh=round(h["wind_speed_10m"][i], 1),
+            time=(midnight + timedelta(hours=i)).astimezone(UTC),
+            temperature=round(h["temperature_2m"][i]),
+            code=h["weather_code"][i],
+            condition=SKY[h["weather_code"][i]],
+            night=not h["is_day"][i],
+            probability=round(h["precipitation_probability"][i]),
+        )
+        for i in range(now.hour, size)
     ]
     days = []
     for i, value in enumerate(d["time"]):
@@ -125,29 +197,79 @@ def normalize(place: str, raw: dict, received: datetime) -> Estimate:
         low, high = d["temperature_2m_min"][i], d["temperature_2m_max"][i]
         if value != day.date().isoformat() or low > high:
             raise ValueError("Invalid daily series")
-        days.append(PilotDay(start=day.astimezone(UTC), low=round(low), high=round(high),
-                        condition=SKY[d["weather_code"][i]],
-                        precipitation_probability=round(d["precipitation_probability_max"][i])))
+        days.append(
+            PilotDay(
+                start=day.astimezone(UTC),
+                low=round(low),
+                high=round(high),
+                condition=SKY[d["weather_code"][i]],
+                rain_mm=round(d["rain_sum"][i], 1),
+                precipitation_mm=round(d["precipitation_sum"][i], 1),
+                snowfall_cm=round(d["snowfall_sum"][i], 1),
+                cloud_cover=round(sum(h["cloud_cover"][i * 24 : (i + 1) * 24]) / 24),
+                precipitation_probability=round(d["precipitation_probability_max"][i]),
+            )
+        )
     i = now.hour
-    return Estimate(
-        place_id=place, requested_point=POINTS[place], grid_point=grid, elevation_m=raw["elevation"],
-        as_of=start.astimezone(UTC), retrieved_at=received.astimezone(UTC),
-        valid_until=start.astimezone(UTC) + timedelta(hours=1), hourly=hours, daily=days,
-        humidity=round(h["relative_humidity_2m"][i]), feels=round(h["apparent_temperature"][i]),
+    model = Estimate(
+        **amounts(h, i),
+        place_id=place,
+        requested_point=POINTS[place],
+        grid_point=grid,
+        elevation_m=raw["elevation"],
+        as_of=start.astimezone(UTC),
+        retrieved_at=received.astimezone(UTC),
+        valid_until=start.astimezone(UTC) + timedelta(hours=1),
+        hourly=hours[:24],
+        daily=days[:7],
+        travel_hours=hours[:48],
+        decisions=decisions(hours, [site_summary(place, hours, received)]),
+        humidity=round(h["relative_humidity_2m"][i]),
+        feels=round(h["apparent_temperature"][i]),
         wind=round(h["wind_speed_10m"][i]),
-        direction="N NE E SE S SW W NW".split()[int((h["wind_direction_10m"][i]+22.5)//45) % 8],
-        uv=round(h["uv_index"][i]), visibility=round(h["visibility"][i]/1000, 1),
+        direction="N NE E SE S SW W NW".split()[int((h["wind_direction_10m"][i] + 22.5) // 45) % 8],
+        uv=round(h["uv_index"][i]),
+        visibility=round(h["visibility"][i] / 1000, 1),
     )
+
+    model.cards = cards(model)
+    return model, hours
 
 
 def publish(place: str, raw: dict, received: datetime):
     snapshot = normalize(place, raw, received)
-    STORE.mkdir(parents=True, exist_ok=True)
-    target = STORE / f"{place}.json"
-    with tempfile.NamedTemporaryFile("w", dir=STORE, delete=False) as f:
-        f.write(snapshot.model_dump_json())
-    os.replace(f.name, target)
+    save(place, snapshot.model_dump_json())
     return snapshot
+
+
+def save(key, text):
+    STORE.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", dir=STORE, delete=False) as f:
+        f.write(text)
+    os.replace(f.name, STORE / f"{key}.json")
+
+
+@router.get("/pilot/radar")
+def read_radar(response: Response) -> Radar:
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return Radar.model_validate_json((STORE / "radar.json").read_text())
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, "No validated radar manifest") from exc
+
+
+@router.get(
+    "/pilot/radar/{stamp}.png", response_class=Response, responses={200: {"content": {"image/png": {}}}}
+)
+def read_tile(stamp: int):
+    manifest = read_radar(Response())
+    if stamp not in {frame.time for frame in manifest.frames}:
+        raise HTTPException(404, "Frame outside manifest")
+    try:
+        data = png((STORE / "tiles" / f"{stamp}.png").read_bytes())
+    except (ValueError, OSError) as exc:
+        raise HTTPException(503, "J&K radar tile unavailable") from exc
+    return Response(data, media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
 @router.get("/pilot/weather/{place}")
@@ -164,35 +286,192 @@ def read_weather(place: str, response: Response) -> Estimate:
         raise HTTPException(503, "No validated forecast available") from exc
 
 
-def refresh():
+ERRORS = (httpx.HTTPError, ValueError, KeyError, TypeError, OSError, IndexError, OverflowError)
+
+
+def enabled(name, default="1"):
+    return os.getenv("MAUSAM_" + name, default) == "1"
+
+
+def log(event, **fields):
+    print(json.dumps({"at": datetime.now(UTC).isoformat(), "event": event, **fields}), flush=True)
+
+
+def fetch(client, url, params=None):
+    res = client.get(url, params=params)
+    res.raise_for_status()
+    return res.json()
+
+
+def air_for(client, estimate):
+    if not enabled("AIR"):
+        return None
+    key = f"air-{estimate.place_id}"
+    now = datetime.now(UTC)
+    point = estimate.requested_point
+    try:
+        cached = json.loads((STORE / f"{key}.json").read_text())
+        received = datetime.fromisoformat(cached["received"])
+        if timedelta() <= now - received < timedelta(hours=6):
+            return air_quality(cached["data"], received, point, estimate.as_of)
+    except ERRORS:
+        pass
+    try:
+        raw = fetch(
+            client,
+            AIR_URL,
+            dict(
+                latitude=point[0],
+                longitude=point[1],
+                timezone="Asia/Kolkata",
+                hourly=",".join(AIR),
+                forecast_days=3,
+            ),
+        )
+        received = datetime.now(UTC)
+        product = air_quality(raw, received, point, estimate.as_of)
+        save(key, json.dumps(dict(received=received.isoformat(), data=raw)))
+        return product
+    except ERRORS as exc:
+        log("air_unavailable", place=estimate.place_id, error=type(exc).__name__, reason=str(exc)[:180])
+        return None
+
+
+def archive(m, rows):
+    # One bounded file per location. Preserve the last run and 7 days of
+    # hourly six-hour lead predictions for model-to-model checks.
+    key = "history-" + m.place_id
+    try:
+        old = json.loads((STORE / f"{key}.json").read_text())
+        if old["grid"] != list(m.grid_point) or old["height"] != m.elevation_m:
+            raise ValueError("Grid changed")
+        past = [PilotHour.model_validate(h) for h in old["hours"]]
+        leads, pairs = old["leads"], old["pairs"]
+    except ERRORS:
+        past, leads, pairs = [], {}, []
+    before = [h for h in past if h.time > m.as_of] if past and past[0].time < m.as_of else []
+    prior = leads.pop(m.as_of.isoformat(), None)
+    if prior:
+        pairs.append(
+            dict(
+                error=abs(prior[0] - rows[0].temperature),
+                match=(prior[1] > 0) == (rows[0].snowfall_cm > 0),
+            )
+        )
+    leads[rows[6].time.isoformat()] = [rows[6].temperature, rows[6].snowfall_cm]
+    leads = {k: v for k, v in leads.items() if datetime.fromisoformat(k) > m.as_of}
+    save(
+        key,
+        json.dumps(
+            dict(
+                grid=m.grid_point,
+                height=m.elevation_m,
+                hours=[r.model_dump(mode="json") for r in rows],
+                leads=leads,
+                pairs=pairs[-168:],
+            )
+        ),
+    )
+    result = score(pairs[-168:])
+    if prior:
+        result.earlier_snow_cm = prior[1]
+        result.revised_snow_cm = rows[0].snowfall_cm
+    return site_summary(m.place_id, rows, m.retrieved_at, before), result
+
+
+def refresh(*, radar_only=False):
+    if os.getenv("MAUSAM_COMMERCIAL", "0") != "0":
+        raise RuntimeError("Private providers disabled for commercial use")
     failures = 0
+    batch = []
+    regional = enabled("REGIONAL", "0")
     with httpx.Client(timeout=20) as client:
-        for place, (lat, lon) in POINTS.items():
+        for place, (lat, lon) in POINTS.items() if enabled("FORECAST") and not radar_only else []:
             try:
+                if not regional and place not in ("jammu", "srinagar"):
+                    continue
                 today = datetime.now(IST).date()
-                res = client.get(URL, params={
-                    "latitude": lat, "longitude": lon, "timezone": "Asia/Kolkata",
-                    "hourly": ",".join(HOURLY), "daily": ",".join(DAILY),
-                    "start_date": today.isoformat(),
-                    "end_date": (today + timedelta(days=6)).isoformat(),
-                })
-                res.raise_for_status()
-                model = publish(place, res.json(), datetime.now(UTC))
-                print(place, model.as_of, model.grid_point, model.elevation_m)
-            except (httpx.HTTPError, ValueError, KeyError, TypeError, OSError) as exc:
+                params = dict(
+                    latitude=lat,
+                    longitude=lon,
+                    timezone="Asia/Kolkata",
+                    hourly=",".join(HOURLY | FREEZING),
+                    daily=",".join(DAILY),
+                    start_date=today.isoformat(),
+                    end_date=(today + timedelta(days=7)).isoformat(),
+                )
+                if place in ("gulmarg", "kongdoori", "apharwat"):
+                    params["elevation"] = PLACES[place][2]
+                try:
+                    raw = fetch(client, URL, params)
+                except httpx.HTTPStatusError as exc:
+                    if exc.response.status_code != 400:
+                        raise
+                    raw = fetch(client, URL, {**params, "hourly": ",".join(HOURLY)})
+                now = datetime.now(UTC)
+                if isinstance(raw, dict) and "freezing_level_height" in raw["hourly"]:
+                    try:
+                        check_block(
+                            raw,
+                            "hourly",
+                            FREEZING,
+                            len(raw["hourly"]["time"]),
+                            local_day(raw, now, POINTS[place]),
+                        )
+                    except ERRORS:
+                        raw["hourly"].pop("freezing_level_height")
+                        log("freezing_unavailable", place=place)
+                model, rows = decode(place, raw, now)
+                model.air_quality = air_for(client, model)
+                site, comparison = archive(model, rows)
+                batch.append((model, rows, site, comparison))
+                log(
+                    "weather",
+                    place=place,
+                    as_of=str(model.as_of),
+                    rain_mm=model.rain_mm,
+                    snowfall_cm=model.snowfall_cm,
+                    pm2_5=model.air_quality.pm2_5 if model.air_quality else None,
+                )
+            except ERRORS as exc:
                 failures += 1
-                print(f"{place}: preserved previous snapshot ({exc})")
+                log("forecast_retained", place=place, error=type(exc).__name__, reason=str(exc)[:180])
+        for model, rows, _, comparison in batch:
+            sites = [site for other, _, site, _ in batch if other.as_of == model.as_of]
+            model.decisions = decisions(rows, sites, model.air_quality, comparison)
+            model.cards = cards(model)
+            save(model.place_id, model.model_dump_json())
+        if enabled("RADAR"):
+            try:
+                manifest = radar_manifest(fetch(client, RADAR_URL), datetime.now(UTC))
+                save("radar", manifest.model_dump_json())
+                count = cache_tiles(client, STORE, manifest) if enabled("TILES", "0") else 0
+                log("radar", frames=len(manifest.frames), cached_tiles=count)
+            except ERRORS as exc:
+                log("radar_retained", error=type(exc).__name__, reason=str(exc)[:180])
     return int(failures > 0)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Refresh noncommercial pilot estimates")
-    parser.add_argument("--watch", action="store_true", help="Refresh at startup and hourly in IST")
+    parser.add_argument(
+        "--watch", action="store_true", help="Hourly weather and ten-minute radar updates"
+    )
     if not parser.parse_args().watch:
         raise SystemExit(refresh())
+    last = None
     while True:
-        failed = refresh()
         now = datetime.now(IST)
-        next_hour = now.replace(minute=0, second=5, microsecond=0) + timedelta(hours=1)
-        delay = (next_hour - now).total_seconds()
-        time.sleep(min(300, delay) if failed else delay)
+        hour = now.replace(minute=0, second=0, microsecond=0)
+        refresh(radar_only=hour == last)
+        last = hour
+        time.sleep(
+            max(
+                1,
+                (
+                    now.replace(minute=now.minute // 10 * 10, second=5, microsecond=0)
+                    + timedelta(minutes=10)
+                    - datetime.now(IST)
+                ).total_seconds(),
+            )
+        )

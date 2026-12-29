@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/pilot/radar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Radar */
+        get: operations["read_radar_pilot_radar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pilot/radar/{stamp}.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Tile */
+        get: operations["read_tile_pilot_radar__stamp__png_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pilot/weather/{place}": {
         parameters: {
             query?: never;
@@ -76,6 +110,85 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AirHour */
+        AirHour: {
+            /** Pm2 5 */
+            pm2_5: number;
+            /** Pm10 */
+            pm10: number;
+            /** Us Aqi */
+            us_aqi: number;
+            /** European Aqi */
+            european_aqi: number;
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+        };
+        /** AirQuality */
+        AirQuality: {
+            /** Pm2 5 */
+            pm2_5: number;
+            /** Pm10 */
+            pm10: number;
+            /** Us Aqi */
+            us_aqi: number;
+            /** European Aqi */
+            european_aqi: number;
+            /**
+             * Kind
+             * @default model_estimate
+             * @constant
+             */
+            kind: "model_estimate";
+            /**
+             * Source Id
+             * @default cams-global
+             * @constant
+             */
+            source_id: "cams-global";
+            /**
+             * Label
+             * @default CAMS model estimate, not a CPCB station
+             * @constant
+             */
+            label: "CAMS model estimate, not a CPCB station";
+            /**
+             * Attribution
+             * @default CAMS via Open-Meteo · CC BY 4.0
+             */
+            attribution: string;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            /**
+             * Valid Until
+             * Format: date-time
+             */
+            valid_until: string;
+            /** Hourly */
+            hourly: components["schemas"]["AirHour"][];
+        };
+        /** Card */
+        Card: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Lines */
+            lines: string[];
+            /** Imperial */
+            imperial: string[];
+            /** Source */
+            source: string;
+            /** Audience */
+            audience: string[];
+            /** Level */
+            level?: string | null;
+        };
         /** Change */
         Change: {
             /**
@@ -106,6 +219,22 @@ export interface components {
             /** Changes */
             changes: components["schemas"]["Change"][];
         };
+        /** ComparisonScore */
+        ComparisonScore: {
+            /**
+             * Samples
+             * @default 0
+             */
+            samples: number;
+            /** Earlier Snow Cm */
+            earlier_snow_cm?: number | null;
+            /** Revised Snow Cm */
+            revised_snow_cm?: number | null;
+            /** Mean Absolute Error C */
+            mean_absolute_error_c?: number | null;
+            /** Snow Agreement Pct */
+            snow_agreement_pct?: number | null;
+        };
         /** Day */
         Day: {
             /**
@@ -125,13 +254,94 @@ export interface components {
             /** Precipitation Probability */
             precipitation_probability: number;
         };
+        /** Decisions */
+        Decisions: {
+            /** Windows */
+            windows: components["schemas"]["Window"][];
+            /** Visibility M */
+            visibility_m: number[];
+            /** Air Episode */
+            air_episode: boolean | null;
+            /** Pm Peak */
+            pm_peak: string | null;
+            /** Frost */
+            frost: boolean;
+            /** Chill Hours */
+            chill_hours: number;
+            /** Storm Proxy */
+            storm_proxy: boolean;
+            /** Winter */
+            winter: boolean;
+            /** Outlook */
+            outlook: ("yellow" | "orange" | "red") | null;
+            /** Sites */
+            sites: components["schemas"]["Site"][];
+            comparison: components["schemas"]["ComparisonScore"];
+        };
+        /** DemoAir */
+        DemoAir: {
+            /** Pm2 5 */
+            pm2_5: number;
+            /** Pm10 */
+            pm10: number;
+            /** Us Aqi */
+            us_aqi: number;
+            /** European Aqi */
+            european_aqi: number;
+            /**
+             * Kind
+             * @default fictional
+             * @constant
+             */
+            kind: "fictional";
+            /**
+             * Source Id
+             * @default synthetic-v1
+             */
+            source_id: string;
+            /**
+             * Attribution
+             * @default Fictional example
+             */
+            attribution: string;
+            /** Hourly */
+            hourly: components["schemas"]["AirHour"][];
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            /**
+             * Valid Until
+             * Format: date-time
+             */
+            valid_until: string;
+        };
         /** Estimate */
         Estimate: {
+            /** Rain Mm */
+            rain_mm: number;
+            /** Precipitation Mm */
+            precipitation_mm: number;
+            /** Snowfall Cm */
+            snowfall_cm: number;
+            /** Cloud Cover */
+            cloud_cover: number;
+            /** Freezing Level M */
+            freezing_level_m?: number | null;
+            air_quality?: components["schemas"]["AirQuality"] | null;
+            /** Visibility M */
+            visibility_m: number;
             /**
              * Place Id
              * @enum {string}
              */
-            place_id: "srinagar" | "jammu";
+            place_id: "srinagar" | "jammu" | "gulmarg" | "sonamarg" | "pahalgam" | "patnitop" | "banihal" | "kupwara" | "kongdoori" | "apharwat";
+            /** Cards */
+            cards?: components["schemas"]["Card"][];
+            decisions: components["schemas"]["Decisions"];
+            /** Travel Hours */
+            travel_hours: components["schemas"]["PilotHour"][];
             /**
              * Demo
              * @default false
@@ -209,6 +419,13 @@ export interface components {
             /** Daily */
             daily: components["schemas"]["PilotDay"][];
         };
+        /** Frame */
+        Frame: {
+            /** Time */
+            time: number;
+            /** Path */
+            path: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -216,6 +433,18 @@ export interface components {
         };
         /** Hour */
         Hour: {
+            /** Probability */
+            probability: number;
+            /** Rain Mm */
+            rain_mm: number;
+            /** Precipitation Mm */
+            precipitation_mm: number;
+            /** Snowfall Cm */
+            snowfall_cm: number;
+            /** Visibility M */
+            visibility_m: number;
+            /** Cloud Cover */
+            cloud_cover: number;
             /**
              * Time
              * Format: date-time
@@ -257,6 +486,14 @@ export interface components {
         };
         /** PilotDay */
         PilotDay: {
+            /** Rain Mm */
+            rain_mm: number;
+            /** Precipitation Mm */
+            precipitation_mm: number;
+            /** Snowfall Cm */
+            snowfall_cm: number;
+            /** Cloud Cover */
+            cloud_cover: number;
             /**
              * Start
              * Format: date-time
@@ -273,6 +510,20 @@ export interface components {
         };
         /** PilotHour */
         PilotHour: {
+            /** Rain Mm */
+            rain_mm: number;
+            /** Precipitation Mm */
+            precipitation_mm: number;
+            /** Snowfall Cm */
+            snowfall_cm: number;
+            /** Cloud Cover */
+            cloud_cover: number;
+            /** Freezing Level M */
+            freezing_level_m?: number | null;
+            /** Visibility M */
+            visibility_m: number;
+            /** Wind Kmh */
+            wind_kmh: number;
             /**
              * Time
              * Format: date-time
@@ -289,6 +540,47 @@ export interface components {
             /** Probability */
             probability: number;
         };
+        /** Radar */
+        Radar: {
+            /**
+             * Kind
+             * @default radar_observation
+             * @constant
+             */
+            kind: "radar_observation";
+            /**
+             * Source Id
+             * @default rainviewer
+             * @constant
+             */
+            source_id: "rainviewer";
+            /**
+             * Attribution
+             * @default Weather data by RainViewer
+             * @constant
+             */
+            attribution: "Weather data by RainViewer";
+            /** Host */
+            host: string;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            /**
+             * Valid Until
+             * Format: date-time
+             */
+            valid_until: string;
+            /** Frames */
+            frames: components["schemas"]["Frame"][];
+            /**
+             * Tile Template
+             * @default {host}{path}/256/{z}/{x}/{y}/2/1_1.png
+             * @constant
+             */
+            tile_template: "{host}{path}/256/{z}/{x}/{y}/2/1_1.png";
+        };
         /** Report */
         Report: {
             /** Id */
@@ -302,6 +594,32 @@ export interface components {
             issued: string;
             /** Text */
             text: string;
+        };
+        /** Site */
+        Site: {
+            /** Place */
+            place: string;
+            /** Elevation M */
+            elevation_m: number;
+            /** Snow24 */
+            snow24: number;
+            /** Snow7 */
+            snow7: number | null;
+            /** Previous24 */
+            previous24?: number | null;
+            /** Previous7 */
+            previous7?: number | null;
+            /** Wind Kmh */
+            wind_kmh: number;
+            /** Visibility M */
+            visibility_m: number;
+            /** Freezing Level M */
+            freezing_level_m: number | null;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
         };
         /** Snapshot */
         Snapshot: {
@@ -329,10 +647,28 @@ export interface components {
             valid_until: string;
             /**
              * Kind
-             * @default model_estimate
+             * @default fictional
              * @constant
              */
-            kind: "model_estimate";
+            kind: "fictional";
+            /**
+             * Attribution
+             * @default Fictional demo
+             */
+            attribution: string;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            decisions: components["schemas"]["Decisions"];
+            /** Cards */
+            cards?: components["schemas"]["Card"][];
+            air_quality: components["schemas"]["DemoAir"];
+            /** Freezing Level M */
+            freezing_level_m: number;
+            /** Travel Hours */
+            travel_hours: components["schemas"]["Hour"][];
             /**
              * Source Id
              * @default synthetic-v1
@@ -382,6 +718,39 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** Window */
+        Window: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "snow" | "rain" | "precipitation" | "dry";
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Peak Start */
+            peak_start?: string | null;
+            /** Peak End */
+            peak_end?: string | null;
+            /** Amount */
+            amount: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "cm" | "mm";
+            /** Probability */
+            probability: number;
+            /** Continues */
+            continues: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -391,6 +760,57 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    read_radar_pilot_radar_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Radar"];
+                };
+            };
+        };
+    };
+    read_tile_pilot_radar__stamp__png_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stamp: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_weather_pilot_weather__place__get: {
         parameters: {
             query?: never;

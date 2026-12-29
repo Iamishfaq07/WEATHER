@@ -30,21 +30,35 @@ String cardPayload(Forecast? data, String Function(int) temp) {
   return jsonEncode({
     'city': data.city,
     'demo': data.demo,
+    'unit': temp(0) == '32°' ? '°F' : '°C',
+    'retrieved': epoch(data.retrieved ?? data.asOf),
+    'aqi': data.air?['us_aqi'],
+    'airSource': data.air == null
+        ? null
+        : data.demo
+        ? 'Fictional'
+        : 'CAMS model estimate, not a CPCB station · ${clock(ist(data.air!['retrieved_at']))}',
+    'window': data.cards
+        .where((v) => v['key'] == 'timing')
+        .firstOrNull?['title'],
     'start': epoch(data.asOf),
     'end': epoch(data.expires),
-    'stamp': clock(data.asOf),
+    'stamp': '${date(data.asOf)} · ${clock(data.asOf)}',
     'condition': now.sky.describe(now.night),
     'icon': _symbol(now),
     'temperature': temp(now.temperature),
     'range': 'H: ${temp(day.high)}   L: ${temp(day.low)}',
     'summary': data.summary,
     'hours': [
-      for (final h in data.hours.take(12))
+      for (final h in data.hours)
         {
           'time': hour(h.time),
           'temperature': temp(h.temperature),
           'icon': _symbol(h),
           'probability': h.probability,
+          'degrees': h.temperature,
+          'amount': h.precipitation,
+          'snow': h.snow,
         },
     ],
   });

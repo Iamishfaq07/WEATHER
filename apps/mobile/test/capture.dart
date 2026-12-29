@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mausam_jk/main.dart';
+import 'package:mausam_jk/morning.dart';
+import 'package:mausam_jk/language.dart';
 import 'package:mausam_jk/atmosphere.dart';
 import 'package:mausam_jk/weather.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,6 +38,15 @@ void main() {
       await (FontLoader(
         'Fraunces',
       )..addFont(rootBundle.load('fonts/Fraunces.ttf'))).load();
+      for (final name in ['NotoSansArabic', 'NotoSansDevanagari']) {
+        final file = File('/usr/share/fonts/truetype/noto/$name-Regular.ttf');
+        if (file.existsSync()) {
+          await (FontLoader(name)..addFont(
+                file.readAsBytes().then((v) => ByteData.view(v.buffer)),
+              ))
+              .load();
+        }
+      }
       final loader = FontLoader('packages/cupertino_icons/CupertinoIcons');
       loader.addFont(
         rootBundle.load('packages/cupertino_icons/assets/CupertinoIcons.ttf'),
@@ -113,8 +124,29 @@ void main() {
       await t.pump(const Duration(milliseconds: 350));
     }
 
+    await t.runAsync(() async {
+      await loadLanguages();
+      final cities = await Forecast.load();
+      for (final story in [true, false]) {
+        final png = await morning(cities.first, cities.last, story: story);
+        File('build/previews/${story ? 'story' : 'feed'}.png')
+            .writeAsBytesSync(png);
+      }
+    });
     await open('srinagar');
     await shot('srinagar');
+    await t.ensureVisible(find.text('Plan the day'));
+    await t.pumpAndSettle();
+    await shot('plan');
+    for (final (i, code) in [(1, 'hi'), (2, 'ur')]) {
+      language.value = i;
+      await t.pumpAndSettle();
+      await shot(code);
+    }
+    language.value = 0;
+    await t.pumpAndSettle();
+    t.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await t.pumpAndSettle();
     if (const bool.fromEnvironment('CAPTURE_MOTION')) {
       final dial = t.getRect(find.byKey(const ValueKey('sky-dial')));
       final center = dial.topLeft + Offset(dial.width / 2, dial.width / 2);
@@ -134,6 +166,7 @@ void main() {
     } else {
       await t.tapAt(t.getCenter(find.text('6pm')));
     }
+    await t.pump();
     expect(find.text('Back to now'), findsOneWidget);
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));

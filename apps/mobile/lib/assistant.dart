@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'companion.dart';
 import 'components.dart';
 import 'outlook.dart';
+import 'language.dart';
 import 'rosette.dart';
 import 'weather.dart';
 
@@ -217,7 +218,7 @@ class _AskState extends State<AskSheet> {
                             data.expired
                                 ? 'Expired estimate'
                                 : requested == null
-                                ? topic.title
+                                ? tr(topic.title)
                                 : 'Hourly forecast',
                             style: const TextStyle(
                               fontSize: 18,
@@ -230,6 +231,9 @@ class _AskState extends State<AskSheet> {
                             liveRegion: true,
                             child: Text(
                               answer,
+                              textDirection: language.value == 2
+                                  ? TextDirection.rtl
+                                  : TextDirection.ltr,
                               style: const TextStyle(
                                 fontSize: 16,
                                 height: 1.38,
@@ -277,7 +281,7 @@ class _AskState extends State<AskSheet> {
                                     borderRadius: BorderRadius.circular(24),
                                   ),
                                   child: Text(
-                                    item.title,
+                                    tr(item.title),
                                     style: TextStyle(
                                       color: topic == item ? navy : white,
                                       fontSize: 14,
@@ -292,7 +296,7 @@ class _AskState extends State<AskSheet> {
                     const SizedBox(height: 10),
                     Text(
                       withModel
-                          ? 'Apple Intelligence matched your question to a topic. Values come from this forecast.'
+                          ? 'Apple Intelligence suggested a topic. Values come from this forecast.'
                           : prompt == null
                           ? 'Questions stay on your iPhone. Apple Intelligence can identify the topic on supported devices.'
                           : 'Local topic matching · Answers use the selected forecast.',

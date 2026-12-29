@@ -11,7 +11,7 @@ import FoundationModels
 @available(iOS 26.0, *)
 @Generable
 private enum ForecastTopic: String {
-    case precipitation, dryWindow, temperature, packing, changes, wind, sunlight, overview, unsupported
+    case precipitation, dryWindow, temperature, packing, changes, wind, sunlight, overview, air, timing, visibility, freezing, orchard, snow24, gulmarg, verification, unsupported
 }
 #endif
 
@@ -36,6 +36,8 @@ final class Companion: NSObject, WCSessionDelegate, UNUserNotificationCenterDele
                 }
                 self.send()
                 result(nil)
+            case "configureRefresh":
+                result(ForecastRefresh.shared.configure(self.channel, enabled: (call.arguments as? Bool) == true))
             case "authorize":
                 UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
                     DispatchQueue.main.async { result(granted) }
@@ -139,6 +141,9 @@ final class Companion: NSObject, WCSessionDelegate, UNUserNotificationCenterDele
                     let session = LanguageModelSession(instructions: """
                     Classify only the weather topic for the next 24 hours. Use dryWindow for outdoor plans,
                     precipitation for rain or snow, sunlight for UV, changes for forecast revisions.
+                    Use air for particles, timing for wet or dry windows, visibility for fog, orchard for frost,
+                    snow24 for regional snow comparison, gulmarg for elevation profiles, freezing for snow level,
+                    verification for model comparisons. Never supply measurements or status.
                     For hazards, travel safety, road status, unrelated topics and ambiguous questions use unsupported.
                     """)
                     let answer = try await session.respond(to: String(question.prefix(180)), generating: ForecastTopic.self)

@@ -98,9 +98,38 @@ class Day {
   final Sky sky;
 }
 
+class PointReading {
+  PointReading(Json h)
+    : time = ist(h['time']),
+      temperature = h['temperature'],
+      visibilityM = h['visibility_m'],
+      snow = h['snowfall_cm'],
+      precipitation = h['precipitation_mm'];
+  final DateTime time;
+  final int temperature, visibilityM;
+  final num snow, precipitation;
+}
+
+class SiteSeries {
+  final String id;
+  final double lat, lon;
+  final DateTime retrieved;
+  final List<PointReading> series;
+  SiteSeries(Json s)
+    : id = s['place'],
+      lat = s['latitude'].toDouble(),
+      lon = s['longitude'].toDouble(),
+      retrieved = ist(s['retrieved_at']),
+      series = [for (final j in s['series']) PointReading(j)];
+}
+
 class Forecast {
   Forecast(Json j, {Forecast? previous})
-    : cards = (j['cards'] as List? ?? []).cast<Json>(),
+    : sites = [
+        for (final s in j['decisions']?['sites'] ?? [])
+          if (s['series'] != null) SiteSeries(s),
+      ],
+      cards = (j['cards'] as List? ?? []).cast<Json>(),
       air = j['air_quality'],
       travel = (j['travel_hours'] as List? ?? []).map((v) => Hour(v)).toList(),
       id = j['place_id'],
@@ -127,6 +156,20 @@ class Forecast {
       throw const FormatException('Incomplete city forecast');
     }
     if (demo) return;
+    for (final site in sites) {
+      if (site.series.length != 25 ||
+          site.retrieved.isBefore(asOf) ||
+          !site.retrieved.isBefore(expires) ||
+          site.series.indexed.any(
+            (e) => e.$2.time != asOf.add(Duration(hours: e.$1)),
+          ) ||
+          site.lat < 32.4 ||
+          site.lat > 34.85 ||
+          site.lon < 74.05 ||
+          site.lon > 75.65) {
+        throw const FormatException('Invalid regional data');
+      }
+    }
     if (j['source_id'] != 'open-meteo-blend-v1' ||
         j['kind'] != 'model_estimate' ||
         retrieved == null ||
@@ -196,6 +239,7 @@ class Forecast {
       });
     }
   }
+  final List<SiteSeries> sites;
   final List<Json> cards;
   final Json? air;
   final List<Hour> travel;

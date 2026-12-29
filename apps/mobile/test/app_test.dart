@@ -59,6 +59,13 @@ void main() {
       expect(prefs.getString('place'), 'jammu');
       expect(prefs.getBool('fahrenheit'), true);
       await tap('JK Live');
+      expect(find.text('Across J&K'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('Clear skies over the Tawi'),
+        find.byType(ListView).first,
+        const Offset(0, -250),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Clear skies over the Tawi'), findsOneWidget);
       await tap('Alerts');
       expect(find.text('Live warnings unavailable'), findsOneWidget);

@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, model_validator
 
 from backend.products import IST
 
@@ -37,7 +37,32 @@ class Window(BaseModel):
     continues: bool
 
 
+class PointHour(BaseModel):
+    time: datetime
+    temperature: int = Field(ge=-90, le=65)
+    visibility_m: int = Field(ge=0, le=200000)
+    snowfall_cm: float = Field(ge=0, le=500)
+    precipitation_mm: float = Field(ge=0, le=1000)
+
+
+def point_hours(rows):
+    return [
+        PointHour(
+            time=h.time,
+            temperature=h.temperature,
+            visibility_m=h.visibility_m,
+            snowfall_cm=h.snowfall_cm,
+            precipitation_mm=h.precipitation_mm,
+        )
+        for h in rows[:25]
+    ]
+
+
 class Site(BaseModel):
+    # Include the endpoint so the final accumulation has a full 24-hour span.
+    series: list[PointHour] | None = Field(default=None, min_length=25, max_length=25)
+    latitude: float | None = None
+    longitude: float | None = None
     place: str
     elevation_m: int
     snow24: float
@@ -48,6 +73,23 @@ class Site(BaseModel):
     visibility_m: int
     freezing_level_m: int | None
     retrieved_at: datetime
+
+    @model_validator(mode="after")
+    def check_series(self):
+        if self.series is None:
+            return self  # snapshot saved by the previous writer
+        if self.place not in PLACES or (self.latitude, self.longitude) != PLACES[self.place][:2]:
+            raise ValueError("Unknown reference point")
+        start = self.series[0].time
+        if (
+            start.tzinfo is None
+            or not start <= self.retrieved_at < start + HOUR
+            or any(h.time != start + i * HOUR for i, h in enumerate(self.series))
+        ):
+            raise ValueError("Invalid regional time axis")
+        if round(sum(h.snowfall_cm for h in self.series[1:]), 1) != self.snow24:
+            raise ValueError("Inconsistent snow total")
+        return self
 
 
 class ComparisonScore(BaseModel):
@@ -165,6 +207,9 @@ def site_summary(place, rows, retrieved, previous=None):
     previous = previous or []
     return Site(
         place=place,
+        latitude=PLACES[place][0],
+        longitude=PLACES[place][1],
+        series=point_hours(rows),
         elevation_m=PLACES[place][2],
         retrieved_at=retrieved,
         snow24=total(24, rows[1:]),

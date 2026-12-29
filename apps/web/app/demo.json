@@ -63,6 +63,185 @@
       "outlook": "orange",
       "sites": [
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": -8,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": -7,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": -6,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": -6,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": -7,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": -8,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": -9,
+              "visibility_m": 430,
+              "snowfall_cm": 3.5,
+              "precipitation_mm": 35.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": -9,
+              "visibility_m": 430,
+              "snowfall_cm": 3.5,
+              "precipitation_mm": 35.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": -9,
+              "visibility_m": 430,
+              "snowfall_cm": 3.5,
+              "precipitation_mm": 35.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": -9,
+              "visibility_m": 430,
+              "snowfall_cm": 3.5,
+              "precipitation_mm": 35.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.032,
+          "longitude": 74.351,
           "place": "apharwat",
           "elevation_m": 3980,
           "snow24": 14.0,
@@ -75,6 +254,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": -4,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": -3,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": -2,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": -1,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": -2,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": -3,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": -4,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": -5,
+              "visibility_m": 430,
+              "snowfall_cm": 2.5,
+              "precipitation_mm": 25.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": -5,
+              "visibility_m": 430,
+              "snowfall_cm": 2.5,
+              "precipitation_mm": 25.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": -5,
+              "visibility_m": 430,
+              "snowfall_cm": 2.5,
+              "precipitation_mm": 25.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": -5,
+              "visibility_m": 430,
+              "snowfall_cm": 2.5,
+              "precipitation_mm": 25.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.038,
+          "longitude": 74.366,
           "place": "kongdoori",
           "elevation_m": 3050,
           "snow24": 10.0,
@@ -87,6 +445,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": -2,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": -1,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 0,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 1,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 0,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": -1,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": -2,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": -3,
+              "visibility_m": 430,
+              "snowfall_cm": 2.0,
+              "precipitation_mm": 20.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": -3,
+              "visibility_m": 430,
+              "snowfall_cm": 2.0,
+              "precipitation_mm": 20.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": -3,
+              "visibility_m": 430,
+              "snowfall_cm": 2.0,
+              "precipitation_mm": 20.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": -3,
+              "visibility_m": 430,
+              "snowfall_cm": 2.0,
+              "precipitation_mm": 20.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.2995,
+          "longitude": 75.2933,
           "place": "sonamarg",
           "elevation_m": 2730,
           "snow24": 8.0,
@@ -99,6 +636,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 0,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 2,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 3,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 2,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 0,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": -1,
+              "visibility_m": 430,
+              "snowfall_cm": 1.5,
+              "precipitation_mm": 15.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": -1,
+              "visibility_m": 430,
+              "snowfall_cm": 1.5,
+              "precipitation_mm": 15.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": -1,
+              "visibility_m": 430,
+              "snowfall_cm": 1.5,
+              "precipitation_mm": 15.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": -1,
+              "visibility_m": 430,
+              "snowfall_cm": 1.5,
+              "precipitation_mm": 15.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.0484,
+          "longitude": 74.3805,
           "place": "gulmarg",
           "elevation_m": 2650,
           "snow24": 6.0,
@@ -111,6 +827,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 5,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 6,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 7,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 7,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 6,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 5,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 4,
+              "visibility_m": 430,
+              "snowfall_cm": 0.25,
+              "precipitation_mm": 2.5
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 4,
+              "visibility_m": 430,
+              "snowfall_cm": 0.25,
+              "precipitation_mm": 2.5
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 4,
+              "visibility_m": 430,
+              "snowfall_cm": 0.25,
+              "precipitation_mm": 2.5
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 4,
+              "visibility_m": 430,
+              "snowfall_cm": 0.25,
+              "precipitation_mm": 2.5
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.0161,
+          "longitude": 75.315,
           "place": "pahalgam",
           "elevation_m": 2130,
           "snow24": 1.0,
@@ -123,6 +1018,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 7,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 8,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 9,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 9,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 8,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 7,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 33.437,
+          "longitude": 75.195,
           "place": "banihal",
           "elevation_m": 1666,
           "snow24": 0.0,
@@ -135,6 +1209,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 27,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 29,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 30,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 31,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 32,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 32,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 31,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 29,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 27,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 26,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 25,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 24,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 23,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 22,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 22,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 21,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 21,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 20,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 19,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 19,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 21,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 23,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 25,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 27,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 27,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 32.7266,
+          "longitude": 74.857,
           "place": "jammu",
           "elevation_m": 327,
           "snow24": 0.0,
@@ -142,11 +1395,190 @@
           "previous24": 0.0,
           "previous7": 0.0,
           "wind_kmh": 10.0,
-          "visibility_m": 5600,
+          "visibility_m": 12000,
           "freezing_level_m": 2400,
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 11,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 12,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 13,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 14,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 13,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 12,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 11,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.526,
+          "longitude": 74.255,
           "place": "kupwara",
           "elevation_m": 1577,
           "snow24": 0.0,
@@ -159,6 +1591,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 9,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 10,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 11,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 12,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 11,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 10,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 9,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 33.085,
+          "longitude": 75.329,
           "place": "patnitop",
           "elevation_m": 2024,
           "snow24": 0.0,
@@ -171,6 +1782,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 18,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 19,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 20,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 21,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 22,
+              "visibility_m": 350,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 21,
+              "visibility_m": 350,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 20,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 18,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 16,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 15,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 1.6
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 14,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 1.6
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 13,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 13,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 12,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 11,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 11,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 10,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 10,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 9,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 9,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 11,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 13,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 15,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 17,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 18,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.0837,
+          "longitude": 74.7973,
           "place": "srinagar",
           "elevation_m": 1585,
           "snow24": 0.0,
@@ -178,7 +1968,7 @@
           "previous24": 0.0,
           "previous7": 0.0,
           "wind_kmh": 9.0,
-          "visibility_m": 6000,
+          "visibility_m": 10000,
           "freezing_level_m": 2400,
           "retrieved_at": "2026-03-27T04:30:00Z"
         }
@@ -1551,6 +3341,185 @@
       "outlook": null,
       "sites": [
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": -8,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": -7,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": -6,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": -6,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": -7,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": -8,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": -9,
+              "visibility_m": 430,
+              "snowfall_cm": 3.5,
+              "precipitation_mm": 35.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": -9,
+              "visibility_m": 430,
+              "snowfall_cm": 3.5,
+              "precipitation_mm": 35.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": -9,
+              "visibility_m": 430,
+              "snowfall_cm": 3.5,
+              "precipitation_mm": 35.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": -9,
+              "visibility_m": 430,
+              "snowfall_cm": 3.5,
+              "precipitation_mm": 35.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": -9,
+              "visibility_m": 2400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.032,
+          "longitude": 74.351,
           "place": "apharwat",
           "elevation_m": 3980,
           "snow24": 14.0,
@@ -1563,6 +3532,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": -4,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": -3,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": -2,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": -1,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": -2,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": -3,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": -4,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": -5,
+              "visibility_m": 430,
+              "snowfall_cm": 2.5,
+              "precipitation_mm": 25.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": -5,
+              "visibility_m": 430,
+              "snowfall_cm": 2.5,
+              "precipitation_mm": 25.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": -5,
+              "visibility_m": 430,
+              "snowfall_cm": 2.5,
+              "precipitation_mm": 25.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": -5,
+              "visibility_m": 430,
+              "snowfall_cm": 2.5,
+              "precipitation_mm": 25.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": -5,
+              "visibility_m": 2800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.038,
+          "longitude": 74.366,
           "place": "kongdoori",
           "elevation_m": 3050,
           "snow24": 10.0,
@@ -1575,6 +3723,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": -2,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": -1,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 0,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 1,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 0,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": -1,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": -2,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": -3,
+              "visibility_m": 430,
+              "snowfall_cm": 2.0,
+              "precipitation_mm": 20.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": -3,
+              "visibility_m": 430,
+              "snowfall_cm": 2.0,
+              "precipitation_mm": 20.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": -3,
+              "visibility_m": 430,
+              "snowfall_cm": 2.0,
+              "precipitation_mm": 20.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": -3,
+              "visibility_m": 430,
+              "snowfall_cm": 2.0,
+              "precipitation_mm": 20.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": -3,
+              "visibility_m": 4800,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.2995,
+          "longitude": 75.2933,
           "place": "sonamarg",
           "elevation_m": 2730,
           "snow24": 8.0,
@@ -1587,6 +3914,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 0,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 2,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 3,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 2,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 0,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": -1,
+              "visibility_m": 430,
+              "snowfall_cm": 1.5,
+              "precipitation_mm": 15.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": -1,
+              "visibility_m": 430,
+              "snowfall_cm": 1.5,
+              "precipitation_mm": 15.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": -1,
+              "visibility_m": 430,
+              "snowfall_cm": 1.5,
+              "precipitation_mm": 15.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": -1,
+              "visibility_m": 430,
+              "snowfall_cm": 1.5,
+              "precipitation_mm": 15.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": -1,
+              "visibility_m": 5200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.0484,
+          "longitude": 74.3805,
           "place": "gulmarg",
           "elevation_m": 2650,
           "snow24": 6.0,
@@ -1599,6 +4105,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 5,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 6,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 7,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 7,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 6,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 5,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 4,
+              "visibility_m": 430,
+              "snowfall_cm": 0.25,
+              "precipitation_mm": 2.5
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 4,
+              "visibility_m": 430,
+              "snowfall_cm": 0.25,
+              "precipitation_mm": 2.5
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 4,
+              "visibility_m": 430,
+              "snowfall_cm": 0.25,
+              "precipitation_mm": 2.5
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 4,
+              "visibility_m": 430,
+              "snowfall_cm": 0.25,
+              "precipitation_mm": 2.5
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 4,
+              "visibility_m": 4400,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.0161,
+          "longitude": 75.315,
           "place": "pahalgam",
           "elevation_m": 2130,
           "snow24": 1.0,
@@ -1611,6 +4296,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 7,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 8,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 9,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 9,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 8,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 7,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 6,
+              "visibility_m": 3600,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 33.437,
+          "longitude": 75.195,
           "place": "banihal",
           "elevation_m": 1666,
           "snow24": 0.0,
@@ -1623,6 +4487,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 27,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 29,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 30,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 31,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 32,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 32,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 31,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 29,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 27,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 26,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 25,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 24,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 23,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 22,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 22,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 21,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 21,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 20,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 19,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 19,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 21,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 23,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 25,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 27,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 27,
+              "visibility_m": 12000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 32.7266,
+          "longitude": 74.857,
           "place": "jammu",
           "elevation_m": 327,
           "snow24": 0.0,
@@ -1630,11 +4673,190 @@
           "previous24": 0.0,
           "previous7": 0.0,
           "wind_kmh": 10.0,
-          "visibility_m": 5600,
+          "visibility_m": 12000,
           "freezing_level_m": 2400,
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 11,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 12,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 13,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 14,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 13,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 12,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 11,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 10,
+              "visibility_m": 3200,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.526,
+          "longitude": 74.255,
           "place": "kupwara",
           "elevation_m": 1577,
           "snow24": 0.0,
@@ -1647,6 +4869,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 9,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 10,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 11,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 12,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 11,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 10,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 9,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 8,
+              "visibility_m": 4000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 33.085,
+          "longitude": 75.329,
           "place": "patnitop",
           "elevation_m": 2024,
           "snow24": 0.0,
@@ -1659,6 +5060,185 @@
           "retrieved_at": "2026-03-27T04:30:00Z"
         },
         {
+          "series": [
+            {
+              "time": "2026-03-27T04:30:00Z",
+              "temperature": 18,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T05:30:00Z",
+              "temperature": 19,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T06:30:00Z",
+              "temperature": 20,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T07:30:00Z",
+              "temperature": 21,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T08:30:00Z",
+              "temperature": 22,
+              "visibility_m": 350,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T09:30:00Z",
+              "temperature": 21,
+              "visibility_m": 350,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T10:30:00Z",
+              "temperature": 20,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T11:30:00Z",
+              "temperature": 18,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T12:30:00Z",
+              "temperature": 16,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T13:30:00Z",
+              "temperature": 15,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 1.6
+            },
+            {
+              "time": "2026-03-27T14:30:00Z",
+              "temperature": 14,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 1.6
+            },
+            {
+              "time": "2026-03-27T15:30:00Z",
+              "temperature": 13,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T16:30:00Z",
+              "temperature": 13,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T17:30:00Z",
+              "temperature": 12,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T18:30:00Z",
+              "temperature": 11,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T19:30:00Z",
+              "temperature": 11,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T20:30:00Z",
+              "temperature": 10,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T21:30:00Z",
+              "temperature": 10,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T22:30:00Z",
+              "temperature": 9,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-27T23:30:00Z",
+              "temperature": 9,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T00:30:00Z",
+              "temperature": 11,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T01:30:00Z",
+              "temperature": 13,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T02:30:00Z",
+              "temperature": 15,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T03:30:00Z",
+              "temperature": 17,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            },
+            {
+              "time": "2026-03-28T04:30:00Z",
+              "temperature": 18,
+              "visibility_m": 10000,
+              "snowfall_cm": 0.0,
+              "precipitation_mm": 0.0
+            }
+          ],
+          "latitude": 34.0837,
+          "longitude": 74.7973,
           "place": "srinagar",
           "elevation_m": 1585,
           "snow24": 0.0,
@@ -1666,7 +5246,7 @@
           "previous24": 0.0,
           "previous7": 0.0,
           "wind_kmh": 9.0,
-          "visibility_m": 6000,
+          "visibility_m": 10000,
           "freezing_level_m": 2400,
           "retrieved_at": "2026-03-27T04:30:00Z"
         }

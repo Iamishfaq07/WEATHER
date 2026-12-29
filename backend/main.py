@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from backend.cards import Card, cards
-from backend.decisions import PLACES, Decisions, Site, decisions
+from backend.decisions import PLACES, Decisions, PointHour, Site, decisions, point_hours
 from backend.pilot import router as pilot_router
 from backend.products import AirHour, AirValues
 
@@ -198,6 +198,23 @@ def events(place: str) -> list[Report]:
     ]
 
 
+def demo_series(place, snow, index):
+    if place in CITIES:
+        rows = forecast(place, 2)
+        return point_hours(rows + [rows[0].model_copy(update={"time": NOW + timedelta(days=1)})])
+    # A fictional mountain storm for the time slider. Its sum matches the table.
+    return [
+        PointHour(
+            time=NOW + timedelta(hours=i),
+            temperature=[1, 2, -1, -3, 4, 8, 6, 10, -5, -9][index] + max(0, 4 - abs(i - 4)),
+            visibility_m=6000 - 400 * index if not (8 <= i < 12 and snow) else 430,
+            snowfall_cm=snow / 4 if 8 <= i < 12 else 0,
+            precipitation_mm=snow * 2.5 if 8 <= i < 12 else 0,
+        )
+        for i in range(25)
+    ]
+
+
 @app.get("/weather/{place}")
 def snapshot(place: str) -> Snapshot:
     data = city(place)
@@ -233,13 +250,16 @@ def snapshot(place: str) -> Snapshot:
     sites = [
         Site(
             place=k,
+            latitude=PLACES[k][0],
+            longitude=PLACES[k][1],
+            series=demo_series(k, snow, i),
             elevation_m=z,
             snow24=snow,
             snow7=snow * 2,
             previous24=snow * 0.8,
             previous7=snow * 1.5,
             wind_kmh=9 + i,
-            visibility_m=6000 - 400 * i,
+            visibility_m=city(k)["visibility"] * 1000 if k in CITIES else 6000 - 400 * i,
             freezing_level_m=2400,
             retrieved_at=NOW,
         )

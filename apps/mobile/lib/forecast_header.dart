@@ -7,6 +7,7 @@ class ForecastHeader extends StatelessWidget {
   const ForecastHeader({
     super.key,
     required this.data,
+    required this.place,
     required this.pilot,
     required this.missing,
     required this.unit,
@@ -17,7 +18,7 @@ class ForecastHeader extends StatelessWidget {
   });
   final Forecast data;
   final bool pilot, missing;
-  final String unit;
+  final String unit, place;
   final VoidCallback city, source, wallpapers, settings;
 
   @override
@@ -43,7 +44,7 @@ class ForecastHeader extends StatelessWidget {
             Expanded(
               child: Tap(
                 onTap: city,
-                label: 'Change location, ${data.city}',
+                label: 'Change location, $place',
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -51,7 +52,7 @@ class ForecastHeader extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          data.city,
+                          place,
                           style: display.copyWith(
                             fontSize: 33,
                             letterSpacing: -.8,

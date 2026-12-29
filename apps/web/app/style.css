@@ -1009,3 +1009,161 @@ dialog .heading {
   line-height: 1.55;
   color: #dce9ff;
 }
+.atlas {
+  padding: clamp(14px, 3vw, 26px);
+  margin-block: 20px;
+  color: #fff5df;
+  background: #10182c;
+  border-radius: 24px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.atlas h2,
+.atlas h3 {
+  font:
+    500 26px/1.24 Georgia,
+    serif;
+  margin: 8px 0;
+  color: #fff5df;
+}
+.atlas p,
+.atlas small {
+  color: #d8eff4;
+  line-height: 1.5;
+}
+.atlasBody {
+  display: grid;
+  grid-template-columns: minmax(270px, 1fr) minmax(220px, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.atlasGrid {
+  width: 100%;
+  min-width: 0;
+  align-self: start;
+  position: relative;
+  aspect-ratio: 1/1.18;
+  min-height: 420px;
+  border-radius: 20px;
+  background:
+    repeating-linear-gradient(90deg, #beeaff14 0 1px, transparent 1px 8.333%),
+    repeating-linear-gradient(#beeaff14 0 1px, transparent 1px 8.333%),
+    linear-gradient(145deg, #234964, #0c172e);
+}
+.atlasGrid b {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 13px;
+}
+.atlasGrid button {
+  display: block;
+  white-space: nowrap;
+  letter-spacing: -0.03em;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 44px;
+  background: #17263c;
+  border: 1px solid #95c5d6;
+  width: clamp(56px, 7vw, 70px);
+  padding: 2px;
+  color: white;
+  font-weight: 600;
+  font-size: clamp(11px, 1.5vw, 13px);
+  border-radius: 13px;
+}
+.atlasGrid button span {
+  display: block;
+  letter-spacing: 1px;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.atlasGrid button[aria-pressed="true"] {
+  color: #101324;
+  background: #ffc58b;
+  border: 2px solid white;
+  z-index: 1;
+}
+.atlas input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  accent-color: #ffc58b;
+}
+.pilot select {
+  padding: 10px;
+  font: inherit;
+  color: white;
+  border: 1px solid #95c5d6;
+  background: #192745;
+  border-radius: 12px;
+  margin: 6px;
+  max-width: 95%;
+}
+@media (max-width: 720px) {
+  .atlasBody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .atlas {
+    margin-inline: -8px;
+  }
+}
+.ask {
+  border-block: 1px solid #536780;
+  padding-block: 16px;
+  margin-block: 16px;
+  line-height: 1.5;
+}
+.ask summary {
+  font-size: 20px;
+  color: #ffc58b;
+  cursor: pointer;
+}
+.ask form {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.ask label {
+  flex: 1;
+  min-width: 0;
+}
+.ask input {
+  display: block;
+  width: 100%;
+  background: #172441;
+  color: #fff;
+  padding: 12px;
+  border: 1px solid #99afcf;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+.ask button {
+  color: #fff;
+  min-height: 44px;
+  background: #293350;
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.ask small {
+  display: block;
+  color: #c4d4e8;
+  margin-top: 8px;
+}
+.decision figure svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.decision figure figcaption {
+  font-size: 14px;
+  color: #d3dfef;
+}
+.decision button:hover,
+.modes button:hover,
+.pilot button:hover {
+  outline: 1px solid #ffc58b;
+}

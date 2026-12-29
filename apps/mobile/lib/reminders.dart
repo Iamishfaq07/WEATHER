@@ -16,7 +16,7 @@ enum Preset {
   final String label;
 }
 
-const reminderPlaces = ['srinagar', 'jammu', 'gulmarg'];
+const reminderPlaces = region;
 
 /// Only an explicit refresh of an unexpired estimate can issue a reminder.
 /// Store hysteresis separately per place and preset, but share one cooldown.
@@ -93,16 +93,45 @@ class Reminders {
   final SharedPreferences prefs;
   static const key = 'presets-v1';
   Set<String> get enabled => (prefs.getStringList(key) ?? []).toSet();
+  Set<String> get towns => enabled
+      .map((item) => item.split('/').first)
+      .where(region.contains)
+      .toSet()
+      .take(3)
+      .toSet();
+
+  Future<bool> configure({bool pilot = true}) async {
+    try {
+      final ok =
+          await companion.invokeMethod<bool>(
+            'configureRefresh',
+            pilot && towns.isNotEmpty,
+          ) ==
+          true;
+      await prefs.setBool('refresh-requested', ok && pilot && towns.isNotEmpty);
+      return ok;
+    } on Exception {
+      await prefs.setBool('refresh-requested', false);
+      return false;
+    }
+  }
+
   Future<bool> toggle(String place, Preset preset, bool on) async {
     final list = enabled;
     final id = '$place/${preset.name}';
+    if (!region.contains(place)) return false;
     if (on) {
+      if ({place, ...list.map((id) => id.split('/').first)}.length > 3) {
+        return false;
+      }
       if (await companion.invokeMethod<bool>('authorize') != true) return false;
       list.add(id);
     } else {
       list.remove(id);
     }
-    return prefs.setStringList(key, list.toList());
+    if (!await prefs.setStringList(key, list.toList())) return false;
+    await configure();
+    return true;
   }
 
   Future<void> check(Forecast data) async {

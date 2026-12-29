@@ -18,7 +18,7 @@ This review covers first-party platform documentation and the product pages link
 
 Try **When will it rain?**, **What changed?**, **What should I pack?**, **Rain at 6 PM?** or **When can I go for a walk?** The selected city and source appear above the answer. Times follow IST, including when the phone is abroad. Exact-hour matching supports whole hours written with AM or PM. The speaker button reads the selected answer aloud and stops on a second tap.
 
-- The precipitation summary describes the first consecutive run of the same wet condition in the next 24 readings. It cannot give minute-level onset or stop times.
+- The demo summary describes the first consecutive run of wet symbols. In the pilot, the timing card groups accumulation intervals and shows the peak. It cannot give minute-level onset or stop times.
 - The outdoor suggestion looks for two consecutive daylight readings without fog or wet conditions. It requires precipitation chances below 30% when supplied. The demo uses synthetic hourly probabilities. This is a convenience filter and makes no assessment of travel safety.
 - The packing suggestion uses six hourly readings, the current UV index, and a precipitation threshold of 40% where available. The app uses these thresholds as planning preferences. Consult agencies for safety advice.
 - Typed questions stay on the phone. Apple Intelligence requires iOS 26 or later, a supported device and an available on-device model. It can misclassify the question. Tap a topic directly to select it. The model cannot write forecast values or publish alerts.
@@ -39,9 +39,11 @@ Try **When will it rain?**, **What changed?**, **What should I pack?**, **Rain a
 
 ## Reminders and glances
 
-The phone sends 24 hourly rows. WidgetKit precomputes current, stale and expiry entries. This contract has only one valid issue hour. The following hours appear in the band, never as refreshed current readings after expiry. No Apple extension contacts a provider. WatchForecast uses shared storage on the watch populated by WatchConnectivity.
+The phone sends 24 hourly rows. Widget colors follow the selected condition until expiry. After expiry the timeline updates the age of the saved issue for up to 23 hours, then asks for a refresh. WidgetKit precomputes current, stale and expiry entries. This contract has only one valid issue hour. The following hours appear in the band, never as refreshed current readings after expiry. No Apple extension contacts a provider. WatchForecast uses shared storage on the watch populated by WatchConnectivity.
 
-In Day planner, notifications require explicit permission and successful foreground refresh. Choose presets for up to three places. Gulmarg requires regional data. There is no push service, scheduled background polling or delivery guarantee. A qualifying wet hour among the next three has precipitation chance at least 50% and either 0.2 mm total precipitation or 1 cm snow. Reset requires all hours below 40% chance or below both 0.1 mm and 0.5 cm. The city cooldown is two hours. Quiet hours run from 10 PM to 7 AM IST. Morning runs during the 7 AM hour. Visibility, PM₂.₅ and frost presets have separate release thresholds.
+In Day planner, notifications require explicit permission and a successful private refresh. Choose presets for up to three towns. Places outside the two-city default require regional data. Each foreground refresh checks those towns. Opting in also requests a BGAppRefreshTask with a 25-minute earliest start. iOS may delay or skip it entirely. The final opt-out cancels pending requests. A task needs the Flutter engine and method channel to become ready before the system deadline. A cold start, force-quit, disabled Background App Refresh or power restrictions can prevent delivery. No push service runs.
+
+The system evaluates the following local rules in IST. A qualifying wet hour among the next three has precipitation chance at least 50% and either 0.2 mm total precipitation or 1 cm snow. Reset requires all hours below 40% chance or below both 0.1 mm and 0.5 cm. The city cooldown is two hours. Quiet hours run from 10 PM to 7 AM IST. Morning runs during the 7 AM hour. Visibility, PM₂.₅ and frost presets have separate release thresholds.
 
 The manual Live Activity requires iOS 16.2+, an enabled device and a countdown ending before forecast expiry. The activity is marked stale at departure. System dismissal can lag. There is no remote update, token server or automatic start. A departure countdown is independent of the estimated weather window.
 

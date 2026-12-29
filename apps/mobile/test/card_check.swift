@@ -19,9 +19,17 @@ struct Check {
         precondition(!card.current(at: Date(timeIntervalSince1970: 99)))
         precondition(card.current(at: Date(timeIntervalSince1970: 100)))
         precondition(!card.current(at: card.expiry))
+        input["retrieved"] = 200
+        input["city"] = "Gulmarg"
+        input["hours"] = Array(repeating: hour, count: 24)
+        let full = try read()!
+        let dates = full.timeline(after: Date(timeIntervalSince1970: 201))
+        precondition(dates.count == 25 && dates[1] == full.expiry)
+        precondition(dates.dropFirst().allSatisfy { !full.current(at: $0) })
+        precondition(full.age(at: dates[3]) == "Expired · 2 h ago")
         input["demo"] = true
         let demo = try read()!
-        precondition(demo.current(at: card.expiry))
+        precondition(demo.current(at: card.expiry) && demo.timeline(after: card.expiry).isEmpty)
         input["hours"] = [hour]
         let invalid = try read()
         precondition(invalid == nil && ForecastCard.read(Data()) == nil)

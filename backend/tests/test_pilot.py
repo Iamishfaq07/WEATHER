@@ -292,3 +292,69 @@ def test_air_micro_unit_alias_and_wrong_timezone():
     raw["timezone"] = "UTC"
     with pytest.raises(ValueError):
         pilot.air_quality(raw, now, pilot.POINTS["srinagar"], start)
+
+
+def test_store_health_and_writer_exclusion(sample, monkeypatch):
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz):
+            return now.astimezone(tz)
+
+    monkeypatch.setattr(pilot, "datetime", Clock)
+    assert client.get("/pilot/status").json()["places"]["srinagar"]["state"] == "unavailable"
+    pilot.publish("srinagar", sample, now - timedelta(minutes=32))
+    response = client.get("/pilot/status")
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["places"]["srinagar"]["state"] == "stale"
+    assert response.json()["radar"]["state"] == "unavailable"
+    with pilot.writer_lock(), pytest.raises(RuntimeError, match="Another pilot writer"):
+        with pilot.writer_lock():
+            pass
+    with pilot.writer_lock():
+        assert pilot.STORE.is_dir()
+
+
+def test_regional_series_and_clock(sample):
+    from backend.decisions import Site
+
+    m = pilot.normalize("srinagar", sample, now)
+    s = m.decisions.sites[0]
+    assert (s.latitude, s.longitude) == pilot.POINTS["srinagar"]
+    assert len(s.series) == 25 and s.series[0].time == m.as_of
+    raw = s.model_dump()
+    raw["series"][1]["time"] = m.as_of
+    with pytest.raises(ValueError):
+        Site.model_validate(raw)
+    demo = client.get("/weather/srinagar").json()
+    assert len(demo["decisions"]["sites"]) == 10
+    for site in demo["decisions"]["sites"]:
+        assert sum(h["snowfall_cm"] for h in site["series"][1:]) == site["snow24"]
+
+
+def test_store_rejects_mixed_issue_hours(sample):
+    model = pilot.normalize("srinagar", sample, now)
+    site = model.decisions.sites[0]
+    site.retrieved_at -= timedelta(hours=1)
+    for h in site.series:
+        h.time -= timedelta(hours=1)
+    pilot.save(model.place_id, model.model_dump_json())
+    assert client.get("/pilot/weather/srinagar").status_code == 503
+    assert client.get("/pilot/status").json()["places"]["srinagar"]["state"] == "unavailable"
+
+
+def test_air_ist_midnight_rollover_and_six_hour_cache():
+    start = midnight + timedelta(days=1)
+    received = start + timedelta(minutes=8)
+    point = pilot.POINTS["srinagar"]
+    raw = air()
+    product = pilot.air_quality(raw, received, point, start)
+    assert product.retrieved_at == received and product.valid_until == start + timedelta(hours=1)
+    assert product.pm2_5 == 24 and product.hourly[-1].pm10 == 47
+    assert product.hourly[0].time == start
+    with pytest.raises(ValueError):
+        pilot.air_quality(raw, received, point, start + timedelta(minutes=1))
+    with pytest.raises(ValueError):
+        pilot.air_quality(raw, start + timedelta(hours=6), point, start + timedelta(hours=6))
+    raw["hourly"]["time"][11] = raw["hourly"]["time"][10]
+    with pytest.raises(ValueError):
+        pilot.air_quality(raw, received, point, start)

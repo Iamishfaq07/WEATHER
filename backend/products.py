@@ -75,9 +75,18 @@ class AirQuality(AirValues):
 
 def air_quality(raw, received, point, start):
     midnight = local_day(raw, received, point, 0.6)
+    # Shortly after IST midnight the provider can still return a three-day
+    # block starting yesterday. Match by the actual first timestamp, never by
+    # the receipt hour. Continue to validate every one of the 72 samples.
+    previous = midnight - timedelta(days=1)
+    if (
+        received - midnight < timedelta(hours=6)
+        and raw["hourly"]["time"][:1] == [previous.strftime("%Y-%m-%dT%H:%M")]
+    ):
+        midnight = previous
     h = check_block(raw, "hourly", AIR, 72, midnight)
-    shift = int((start - midnight).total_seconds() // 3600)
-    if not 0 <= shift <= 48:
+    shift, remainder = divmod(start - midnight, timedelta(hours=1))
+    if remainder or not 0 <= shift <= 48:
         raise ValueError("Air series does not cover forecast")
     rows = [
         AirHour(

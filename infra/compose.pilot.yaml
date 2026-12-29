@@ -1,0 +1,38 @@
+# Use with compose.yaml, only for a private noncommercial pilot.
+services:
+  api:
+    environment:
+      MAUSAM_STORE: /data
+    volumes:
+      - pilot:/data:ro
+    read_only: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/pilot/status', timeout=5)"]
+      interval: 30s
+      timeout: 7s
+      retries: 3
+  web:
+    ports: !override
+      - "127.0.0.1:3000:3000"
+  writer:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["python", "-m", "backend.pilot", "--watch"]
+    environment:
+      MAUSAM_STORE: /data
+      MAUSAM_COMMERCIAL: ${MAUSAM_COMMERCIAL:-0}
+      MAUSAM_REGIONAL: ${MAUSAM_REGIONAL:-0}
+      MAUSAM_FORECAST: ${MAUSAM_FORECAST:-1}
+      MAUSAM_AIR: ${MAUSAM_AIR:-1}
+      MAUSAM_RADAR: ${MAUSAM_RADAR:-1}
+      MAUSAM_TILES: ${MAUSAM_TILES:-0}
+      TMPDIR: /tmp
+    volumes:
+      - pilot:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: "on-failure:3"
+volumes:
+  pilot:

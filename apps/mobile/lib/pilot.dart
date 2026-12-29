@@ -28,6 +28,9 @@ class Pilot {
     final model = Forecast(jsonDecode(body), previous: previous);
     if (model.demo ||
         model.id != id ||
+        model.asOf.isAfter(
+          DateTime.now().toUtc().add(const Duration(minutes: 330)),
+        ) ||
         model.retrieved!.isAfter(
           DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 35)),
         )) {

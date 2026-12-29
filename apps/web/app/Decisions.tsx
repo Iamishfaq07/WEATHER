@@ -1,5 +1,7 @@
 "use client";
+import { Ask } from "./Ask";
 import { useLanguage } from "./Language";
+import { Atlas, towns } from "./Atlas";
 import { Radar } from "./Radar";
 import { useEffect, useState } from "react";
 import type { components } from "./api";
@@ -61,6 +63,12 @@ export function Decisions({
     <section className="decisions" dir={dir} lang={code}>
       <h2>{t("Plan the day")}</h2>
       {picker}
+      <Ask
+        key={data.place_id + data.retrieved_at}
+        data={data}
+        inches={inches}
+        t={t}
+      />
       <div className="modes">
         {["Student", "Driver", "Tourist", "Farmer"].map((m) => (
           <button key={m} aria-pressed={mode === m} onClick={() => choose(m)}>
@@ -146,6 +154,18 @@ function ist(stamp: string) {
   );
 }
 export function Pilot({ city, back }: { city: string; back: () => void }) {
+  const [selected, pick] = useState(city);
+  return <PilotCity key={selected} city={selected} back={back} pick={pick} />;
+}
+function PilotCity({
+  city,
+  back,
+  pick,
+}: {
+  city: string;
+  back: () => void;
+  pick: (v: string) => void;
+}) {
   const [inches, setUnits] = useState(false);
   const [now, time] = useState(0);
   const [model, setModel] = useState<Model>();
@@ -174,9 +194,27 @@ export function Pilot({ city, back }: { city: string; back: () => void }) {
       m.cards?.length &&
       m.hourly.length === 24 &&
       m.travel_hours.length === 48 &&
+      m.decisions.sites.every(
+        (site) =>
+          !site.series ||
+          (site.series.length === 25 &&
+            Date.parse(site.retrieved_at) >= Date.parse(m.as_of) &&
+            Date.parse(site.retrieved_at) < Date.parse(m.valid_until) &&
+            site.series.every(
+              (h, i) =>
+                Date.parse(h.time) === Date.parse(m.as_of) + i * 3600000,
+            )),
+      ) &&
+      m.hourly.every(
+        (h, i) => Date.parse(h.time) === Date.parse(m.as_of) + i * 3600000,
+      ) &&
+      m.travel_hours.every(
+        (h, i) => Date.parse(h.time) === Date.parse(m.as_of) + i * 3600000,
+      ) &&
       Date.parse(m.valid_until) - Date.parse(m.as_of) === 3600000 &&
       Date.parse(m.retrieved_at) >= Date.parse(m.as_of) &&
       Date.parse(m.retrieved_at) < Date.parse(m.valid_until) &&
+      Date.parse(m.as_of) <= Date.now() &&
       Date.parse(m.retrieved_at) <= Date.now() + 300000;
     let saved: Model | undefined;
     time(Date.now());
@@ -228,6 +266,17 @@ export function Pilot({ city, back }: { city: string; back: () => void }) {
         {inches ? "°F · in" : "°C · mm · cm"}
       </button>
       <h1>{city.toUpperCase()} · Private pilot</h1>
+      <label>
+        Forecast for{" "}
+        <select value={city} onChange={(e) => pick(e.target.value)}>
+          {towns.map((t) => (
+            <option key={t} value={t}>
+              {t[0].toUpperCase() + t.slice(1)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <small>Additional towns require regional coverage.</small>
       <p>
         Expected weather · <a href="https://open-meteo.com/">Open-Meteo</a> ·{" "}
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
@@ -285,7 +334,10 @@ export function Pilot({ city, back }: { city: string; back: () => void }) {
         (Date.parse(model.valid_until) <= now ? (
           <p>Expired · {ist(model.valid_until)}. Decisions unavailable.</p>
         ) : (
-          <Decisions data={model} inches={inches} />
+          <>
+            <Atlas data={model} inches={inches} />
+            <Decisions data={model} inches={inches} />
+          </>
         ))}
       <Radar />
       <details>

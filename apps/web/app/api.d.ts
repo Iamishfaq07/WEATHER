@@ -55,6 +55,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pilot/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Coverage
+         * @description Report the store's age and gaps, without causing a refresh.
+         */
+        get: operations["coverage_pilot_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/weather/{place}/changes": {
         parameters: {
             query?: never;
@@ -172,6 +192,23 @@ export interface components {
             /** Hourly */
             hourly: components["schemas"]["AirHour"][];
         };
+        /** Availability */
+        Availability: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "fresh" | "stale" | "expired" | "unavailable";
+            /** Retrieved At */
+            retrieved_at?: string | null;
+            /** Valid Until */
+            valid_until?: string | null;
+            /**
+             * Air Available
+             * @default false
+             */
+            air_available: boolean;
+        };
         /** Card */
         Card: {
             /** Key */
@@ -234,6 +271,19 @@ export interface components {
             mean_absolute_error_c?: number | null;
             /** Snow Agreement Pct */
             snow_agreement_pct?: number | null;
+        };
+        /** Coverage */
+        Coverage: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Places */
+            places: {
+                [key: string]: components["schemas"]["Availability"];
+            };
+            radar: components["schemas"]["Availability"];
         };
         /** Day */
         Day: {
@@ -540,6 +590,22 @@ export interface components {
             /** Probability */
             probability: number;
         };
+        /** PointHour */
+        PointHour: {
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            /** Temperature */
+            temperature: number;
+            /** Visibility M */
+            visibility_m: number;
+            /** Snowfall Cm */
+            snowfall_cm: number;
+            /** Precipitation Mm */
+            precipitation_mm: number;
+        };
         /** Radar */
         Radar: {
             /**
@@ -597,6 +663,12 @@ export interface components {
         };
         /** Site */
         Site: {
+            /** Series */
+            series?: components["schemas"]["PointHour"][] | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
             /** Place */
             place: string;
             /** Elevation M */
@@ -838,6 +910,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    coverage_pilot_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Coverage"];
                 };
             };
         };

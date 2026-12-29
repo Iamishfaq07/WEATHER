@@ -16,6 +16,25 @@ self.addEventListener("install", (event) => {
         ...new Set([...paths, "/brand.svg", "/overcast.webp", "/clouds.webp"]),
       ]);
       await cache.put("/", response);
+      // The optional project tour must never prevent the weather shell
+      // from installing when a connection drops midway through a download.
+      try {
+        const tour = await fetch("/about", { cache: "reload" });
+        if (tour.ok) {
+          const page = await tour.clone().text();
+          const chunks = Array.from(
+            page.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g),
+            (match) => match[1],
+          );
+          const shots = ["sky-dial", "dial", "atlas", "hi", "ur"].map(
+            (name) => "/preview/" + name + ".jpg",
+          );
+          await cache.addAll([
+            ...new Set([...chunks.filter((p) => !paths.includes(p)), ...shots]),
+          ]);
+          await cache.put("/about", tour);
+        }
+      } catch {}
       await self.skipWaiting();
     })(),
   );
@@ -33,10 +52,16 @@ self.addEventListener("activate", (event) =>
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin || event.request.method !== "GET") return;
-  if (event.request.mode === "navigate" && url.pathname === "/") {
-    event.respondWith(fetch(event.request).catch(() => caches.match("/")));
+  if (
+    event.request.mode === "navigate" &&
+    ["/", "/about"].includes(url.pathname)
+  ) {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match(url.pathname)),
+    );
   } else if (
     url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/preview/") ||
     ["/brand.svg", "/clouds.webp", "/overcast.webp"].includes(url.pathname)
   ) {
     event.respondWith(

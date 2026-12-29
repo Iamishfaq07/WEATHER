@@ -37,6 +37,8 @@ Use `npm run dev` for editing. The service worker runs only on production builds
 - Tap the city name to switch cities. Change °C to °F in Settings. Both choices stay on the device.
 - Browse the next 24 hours, expand a day, and open Forecast changes to compare two fixed revisions with matching valid hours. The comparison is against the demo's previous run, independent of visit history.
 - Tap Fictional demo for the source and expiry. The app includes both sample snapshots in the build and caches the public shell for offline reloads. Only the private pilot stores model snapshots.
+- Open /about for the project tour. On supported browsers a successful service worker install saves the demo shell and tries to cache the tour separately. It never caches API responses.
+- Try “PM2.5 at 2 PM?” or “Visibility for school?” in Ask Mausam. The web version selects a dated card or an exact hour with local rules. It has no network inference service.
 - Open Alerts for official links and a fictional exercise timeline. Open JK Live for sample reports filtered by review status. NH44 status stays unknown.
 
 ## Verify and regenerate
@@ -63,7 +65,7 @@ python apps/web/pilot_smoke.py "$mock"
 
 ## Private writer and offline packs
 
-Keep one process writing to a private directory. Use the same MAUSAM_STORE in the writer and API process. The default is .pilot relative to the repository root. Do not serve that directory over HTTP. No keys are required for the fictional app.
+Keep one process writing to a private directory. The CLI holds a nonblocking file lock until exit. Use a local filesystem with working advisory locks. Use the same MAUSAM_STORE in the writer and API process. The default is .pilot relative to the repository root. Do not serve that directory over HTTP. No keys are required for the fictional app.
 
 ```sh
 # From the repository root, in the activated backend environment
@@ -72,6 +74,20 @@ python -m backend.pilot --watch # alternative long-running writer
 ```
 
 Select **Open private pilot** on the web forecast or set WEATHER_API for Flutter. The API only reads stored files. GET /pilot/weather/srinagar and GET /pilot/weather/jammu return 503 until populated. GET /pilot/radar can succeed even when GET /pilot/radar/{epoch}.png has no validated tile. Check the frame clock and the expiry. A missing tile cannot establish dry weather.
+
+GET /pilot/status checks the stored products without contacting providers. It reports the check time, per-place retrieval and expiry, air availability and the radar manifest state. Weather becomes stale after 30 minutes and radar after five. Expiry takes precedence. HTTP 200 means the API answered, even when every place is unavailable. An empty store and an invalid file both withhold readings.
+
+### Private Compose setup
+
+With Docker Compose 2.24.4 or newer, the optional overlay binds the web app and API to loopback and starts a single noncommercial writer. This step contacts providers. The normal demo command still runs without a writer.
+
+```sh
+MAUSAM_REGIONAL=1 docker compose -f compose.yaml -f infra/compose.pilot.yaml up --build
+# In a second terminal
+curl -fsS http://127.0.0.1:8090/pilot/status
+```
+
+The writer owns a persistent volume. The API mounts the volume read-only. Stop the stack with the same two Compose files and `down`. Stopping it retains the volume. To isolate a new evaluation, use a separate Compose project name. Tiles default to disabled.
 
 Export the switches in [.env.example](../.env.example) in the writer shell. The file is a reference and is not loaded automatically.
 

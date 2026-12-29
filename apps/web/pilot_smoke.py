@@ -39,6 +39,13 @@ with sync_playwright() as p:
         "Elevated particles expected",
     ]:
         expect(cards).to_contain_text(phrase)
+    atlas = page.locator(".pilot .atlas")
+    cards.get_by_role("button", name="اردو", exact=True).click()
+    expect(atlas).to_have_attribute("dir", "rtl")
+    expect(atlas).to_contain_text("needs native review")
+    expect(atlas.locator(".atlasGrid")).to_have_attribute("dir", "ltr")
+    cards.get_by_role("button", name="English", exact=True).click()
+    expect(atlas).to_have_attribute("dir", "ltr")
     cards.get_by_text("Tourist", exact=True).click()
     cards.get_by_text("7 days", exact=True).click()
     expect(cards).to_contain_text("33.6 cm")
@@ -57,6 +64,11 @@ with sync_playwright() as p:
     page.clock.fast_forward(3700000)
     expect(page.locator(".pilot")).to_contain_text("Decisions unavailable")
     expect(cards).to_have_count(0)
+    page.context.set_offline(False)
+    page.get_by_role("combobox").select_option("jammu")
+    expect(page.locator(".pilot h1")).to_contain_text("JAMMU")
+    expect(page.locator(".pilot")).to_contain_text("Refresh unavailable")
+    expect(page.locator(".pilotHero")).to_have_count(0)
     assert not errors, errors
     print("Mock pilot cards, radar clock, motion, weekly amounts, offline expiry passed")
     browser.close()

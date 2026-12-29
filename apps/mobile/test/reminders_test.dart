@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
+import 'package:mausam_jk/companion.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mausam_jk/weather.dart';
 import 'package:mausam_jk/morning.dart';
@@ -27,6 +31,34 @@ Forecast model(int hour, {int probability = 50, num rain = .2, num snow = 0}) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('background scheduling is opt-in, deduplicates towns and cancels after final preset', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final r = Reminders(prefs);
+    final events = <bool>[];
+    final transport =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    transport.setMockMethodCallHandler(companion, (call) async {
+      if (call.method == 'configureRefresh') events.add(call.arguments as bool);
+      return true;
+    });
+    addTearDown(() => transport.setMockMethodCallHandler(companion, null));
+    await r.configure(pilot: false);
+    expect(events, [false]);
+    await r.toggle('gulmarg', Preset.wet, true);
+    await r.toggle('gulmarg', Preset.air, true);
+    await r.toggle('jammu', Preset.morning, true);
+    await r.toggle('pahalgam', Preset.visibility, true);
+    expect(r.towns, {'gulmarg', 'jammu', 'pahalgam'});
+    expect(await r.toggle('srinagar', Preset.air, true), false);
+    expect(events.last, true);
+    for (final item in r.enabled) {
+      final pieces = item.split('/');
+      await r.toggle(pieces.first, Preset.values.byName(pieces.last), false);
+    }
+    expect(events.last, false);
+    expect(r.towns, isEmpty);
+  });
   test('rain thresholds, quiet hours, cooldown and hysteresis', () {
     final state = <String, dynamic>{};
     String? check(Forecast f) => evaluate(f, f.asOf, {Preset.wet}, state);

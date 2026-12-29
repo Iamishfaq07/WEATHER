@@ -1,4 +1,4 @@
-"""Opt-in Open-Meteo evaluation for the two-city personal pilot.
+"""Opt-in Open-Meteo evaluation for the personal pilot.
 
 Run one writer with python -m backend.pilot. HTTP reads never contact providers.
 """
@@ -8,13 +8,14 @@ import json
 import os
 import tempfile
 import time
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
 import httpx
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from backend.cards import Card, cards
 from backend.decisions import PLACES, Decisions, decisions, score, site_summary
@@ -142,6 +143,26 @@ class Estimate(Amounts):
     uv: int
     hourly: list[PilotHour] = Field(min_length=24, max_length=24)
     daily: list[PilotDay] = Field(min_length=7, max_length=7)
+
+    @model_validator(mode="after")
+    def check_alignment(self):
+        step = timedelta(hours=1)
+        if (
+            any(t.tzinfo is None for t in (self.as_of, self.retrieved_at, self.valid_until))
+            or self.valid_until != self.as_of + step
+            or not self.as_of <= self.retrieved_at < self.valid_until
+            or self.hourly != self.travel_hours[:24]
+            or any(h.time != self.as_of + step * i for i, h in enumerate(self.travel_hours))
+            or any(s.series and s.series[0].time != self.as_of for s in self.decisions.sites)
+        ):
+            raise ValueError("Forecast timelines disagree")
+        air = self.air_quality
+        if air and (
+            air.valid_until != self.valid_until
+            or any(h.time != self.hourly[i].time for i, h in enumerate(air.hourly))
+        ):
+            raise ValueError("Air timeline differs from weather")
+        return self
 
 
 def amounts(h, i):
@@ -287,6 +308,72 @@ def read_weather(place: str, response: Response) -> Estimate:
 
 
 ERRORS = (httpx.HTTPError, ValueError, KeyError, TypeError, OSError, IndexError, OverflowError)
+
+
+class Availability(BaseModel):
+    state: Literal["fresh", "stale", "expired", "unavailable"]
+    retrieved_at: datetime | None = None
+    valid_until: datetime | None = None
+    air_available: bool = False
+
+
+class Coverage(BaseModel):
+    checked_at: datetime
+    places: dict[str, Availability]
+    radar: Availability
+
+
+@router.get("/pilot/status")
+def coverage(response: Response) -> Coverage:
+    """Report the store's age and gaps, without causing a refresh."""
+    response.headers["Cache-Control"] = "no-store"
+    now = datetime.now(UTC)
+
+    def info(load, interval):
+        try:
+            m = load()
+            if m.retrieved_at > now:
+                raise ValueError("future snapshot")
+            return Availability(
+                state="expired"
+                if now >= m.valid_until
+                else "stale"
+                if now - m.retrieved_at >= interval
+                else "fresh",
+                retrieved_at=m.retrieved_at,
+                valid_until=m.valid_until,
+                air_available=isinstance(m, Estimate)
+                and m.air_quality is not None
+                and now < m.valid_until,
+            )
+        except (HTTPException, ValueError, TypeError):
+            return Availability(state="unavailable")
+
+    return Coverage(
+        checked_at=now,
+        places={k: info(lambda: read_weather(k, response), timedelta(minutes=30)) for k in POINTS},
+        radar=info(lambda: read_radar(response), timedelta(minutes=5)),
+    )
+
+
+@contextmanager
+def writer_lock():
+    STORE.mkdir(exist_ok=True, parents=True)
+    # Close the descriptor to release the lock, including on process exit.
+    with (STORE / ".writer.lock").open("a+b") as lock:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except (BlockingIOError, PermissionError) as exc:
+            raise RuntimeError("Another pilot writer owns this store") from exc
+        yield
 
 
 def enabled(name, default="1"):
@@ -452,7 +539,7 @@ def refresh(*, radar_only=False):
     return int(failures > 0)
 
 
-if __name__ == "__main__":
+def cli():
     parser = argparse.ArgumentParser(description="Refresh noncommercial pilot estimates")
     parser.add_argument(
         "--watch", action="store_true", help="Hourly weather and ten-minute radar updates"
@@ -475,3 +562,8 @@ if __name__ == "__main__":
                 ).total_seconds(),
             )
         )
+
+
+if __name__ == "__main__":
+    with writer_lock():
+        cli()

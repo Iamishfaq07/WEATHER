@@ -1,0 +1,216 @@
+"use client";
+import { useState } from "react";
+import type { components } from "./api";
+import { towns } from "./Atlas";
+
+type Data =
+  components["schemas"]["Estimate"] | components["schemas"]["Snapshot"];
+// Only unambiguous, whole-hour lookups on the current IST timeline.
+const fullHour = /\b(1[0-2]|[1-9])(?::00)?\s*(am|pm)\b/i;
+function lookup(data: Data, input: string, topic: string, imperial: boolean) {
+  const match = input.match(fullHour);
+  if (!match) return;
+  const target =
+    (Number(match[1]) % 12) + (match[2].toLowerCase() === "pm" ? 12 : 0);
+  const local = (time: string) => new Date(Date.parse(time) + 330 * 60000);
+  const row = data.hourly.find((h) => local(h.time).getUTCHours() === target);
+  const missing =
+    "That interval is unavailable. Check the dated decision card.";
+  if (
+    !row ||
+    (/\btoday\b/i.test(input) &&
+      local(row.time).getUTCDate() !== local(data.as_of).getUTCDate())
+  )
+    return missing;
+  const stamp =
+    new Date(row.time).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      dateStyle: "medium",
+      timeStyle: "short",
+    }) + " IST";
+  if (topic === "visibility")
+    return (
+      stamp +
+      " · " +
+      row.visibility_m +
+      " m visibility. Fog and travel status are unconfirmed."
+    );
+  if (topic === "air") {
+    const a = data.air_quality?.hourly.find(
+      (v) => Date.parse(v.time) === Date.parse(row.time),
+    );
+    return a
+      ? stamp +
+          " · PM₂.₅ " +
+          a.pm2_5 +
+          " µg/m³ · PM₁₀ " +
+          a.pm10 +
+          " µg/m³ · US AQI " +
+          a.us_aqi
+      : missing;
+  }
+  if (topic === "timing") {
+    const mm = (v: number) =>
+      imperial ? (v / 25.4).toFixed(2) + " in" : v + " mm";
+    const snow = imperial
+      ? (row.snowfall_cm / 2.54).toFixed(2) + " in"
+      : row.snowfall_cm + " cm";
+    return (
+      stamp +
+      " · " +
+      (row.condition === "partly" ? "partly cloudy" : row.condition) +
+      " · " +
+      row.probability +
+      "% precipitation chance. Hour ending at this time · " +
+      mm(row.precipitation_mm) +
+      " total precipitation · " +
+      mm(row.rain_mm) +
+      " rain · " +
+      snow +
+      " snow."
+    );
+  }
+  return missing;
+}
+
+// Text selects a card. Only the snapshot supplies measurements.
+function intent(input: string, city: string) {
+  const q = input.trim().toLowerCase();
+  if (
+    !q ||
+    /\b(status|closed|open|blocked|airport|flight|safe|safety|warning|alert|road|drive|landslide|closure|kargil|pulwama|anantnag|baramulla|kathua|rajouri|doda|samba|dubai|imd|avalanche|cpcb|naqi|tomorrow|yesterday|weekend|minutes?|cancelled|delay|danger|flood|emergency|next week|delhi|mumbai|leh|london)\b|बंद|सुरक्षित|चेतावनी|अलर्ट|कल|بند|خطر|محفوظ|کل|الرٹ|پرواز|[\d۰-۹०-९]/.test(
+      q.replace(/pm2\.5|nh-?44/g, "").replace(fullHour, ""),
+    )
+  )
+    return;
+  if (/\b(before|after|by|within|between)\b/.test(q)) return;
+  if (
+    (city !== "jammu" && /जम्मू|جموں/.test(q)) ||
+    (city !== "srinagar" && /श्रीनगर|سرینگر/.test(q)) ||
+    (city !== "gulmarg" && /गुलमर्ग|گلمرگ/.test(q)) ||
+    /दिल्ली|دہلی|मुंबई|ممبئی/.test(q)
+  )
+    return;
+  if (towns.some((t) => t !== city && q.includes(t))) return;
+  for (const match of q.matchAll(/\b(?:in|at|near|for)\s+([a-z]+)/g)) {
+    if (
+      ![
+        city,
+        "my",
+        "a",
+        "an",
+        "the",
+        "school",
+        "this",
+        "today",
+        "now",
+        "tonight",
+        "apples",
+        "apple",
+        "fog",
+      ].includes(match[1])
+    )
+      return;
+  }
+  if (/aqi|pm2|air quality|smog|प्रदूषण|آلودگی/.test(q)) return "air";
+  if (/fog|visibility|dhund|कोहरा|دھند/.test(q)) return "visibility";
+  if (/freeze level|freezing|snow line|snowline/.test(q)) return "freezing";
+  if (/frost|orchard|hail|chill hour|apple|पाला|پالا/.test(q)) return "orchard";
+  if (/elevations|gondola/.test(q)) return "gulmarg";
+  if (/most snow|regional snow|snowiest/.test(q)) return "snow24";
+  if (/model revision|accuracy/.test(q)) return "verification";
+  if (
+    /rain|snow|dry gap|umbrella|precipitation|barish|बारिश|बर्फ|بارش|برف/.test(q)
+  )
+    return "timing";
+}
+export function Ask({
+  data,
+  inches,
+  t,
+}: {
+  data: Data;
+  inches: boolean;
+  t: (s: string) => string;
+}) {
+  const [query, set] = useState("");
+  const [topic, select] = useState<string>();
+  const card = data.cards?.find((c) => c.key === topic);
+  const detail = card && lookup(data, query, card.key, inches);
+  return (
+    <details className="ask">
+      <summary>Ask Mausam · {data.place_id.toUpperCase()}</summary>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          select(intent(query, data.place_id) ?? "outside");
+        }}
+      >
+        <label>
+          Ask about this forecast
+          <input
+            maxLength={180}
+            value={query}
+            onChange={(e) => {
+              set(e.target.value);
+              select(undefined);
+            }}
+            placeholder="Any dry gaps?"
+          />
+        </label>
+        <button type="submit">Ask</button>
+      </form>
+      <div className="modes">
+        {[
+          ["timing", "Timing windows"],
+          ["visibility", "Fog & visibility"],
+          ["air", "Air quality"],
+          ["orchard", "Frost & apple chill"],
+          ["snow24", "Regional snow"],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            aria-pressed={key === topic}
+            onClick={() => {
+              set("");
+              select(key);
+            }}
+          >
+            {t(label)}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {topic &&
+          (card ? (
+            <>
+              {detail ? (
+                <p>
+                  <bdi>{t(detail)}</bdi>
+                </p>
+              ) : (
+                <>
+                  <strong>{t(card.title)}</strong>
+                  {(inches ? card.imperial : card.lines).map((line, i) => (
+                    <p key={i}>{t(line)}</p>
+                  ))}
+                </>
+              )}
+              <small>{t(card.source)}</small>
+            </>
+          ) : (
+            <p>
+              Outside this forecast. Choose a topic for{" "}
+              {data.place_id.toUpperCase()}. Use official sources for travel
+              status or warnings.
+            </p>
+          ))}
+      </div>
+      <small>
+        On-device topic matching ·{" "}
+        {data.demo ? "Fictional demo" : "Model estimate"} · Questions stay in
+        this tab.
+      </small>
+    </details>
+  );
+}

@@ -5,6 +5,7 @@ Find a dry gap in Srinagar, compare snow across the mountains or check the air i
 <p align="center">
   <a href="apps/mobile/README.md">Run on iPhone</a> ·
   <a href="#web-demo">Try the web demo</a> ·
+  <a href="docs/ios/mausam-tour.mp4">Watch the 17-second tour</a> ·
   <a href="docs/wallpapers">Wallpapers</a> ·
   <a href="docs/sources.md">Weather data</a> ·
   <a href="CONTRIBUTING.md">Contribute</a> ·
@@ -13,7 +14,7 @@ Find a dry gap in Srinagar, compare snow across the mountains or check the air i
 
 <p align="center">
   <img src="docs/ios/sky-dial.jpg" width="30%" alt="Srinagar at 10 AM with rain expected around 6 PM">
-  <img src="docs/ios/decisions.jpg" width="30%" alt="Fictional low visibility exercise, two rain hours and dry gaps">
+  <img src="apps/web/public/preview/atlas.jpg" width="30%" alt="Fictional snow forecast for Gulmarg on the eight-town map">
   <img src="docs/ios/story.jpg" width="30%" alt="Fictional morning story comparing Srinagar with Jammu">
   <br><sub>Fictional forecasts · Flutter renders with simulated safe areas · <a href="docs/ios/hi.jpg">Hindi preview</a> · <a href="docs/ios/ur.jpg">Urdu preview</a> · <a href="docs/ios/feed.jpg">Feed card</a></sub>
 </p>
@@ -30,6 +31,7 @@ In the Srinagar demo, the previous forecast put rain at **8 PM**. The update bri
 </p>
 </details>
 
+- **Follow the snow.** Open **JK Live → Across J&K**. Pick Gulmarg and move through the next day, one hour at a time. Compare snow, precipitation, temperature or visibility at eight named towns. The map only shows values where a forecast exists.
 - **Compare two cities.** Tap the city name for [both forecasts](docs/ios/locations.jpg). Tap a day to [compare the week](docs/ios/week.jpg).
 - **Check what changed.** Compare matching hours across forecasts, with all times shown in IST.
 - **See the selected weather.** The iPhone app draws rain, snow, fog, clouds and clear skies. Reduce Motion keeps the effects still.
@@ -54,10 +56,10 @@ Choose **Driver** for the next six hours of visibility and official travel links
 | **Ask Mausam** | Ask “Rain at 6 PM?” or “What should I pack?” Listen to the answer or check the hourly readings behind it. Supported iPhones use Apple Intelligence to identify the topic. Common questions and all topic buttons work without the model. |
 | **Widgets** | Small, medium and large Home Screen layouts plus circular, inline and rectangular accessories. The large layout includes a 24-hour temperature curve, precipitation bars and US AQI when available. |
 | **Apple Watch** | Check current conditions, the forecast change summary and twelve hourly estimates from the paired iPhone. Circular, inline and rectangular complications share the same expiry. |
-| **Day planner** | Export an attributed story or feed card. Private estimates enable opt-in local reminders during refresh and a manual departure countdown on supported iPhones. |
+| **Day planner** | Export an attributed story or feed card. Choose reminders for up to three towns in the private pilot. iOS decides when background checks run. Start a departure countdown manually on supported iPhones. |
 | **Sky wallpapers** | Export a still of your selected sky, or [download six wallpapers](docs/wallpapers) for free. |
 
-[Apple platform setup, research and limitations](docs/apple-experience.md) · [Source availability](docs/sources.md)
+[Screenshot drafts and release checks](docs/release.md) · [Apple platform setup, research and limitations](docs/apple-experience.md) · [Source availability](docs/sources.md)
 
 ## iPhone first
 
@@ -83,6 +85,8 @@ docker compose up --build
 ```
 
 [![Mausam JK web demo showing the Srinagar forecast, hourly chart and seven-day outlook](docs/web.jpg)](docs/web.jpg)
+
+Open [the project tour](http://localhost:3000/about) for iPhone screens, privacy and source notes. Try **Ask Mausam** under **Plan the day** with “Rain at 7 PM?” or “Visibility for school?” The answer uses the selected forecast. Your question stays in the browser.
 
 The web demo uses Next.js and FastAPI. See [local setup and tests](docs/development.md) for a Docker-free workflow, API documentation and offline checks.
 

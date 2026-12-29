@@ -69,19 +69,20 @@ class LocationSheet extends StatelessWidget {
     ),
   );
   Widget _tile(BuildContext context, int index, Forecast? data) {
-    final name = titleCase(places[index]);
+    final name = titleCase((pilot ? region : places)[index]);
     final h = data == null || data.expired ? null : data.hours.first;
     final active = current == index;
     final large = MediaQuery.textScalerOf(context).scale(16) > 22;
     final details = data == null
-        ? 'Tap to load forecast'
+        ? 'Tap to check coverage'
         : data.expired
         ? 'Expired · Tap to refresh'
         : '${h!.sky.describe(h.night)} · ${clock(data.asOf)}';
+    final unit = temp(0) == '32°' ? 'F' : 'C';
     final temperature = h == null
         ? null
         : Text(
-            temp(h.temperature),
+            '${temp(h.temperature)}$unit',
             style: const TextStyle(
               fontFamily: 'Fraunces',
               fontSize: 48,
@@ -95,7 +96,8 @@ class LocationSheet extends StatelessWidget {
       selected: active,
       child: Tap(
         onTap: () => Navigator.pop(context, index),
-        label: '$name, $details${h == null ? "" : ", ${temp(h.temperature)}"}',
+        label:
+            '$name, $details${h == null ? "" : ", ${temp(h.temperature)}$unit"}',
         child: Container(
           clipBehavior: Clip.antiAlias,
           foregroundDecoration: BoxDecoration(

@@ -1,5 +1,6 @@
 import 'language.dart';
 import 'trust.dart';
+import 'atlas.dart';
 import 'radar.dart';
 import 'tools_sheet.dart';
 import 'reminders.dart';
@@ -69,7 +70,12 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> with WidgetsBindingObserver {
-  late int index = widget.prefs.getString('place') == 'jammu' ? 1 : 0;
+  List<String> get choices => pilot ? region : places;
+  late int index = choices
+      .indexOf(
+        widget.prefs.getString(pilot ? 'pilot-place' : 'place') ?? 'srinagar',
+      )
+      .clamp(0, choices.length - 1);
   late bool fahrenheit = widget.prefs.getBool('fahrenheit') ?? false;
   int tab = 0;
   Hour? preview;
@@ -77,25 +83,31 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   final scroll = ScrollController(keepScrollOffset: false);
   final forecasts = <String, Forecast>{};
   final pending = <String>{}, failed = <String>{};
-  Timer? timer;
+  Timer? timer, expiryTimer;
   bool get pilot => widget.pilot != null;
-  String get id => places[index];
-  Forecast get data => forecasts[id] ?? widget.forecasts[index];
+  String get id => choices[index];
+  Forecast get data => forecasts[id] ?? widget.forecasts[pilot ? 0 : index];
   bool get missing => pilot && !forecasts.containsKey(id);
 
   @override
   void initState() {
     super.initState();
     if (!pilot) {
+      unawaited(Reminders(widget.prefs).configure(pilot: false));
       publish();
       return;
     }
     WidgetsBinding.instance.addObserver(this);
-    for (final city in places) {
+    for (final city in choices) {
       final saved = widget.pilot!.cached(city);
       if (saved != null) forecasts[city] = saved;
     }
     publish();
+    companion.setMethodCallHandler((call) async {
+      if (call.method != 'backgroundRefresh') return null;
+      return backgroundRefresh();
+    });
+    unawaited(Reminders(widget.prefs).configure());
     refresh();
     timer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() {});
@@ -112,6 +124,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     scrub.dispose();
     scroll.dispose();
     timer?.cancel();
+    expiryTimer?.cancel();
+    if (pilot) companion.setMethodCallHandler(null);
     super.dispose();
   }
 
@@ -120,62 +134,86 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) refresh();
   }
 
-  void publish() => unawaited(syncCard(missing ? null : data, temp));
+  void publish() {
+    scheduleExpiry();
+    unawaited(syncCard(missing ? null : data, temp));
+  }
 
-  Future<void> refresh() async {
-    final city = id;
-    if (!pilot || pending.contains(city)) return;
+  void scheduleExpiry() {
+    expiryTimer?.cancel();
+    if (missing || !pilot || data.expired) return;
+    final remaining = data.expires.difference(
+      DateTime.now().toUtc().add(const Duration(minutes: 330)),
+    );
+    expiryTimer = Timer(remaining, () {
+      if (!mounted) return;
+      setState(() => preview = null);
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        refresh();
+      }
+    });
+  }
+
+  // Cold launches, the resume callback and iOS refresh can overlap. Share one
+  // future so each town evaluates hysteresis and publishes its cards once.
+  final running = <String, Future<bool>>{};
+
+  Future<bool> update(String city) => running.putIfAbsent(
+    city,
+    () => loadTown(city).whenComplete(() {
+      running.remove(city);
+    }),
+  );
+
+  Future<bool> loadTown(String city) async {
+    if (!mounted || !pilot) return false;
     setState(() => pending.add(city));
     try {
       final result = await widget.pilot!.refresh(city);
-      if (!mounted) return;
+      if (!mounted) return false;
       if (forecasts[city]?.retrieved != result.retrieved) {
         forecasts[city] = result;
         if (city == id) preview = null;
       }
       failed.remove(city);
-      final reminders = Reminders(widget.prefs);
-      unawaited(reminders.check(result));
-      for (final other in reminderPlaces) {
-        if (other != city &&
-            reminders.enabled.any((s) => s.startsWith('$other/'))) {
-          unawaited(checkSaved(other, reminders));
-        }
+      if (city == id) {
+        scheduleExpiry();
+        await syncCard(result, temp);
       }
-      if (city == id) publish();
+      await Reminders(widget.prefs).check(result);
+      return !result.expired;
     } catch (_) {
       failed.add(city);
+      return false;
     } finally {
-      if (mounted) setState(() => pending.remove(city));
+      pending.remove(city);
+      if (mounted) setState(() {});
     }
+  }
+
+  Future<bool> backgroundRefresh() async {
+    if (!pilot || !mounted) return false;
+    final targets = Reminders(widget.prefs).towns;
+    if (targets.isEmpty) return false;
+    final results = await Future.wait(targets.map(update));
+    return results.any((ok) => ok);
+  }
+
+  Future<void> refresh() async {
+    if (!pilot) return;
+    final targets = {id, ...Reminders(widget.prefs).towns};
+    await Future.wait(targets.map(update));
   }
 
   String temp(int c) => '${fahrenheit ? (c * 1.8 + 32).round() : c}°';
   String get unit => fahrenheit ? 'F' : 'C';
-
-  Future<void> checkSaved(String other, Reminders reminders) async {
-    if (!pending.add(other)) return;
-    try {
-      final f = await widget.pilot!.refresh(other);
-      if (mounted) {
-        setState(() => forecasts[other] = f);
-        if (id == other) publish();
-      }
-      await reminders.check(f);
-    } on Exception {
-      return;
-    } finally {
-      pending.remove(other);
-      if (mounted) setState(() {});
-    }
-  }
 
   void pickCity() async {
     final next = await showCupertinoModalPopup<int>(
       context: context,
       builder: (_) => LocationSheet(
         forecasts: pilot
-            ? [for (final place in places) forecasts[place]]
+            ? [for (final place in choices) forecasts[place]]
             : widget.forecasts,
         current: index,
         temp: temp,
@@ -190,7 +228,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       });
       publish();
       refresh();
-      await widget.prefs.setString('place', data.id);
+      await widget.prefs.setString(pilot ? 'pilot-place' : 'place', id);
     }
   }
 
@@ -278,10 +316,11 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                   constraints: const BoxConstraints(maxWidth: 620),
                   child: ListView(
                     controller: scroll,
-                    key: ValueKey('${data.id}-$tab'),
+                    key: ValueKey('$id-$tab'),
                     padding: EdgeInsets.fromLTRB(16, 4, 16, 112 + safe.bottom),
                     children: [
                       ForecastHeader(
+                        place: titleCase(id),
                         data: data,
                         pilot: pilot,
                         missing: missing,
@@ -305,7 +344,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                               Text(
                                 pending.contains(id)
                                     ? 'Checking the forecast…'
-                                    : 'No saved forecast for ${data.city}.',
+                                    : 'No saved forecast for ${titleCase(id)}.',
                               ),
                               if (!pending.contains(id))
                                 Tap(
@@ -390,7 +429,9 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                                   builder: (_) => ToolsSheet(
                                     data,
                                     pilot
-                                        ? forecasts[places[1 - index]]
+                                        ? forecasts[index == 0
+                                              ? "jammu"
+                                              : "srinagar"]
                                         : widget.forecasts[1 - index],
                                     widget.prefs,
                                   ),
@@ -534,6 +575,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   }
 
   List<Widget> live() => [
+    if (!missing) Atlas(data, imperial: fahrenheit, key: ValueKey(id)),
     if (pilot) RadarView(widget.pilot!),
     if (pilot)
       const Panel(

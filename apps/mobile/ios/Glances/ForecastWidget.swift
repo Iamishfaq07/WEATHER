@@ -24,16 +24,8 @@ struct Provider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
         let now = latest()
         var entries = [now]
-        if let card = now.card, !card.demo, card.current(at: now.date) {
-            // The current contract expires in one hour. Never advance the
-            // current temperature into a later, already expired estimate.
-            if let received = card.retrieved {
-                let stale = Date(timeIntervalSince1970: received + 1800)
-                if stale > now.date && stale < card.expiry {
-                    entries.append(Entry(date: stale, card: card))
-                }
-            }
-            entries.append(Entry(date: card.expiry, card: card))
+        if let card = now.card {
+            entries += card.timeline(after: now.date).map { Entry(date: $0, card: card) }
         }
         completion(Timeline(entries: entries, policy: .never))
     }
@@ -130,7 +122,17 @@ struct ForecastView: View {
             default: Text(label)
             }
         } else {
-            Label(entry.card == nil ? "Open Mausam JK" : "Expired · Open Mausam JK", systemImage: "cloud")
+            if let card = entry.card {
+                VStack(alignment: .leading) {
+                    Text(card.age(at: entry.date)).bold()
+                    if family != .accessoryCircular && family != .accessoryInline {
+                        Text(card.city + " · " + card.stamp).font(.caption2)
+                        Text("Open Mausam JK").font(.caption2)
+                    }
+                }.accessibilityLabel(card.city + ". " + card.age(at: entry.date) + ". Open Mausam JK to refresh.")
+            } else {
+                Label("Open Mausam JK", systemImage: "cloud")
+            }
         }
     }
 
@@ -146,8 +148,16 @@ struct ForecastView: View {
         #if os(watchOS)
         Color.clear
         #else
-        let sun = entry.card?.icon.contains("sun") == true
-        LinearGradient(colors: [sun ? Color(red:0.14,green:0.28,blue:0.46) : Color(red:0.2,green:0.18,blue:0.34),
+        let symbol = entry.card.flatMap { $0.current(at: entry.date) ? $0.icon : nil } ?? ""
+        let top: Color = {
+            if symbol.contains("snow") { return Color(red:0.23,green:0.34,blue:0.47) }
+            if symbol.contains("rain") || symbol.contains("drizzle") { return Color(red:0.09,green:0.27,blue:0.34) }
+            if symbol.contains("fog") { return Color(red:0.27,green:0.31,blue:0.35) }
+            if symbol.contains("moon") { return Color(red:0.12,green:0.14,blue:0.3) }
+            if symbol.contains("sun") { return Color(red:0.14,green:0.28,blue:0.46) }
+            return Color(red:0.2,green:0.18,blue:0.34)
+        }()
+        LinearGradient(colors: [top,
                                 Color(red:0.06,green:0.08,blue:0.15)], startPoint:.top, endPoint:.bottom)
         #endif
     }

@@ -6,10 +6,20 @@ const table: Record<string, string[]> = phrases;
 export function useLanguage() {
   const [lang, set] = useState(0);
   useEffect(() => {
-    try {
-      const i = Number(localStorage.getItem("cardLanguage"));
-      if (i === 1 || i === 2) set(i);
-    } catch {}
+    const change = (event: Event) => set((event as CustomEvent<number>).detail);
+    const restore = () => {
+      try {
+        const i = Number(localStorage.getItem("cardLanguage"));
+        set(i === 1 || i === 2 ? i : 0);
+      } catch {}
+    };
+    restore();
+    window.addEventListener("cardLanguage", change);
+    window.addEventListener("storage", restore);
+    return () => {
+      window.removeEventListener("cardLanguage", change);
+      window.removeEventListener("storage", restore);
+    };
   }, []);
   const t = (key: string) => {
     if (!lang) return key;
@@ -32,7 +42,9 @@ export function useLanguage() {
           key={i}
           aria-pressed={i === lang}
           onClick={() => {
-            set(i);
+            window.dispatchEvent(
+              new CustomEvent("cardLanguage", { detail: i }),
+            );
             try {
               localStorage.setItem("cardLanguage", String(i));
             } catch {}

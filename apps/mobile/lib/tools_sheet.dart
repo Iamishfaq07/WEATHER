@@ -75,33 +75,35 @@ class _ToolsState extends State<ToolsSheet> {
               const Text(
                 'Reminders and departure countdowns require private estimates. No demo notifications are sent.',
               )
-            else if (!f.expired) ...[
-              Text('Leave in…', style: display.copyWith(fontSize: 24)),
-              const Text(
-                'Manual countdown · ends before this estimate expires. No live radar updates.',
-              ),
-              Wrap(
-                spacing: 12,
-                children: [
-                  for (final minutes in [5, 15, 30])
-                    if (DateTime.now().millisecondsSinceEpoch / 1000 +
-                            minutes * 60 <
-                        epoch(f.expires))
-                      Tap(
-                        onTap: () => run(
-                          () => companion.invokeMethod<bool>('departure', {
-                            'minutes': minutes,
-                            'place': f.city,
-                            'start': epoch(f.asOf),
-                          }),
+            else ...[
+              if (!f.expired) ...[
+                Text('Leave in…', style: display.copyWith(fontSize: 24)),
+                const Text(
+                  'Manual countdown · ends before this estimate expires. No live radar updates.',
+                ),
+                Wrap(
+                  spacing: 12,
+                  children: [
+                    for (final minutes in [5, 15, 30])
+                      if (DateTime.now().millisecondsSinceEpoch / 1000 +
+                              minutes * 60 <
+                          epoch(f.expires))
+                        Tap(
+                          onTap: () => run(
+                            () => companion.invokeMethod<bool>('departure', {
+                              'minutes': minutes,
+                              'place': f.city,
+                              'start': epoch(f.asOf),
+                            }),
+                          ),
+                          child: Text('$minutes min'),
                         ),
-                        child: Text('$minutes min'),
-                      ),
-                ],
-              ),
+                  ],
+                ),
+              ],
               Text('Free reminders', style: display.copyWith(fontSize: 24)),
               const Text(
-                'Evaluated on app refresh only. Quiet from 10 PM to 7 AM IST. One reminder per place every two hours. Gulmarg requires the regional writer.',
+                'Checked on refresh. iOS chooses when background checks run. Delivery may be delayed or skipped. Quiet from 10 PM to 7 AM IST. One reminder per place every two hours. Select up to three towns. Additional towns need the regional writer.',
               ),
               Wrap(
                 spacing: 12,
@@ -119,6 +121,19 @@ class _ToolsState extends State<ToolsSheet> {
                     ),
                 ],
               ),
+              if (reminders.towns.length == 3 &&
+                  !reminders.towns.contains(city))
+                const Text(
+                  'Turn off a town before adding a fourth.',
+                  style: TextStyle(color: saffron),
+                ),
+              if (reminders.enabled.isNotEmpty)
+                Text(
+                  widget.prefs.getBool('refresh-requested') == true
+                      ? 'Background checks requested'
+                      : 'Foreground checks only · check Background App Refresh settings',
+                  style: const TextStyle(color: aqua),
+                ),
               for (final p in Preset.values)
                 Row(
                   children: [
@@ -127,8 +142,11 @@ class _ToolsState extends State<ToolsSheet> {
                       label: p.label,
                       child: CupertinoSwitch(
                         value: reminders.enabled.contains('$city/${p.name}'),
-                        onChanged: (on) =>
-                            run(() => reminders.toggle(city, p, on)),
+                        onChanged:
+                            reminders.towns.length == 3 &&
+                                !reminders.towns.contains(city)
+                            ? null
+                            : (on) => run(() => reminders.toggle(city, p, on)),
                       ),
                     ),
                   ],

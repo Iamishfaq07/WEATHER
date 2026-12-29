@@ -1,4 +1,5 @@
 import 'weather.dart';
+import 'language.dart';
 
 enum Topic {
   overview('The next 24 hours'),
@@ -11,6 +12,12 @@ enum Topic {
   changes('What changed?'),
   wind('Wind'),
   sunlight('UV index'),
+  visibility('Fog & visibility'),
+  snow24('Regional snow'),
+  freezing('Freezing level'),
+  orchard('Frost & apple chill'),
+  gulmarg('Gulmarg elevations'),
+  verification('Model revisions'),
   unsupported('Outside this forecast');
 
   const Topic(this.title);
@@ -22,9 +29,14 @@ bool wet(Hour h) => switch (h.sky) {
   _ => false,
 };
 
+final _wholeHour = RegExp(
+  r'\b(1[0-2]|[1-9])(?::00)?\s*(am|pm)\b',
+  caseSensitive: false,
+);
+
 // Free text chooses a topic. Only the validated snapshot supplies facts.
 Topic routeQuestion(String input, Forecast data, {String? model}) {
-  final q = input.toLowerCase();
+  final q = input.toLowerCase().replaceAll('nh-44', 'nh44');
   bool mentions(String pattern) =>
       RegExp('\\b(?:$pattern)\\b', caseSensitive: false).hasMatch(q);
   final foreign = RegExp(r'\b(?:in|at|near|for)\s+([a-z]+)\b')
@@ -53,17 +65,66 @@ Topic routeQuestion(String input, Forecast data, {String? model}) {
           'outside',
           'next',
           'us',
+          'school',
+          'frost',
+          'apple',
+          'fog',
+          'home',
+          'visibility',
+          'work',
         ].contains(word),
       );
+  final rest = q
+      .replaceAll('nh44', '')
+      .replaceAll('pm2.5', '')
+      .replaceFirst(_wholeHour, '');
+  if (RegExp(r'[\d۰-۹०-९]|\b(?:before|after|by|within|between)\b')
+          .hasMatch(rest) ||
+      (data.id != 'jammu' && RegExp('जम्मू|جموں').hasMatch(q)) ||
+      (data.id != 'srinagar' && RegExp('श्रीनगर|سرینگر').hasMatch(q)) ||
+      (data.id != 'gulmarg' && RegExp('गुलमर्ग|گلمرگ').hasMatch(q)) ||
+      RegExp('दिल्ली|دہلی|मुंबई|ممبئی').hasMatch(q)) {
+    return Topic.unsupported;
+  }
+  final check = _wholeHour.firstMatch(q);
+  if (check != null && mentions('today')) {
+    final hour = int.parse(check[1]!) % 12 + (check[2] == 'pm' ? 12 : 0);
+    if (hour < data.asOf.hour) return Topic.unsupported;
+  }
   if (q.trim().isEmpty ||
       foreign.isNotEmpty ||
       mentions(
-        'kargil|pulwama|anantnag|baramulla|kathua|rajouri|doda|samba|london|dubai|gulmarg|pahalgam|sonamarg|patnitop|banihal|kupwara|leh|delhi|mumbai|flight|airport|cancelled|minutes?|danger|safety|safe|risk|flood|avalanche|emergency|warning|alert|closed|closure|road|nh44|travel|drive|driving|school|landslide|yesterday|next week|tomorrow|weekend',
+        'kargil|pulwama|anantnag|baramulla|kathua|rajouri|doda|samba|london|dubai|leh|delhi|mumbai|flight|airport|cancelled|delayed|open|status|blocked|clearance|diverted|cpcb|naqi|official|minutes?|danger|safety|safe|risk|flood|avalanche|emergency|warning|alert|closed|closure|road|travel|drive|driving|landslide|yesterday|next week|tomorrow|weekend',
       ) ||
-      places.any((p) => p != data.id && q.contains(p))) {
+      RegExp('चेतावनी|बंद|सुरक्षित|अलर्ट|कल|خطر|محفوظ|بند|کل|الرٹ|پرواز')
+          .hasMatch(q) ||
+      region.any((p) => p != data.id && mentions(p))) {
     return Topic.unsupported;
   }
-  if (mentions('aqi|pm2|pollution|air quality')) return Topic.air;
+  if (mentions('aqi|pm2|pollution|air quality|smog') ||
+      RegExp('हवा|प्रदूषण|آلودگی|ہوا کا معیار').hasMatch(q)) {
+    return Topic.air;
+  }
+  if (mentions('fog|visibility|mist|dhund|dhundh') ||
+      RegExp('कोहरा|धुंध|دھند').hasMatch(q)) {
+    return Topic.visibility;
+  }
+  if (mentions('school|nh44')) return Topic.unsupported;
+  if (mentions('freezing level|freezing height|snow line|snowline')) {
+    return Topic.freezing;
+  }
+  if (mentions('frost|chill hours|orchard|apples?|hail|pala') ||
+      RegExp('पाला|सेब|پالا|سیب').hasMatch(q)) {
+    return Topic.orchard;
+  }
+  if (mentions('gondola|elevations|apharwat|kongdoori')) return Topic.gulmarg;
+  if (mentions('regional snow|most snow|snowiest|snow totals|snow ranking')) {
+    return Topic.snow24;
+  }
+  if (mentions('verification|accuracy|model error|revisions')) {
+    return Topic.verification;
+  }
+  if (RegExp('बारिश|बर्फ|برف|بارش').hasMatch(q)) return Topic.timing;
   if (mentions('window|windows|peak|heaviest|dry gap')) return Topic.timing;
   if (mentions('pack|wear|clothes|clothing|jacket|coat|layers')) {
     return Topic.packing;
@@ -151,10 +212,7 @@ class Outlook {
 
   Hour? requestedHour(String? question) {
     if (question == null) return null;
-    final match = RegExp(
-      r'\b(1[0-2]|[1-9])(?::00)?\s*(am|pm)\b',
-      caseSensitive: false,
-    ).firstMatch(question);
+    final match = _wholeHour.firstMatch(question);
     if (match == null) return null;
     final target =
         int.parse(match[1]!) % 12 + (match[2]!.toLowerCase() == 'pm' ? 12 : 0);
@@ -167,21 +225,73 @@ class Outlook {
     }
     final source =
         '${data.demo ? "Fictional demo" : "Open-Meteo estimate"} · ${data.city} · ${date(data.asOf)} ${clock(data.asOf)} · valid to ${date(data.expires)} ${clock(data.expires)} · ${temp(0) == '32°' ? '°F' : '°C'}';
-    return '${_describe(topic, at: at)}\n\n$source';
+    final review = language.value == 0
+        ? ''
+        : '\nTranslation preview · needs native review';
+    return '${_describe(topic, at: at)}\n\n$source$review';
   }
 
   String _describe(Topic topic, {Hour? at}) {
-    if (topic == Topic.air || topic == Topic.timing) {
+    const cardTopics = {
+      Topic.air,
+      Topic.timing,
+      Topic.visibility,
+      Topic.freezing,
+      Topic.snow24,
+      Topic.orchard,
+      Topic.gulmarg,
+      Topic.verification,
+    };
+    if (cardTopics.contains(topic)) {
       final card = data.cards.where((e) => e['key'] == topic.name).firstOrNull;
-      if (card == null || at != null) {
-        return 'That interval is unavailable. Check the dated decision card.';
+      const unavailable =
+          'That interval is unavailable. Check the dated decision card.';
+      if (card == null) return unavailable;
+      final citation = tr(card['source']);
+      if (at != null) {
+        final stamp = '${date(at.time)} · ${clock(at.time)}';
+        if (topic == Topic.air && data.air != null) {
+          final row = (data.air!['hourly'] as List)
+              .where((h) => ist(h['time']) == at.time)
+              .firstOrNull;
+          if (row != null) {
+            return '$stamp · PM₂.₅ ${row['pm2_5']} µg/m³ · PM₁₀ ${row['pm10']} µg/m³ · US AQI ${row['us_aqi']}\n$citation';
+          }
+        }
+        if (topic == Topic.visibility && at.visibilityM != null) {
+          return '$stamp · ${at.visibilityM} m visibility. Fog and travel status are unconfirmed. Check official updates.\n$citation';
+        }
+        if (topic == Topic.timing &&
+            at.precipitation != null &&
+            at.snow != null) {
+          final imperial = temp(0) == '32°';
+          final wet = imperial
+              ? '${(at.precipitation! / 25.4).toStringAsFixed(2)} in'
+              : '${at.precipitation} mm';
+          final snow = imperial
+              ? '${(at.snow! / 2.54).toStringAsFixed(2)} in'
+              : '${at.snow} cm';
+          return 'Hour ending $stamp · $wet total precipitation · $snow snow.\n$citation';
+        }
+        return unavailable;
       }
-      return "${card['title']}\n${card['lines'].join('\n')}\n${card['source']}";
+      final lines = card[temp(0) == '32°' ? 'imperial' : 'lines'] as List;
+      return [
+        tr(card['title']),
+        for (final l in lines) tr(l),
+        citation,
+      ].join('\n');
     }
     if (at != null && topic != Topic.unsupported) {
       return '${date(at.time)} at ${clock(at.time)} · ${at.sky.describe(at.night)}, ${temp(at.temperature)}. ${at.probability == null ? "Hourly precipitation probability is unavailable." : "Precipitation chance is ${at.probability}%."}';
     }
     switch (topic) {
+      case Topic.visibility:
+      case Topic.snow24:
+      case Topic.orchard:
+      case Topic.freezing:
+      case Topic.gulmarg:
+      case Topic.verification:
       case Topic.timing:
       case Topic.air:
         return 'No estimate available.';

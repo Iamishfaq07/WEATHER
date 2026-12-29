@@ -28,6 +28,7 @@ import {
 import type { components } from "./api";
 import { labels, Sky } from "./Sky";
 import { Alerts } from "./Language";
+import { Atlas } from "./Atlas";
 import { Decisions, Pilot } from "./Decisions";
 import examples from "./demo.json";
 
@@ -610,6 +611,7 @@ export default function Home() {
               Reviewed demo reports for {cities[city]}. Live sources have not
               been checked.
             </p>
+            <Atlas key={city} data={data} inches={fahrenheit} />
             {data.reports.map((r) => (
               <article key={r.id}>
                 <small>
@@ -623,6 +625,7 @@ export default function Home() {
           </section>
         )}
         <footer>
+          <a href="/about">About Mausam JK</a>
           <span>Sample data only · All times in IST</span>
           <button onClick={() => setTick((t) => t + 1)}>
             <RefreshCw />

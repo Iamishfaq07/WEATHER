@@ -30,6 +30,8 @@ To install the paired watchOS 10+ app and iOS 16+ widgets, follow the [native se
 
 ## Plan the day
 
+Open **JK Live** and choose a layer in **Across J&K**. The grid plots the available named points through the next 24 hours. Snow and precipitation cover the hour ending at the displayed time. The fictional map has eight towns. The private picker offers eight towns and shows an unavailable state for any missing forecast. Only Srinagar and Jammu have full demo dashboards.
+
 Scroll to the decision cards to choose an audience or try Hindi and Urdu. Keep the review notice visible during localization tests. **Sources & offline** opens saved packs and the model comparison history. **Day planner** exports a story or feed image, with an explicit fictional label for sample forecasts. Enable local reminders only in the private pilot. See [writer flags](../../docs/development.md) for the additional towns and radar.
 
 ## Compare forecasts
@@ -82,3 +84,6 @@ From this directory, run `flutter test test/capture.dart`. It writes PNGs into `
 
 
 Linux golden tests use the bundled Fraunces font and static skies. To intentionally update the baselines run `flutter test --update-goldens test/hero_test.dart` and inspect both images. The separate capture suite also loads Noto Sans Arabic and Devanagari when installed under /usr/share/fonts/truetype/noto. Test renders use substitute fonts and do not establish iPhone performance or native text quality.
+
+
+See the [release checklist](../../docs/release.md) to generate six iPhone screenshot drafts and a silent tour, or to prepare a local signed demo archive on a Mac.

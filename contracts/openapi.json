@@ -97,6 +97,25 @@
         }
       }
     },
+    "/pilot/status": {
+      "get": {
+        "summary": "Coverage",
+        "description": "Report the store's age and gaps, without causing a refresh.",
+        "operationId": "coverage_pilot_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coverage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/weather/{place}/changes": {
       "get": {
         "summary": "Compare",
@@ -360,6 +379,54 @@
         ],
         "title": "AirQuality"
       },
+      "Availability": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "fresh",
+              "stale",
+              "expired",
+              "unavailable"
+            ],
+            "title": "State"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "air_available": {
+            "type": "boolean",
+            "title": "Air Available",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "Availability"
+      },
       "Card": {
         "properties": {
           "key": {
@@ -546,6 +613,32 @@
         },
         "type": "object",
         "title": "ComparisonScore"
+      },
+      "Coverage": {
+        "properties": {
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "places": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Availability"
+            },
+            "type": "object",
+            "title": "Places"
+          },
+          "radar": {
+            "$ref": "#/components/schemas/Availability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checked_at",
+          "places",
+          "radar"
+        ],
+        "title": "Coverage"
       },
       "Day": {
         "properties": {
@@ -1280,6 +1373,48 @@
         ],
         "title": "PilotHour"
       },
+      "PointHour": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "temperature": {
+            "type": "integer",
+            "maximum": 65.0,
+            "minimum": -90.0,
+            "title": "Temperature"
+          },
+          "visibility_m": {
+            "type": "integer",
+            "maximum": 200000.0,
+            "minimum": 0.0,
+            "title": "Visibility M"
+          },
+          "snowfall_cm": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Snowfall Cm"
+          },
+          "precipitation_mm": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Precipitation Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time",
+          "temperature",
+          "visibility_m",
+          "snowfall_cm",
+          "precipitation_mm"
+        ],
+        "title": "PointHour"
+      },
       "Radar": {
         "properties": {
           "kind": {
@@ -1370,6 +1505,44 @@
       },
       "Site": {
         "properties": {
+          "series": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PointHour"
+                },
+                "type": "array",
+                "maxItems": 25,
+                "minItems": 25
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
           "place": {
             "type": "string",
             "title": "Place"

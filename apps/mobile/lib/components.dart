@@ -202,6 +202,7 @@ class Tap extends StatelessWidget {
     button: true,
     label: label,
     excludeSemantics: label != null,
+    onTap: label != null ? onTap : null,
     child: CupertinoButton(
       padding: EdgeInsets.zero,
       minimumSize: const Size(44, 44),

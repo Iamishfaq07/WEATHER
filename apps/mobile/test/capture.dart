@@ -16,7 +16,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('render', (t) async {
-    t.view.physicalSize = const Size(393, 852);
+    const release = bool.fromEnvironment('STORE_DRAFTS');
+    t.view.physicalSize = release ? const Size(440, 956) : const Size(393, 852);
+    final output = release ? 'build/store-drafts' : 'build/previews';
+    Directory(output).createSync(recursive: true);
     t.view.devicePixelRatio = 1;
     t.view.padding = const FakeViewPadding(top: 45, bottom: 28);
     await t.runAsync(() async {
@@ -64,11 +67,15 @@ void main() {
       await t.runAsync(() async {
         final b =
             key.currentContext!.findRenderObject() as RenderRepaintBoundary;
-        final pic = await b.toImage(pixelRatio: 2);
+        final motion = id.startsWith('turn-') || id.startsWith('map-');
+        final pic = await b.toImage(pixelRatio: release && !motion ? 3 : 2);
+        if (release && !motion) {
+          expect(pic.width, 1320);
+          expect(pic.height, 2868);
+        }
         final bytes = await pic.toByteData(format: ui.ImageByteFormat.png);
         pic.dispose();
-        File('build/previews/$id.png')
-            .writeAsBytesSync(bytes!.buffer.asUint8List());
+        File('$output/$id.png').writeAsBytesSync(bytes!.buffer.asUint8List());
       });
     }
 
@@ -135,6 +142,27 @@ void main() {
     });
     await open('srinagar');
     await shot('srinagar');
+    await t.tap(find.text('JK Live'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Snow'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('GUL'));
+    t.widget<CupertinoSlider>(find.byType(CupertinoSlider)).onChanged!(8);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Across J&K'));
+    await t.pumpAndSettle();
+    await shot('atlas');
+    if (release) {
+      for (int i = 0; i < 24; i++) {
+        t.widget<CupertinoSlider>(find.byType(CupertinoSlider)).onChanged!(
+          i.toDouble(),
+        );
+        await t.pump(const Duration(milliseconds: 150));
+        await shot('map-$i');
+      }
+    }
+    await t.tap(find.text('Weather'));
+    await t.pumpAndSettle();
     await t.ensureVisible(find.text('Plan the day'));
     await t.pumpAndSettle();
     await shot('plan');
@@ -147,7 +175,7 @@ void main() {
     await t.pumpAndSettle();
     t.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
     await t.pumpAndSettle();
-    if (const bool.fromEnvironment('CAPTURE_MOTION')) {
+    if (release || const bool.fromEnvironment('CAPTURE_MOTION')) {
       final dial = t.getRect(find.byKey(const ValueKey('sky-dial')));
       final center = dial.topLeft + Offset(dial.width / 2, dial.width / 2);
       Offset point(double i) =>
@@ -173,6 +201,10 @@ void main() {
     await t.runAsync(() => Future.delayed(const Duration(milliseconds: 350)));
     await t.pump(const Duration(milliseconds: 180));
     await shot('dial');
+    if (release) {
+      await t.pumpWidget(const SizedBox());
+      return;
+    }
     await t.tap(find.text('Back to now'));
     await t.pumpAndSettle();
     await t.tap(find.text('Srinagar'));

@@ -1,0 +1,9 @@
+# For hosts that build without BuildKit secret mounts, such as Railway.
+# Local and Compose builds use backend/Dockerfile.
+FROM python:3.12-slim
+WORKDIR /srv
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend backend
+COPY fixtures fixtures
+CMD ["python","-m","backend.serve"]

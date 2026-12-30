@@ -8,6 +8,7 @@
 | IMD and SACHET warnings | Links only | No successful check. Require authorised intake, scope validation, update and cancellation replay, rights and fallback review. |
 | Traffic orders | Links only | No validated direction, vehicle class or active time window. |
 | Local reports | Test only | Fictional records with explicit status. Obtain publisher permission, validate provenance and require human review before any publication. |
+| Claude (Ask service) | Optional, off without a key | Receives the typed question and one stored forecast. Output is a labelled AI summary, never a weather source. The app and web demo do not call it yet. |
 | DeepSeek | Disabled | No outbound data. Gate on processing rights and grounding tests. |
 
 ## Private Open-Meteo evaluation
@@ -55,7 +56,7 @@ With MAUSAM_TILES=1 the private radar writer stores only the fixed Web Mercator 
 
 ## Freshness, privacy and safety
 
-The phone and browser fetch snapshots by place ID from the configured server. The writer uses fixed reference coordinates. Neither the demo nor the private client requests GPS, an account or analytics consent. Server access logs can contain IPs and requested place IDs. Treat the server as private. The app stores selection, units, language and the per-place snapshot locally. The iPhone can also request the same private snapshots in the background for up to three towns with enabled reminders. Presets and cooldowns stay local. Questions are processed on the device. The iPhone passes a reduced forecast to the App Group and paired Watch. A typed indoor reading stays in view memory. System sharing and opening external links leave the app only by user action.
+The phone and browser fetch snapshots by place ID from the configured server. The writer uses fixed reference coordinates. Neither the demo nor the private client requests GPS, an account or analytics consent. Server access logs can contain IPs and requested place IDs. Treat the server as private. The app stores selection, units, language and the per-place snapshot locally. The iPhone can also request the same private snapshots in the background for up to three towns with enabled reminders. Presets and cooldowns stay local. Questions are processed on the device. The server also has an optional `POST /ask` route that sends a typed question, without an address or identifier, to Anthropic. No client calls it yet. Update this section, the in-app privacy copy and the store privacy answers before one does. The iPhone passes a reduced forecast to the App Group and paired Watch. A typed indoor reading stays in view memory. System sharing and opening external links leave the app only by user action.
 
 The pilot issue hour ends at the next IST hour boundary. The freshness label changes to stale 30 minutes after retrieval, then expired at the boundary even if the last download was recent. Never extend expiry on a failed fetch. The pack is a saved forecast for reference, not a guarantee of current travel conditions. The fictional sample uses its own fixed clock. Sample notifications are disabled.
 

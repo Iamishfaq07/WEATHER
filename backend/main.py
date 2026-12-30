@@ -8,6 +8,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from backend.ask import router as ask_router
 from backend.cards import Card, cards
 from backend.decisions import PLACES, Decisions, PointHour, Site, decisions, point_hours
 from backend.pilot import router as pilot_router
@@ -19,6 +20,7 @@ REPLAY = json.loads((ROOT / "fixtures/replay.json").read_text())
 NOW = datetime.fromisoformat("2026-03-27T04:30:00Z")
 app = FastAPI(title="Mausam JK • demo", version="0.1.0")
 app.include_router(pilot_router)
+app.include_router(ask_router)
 Condition = Literal["sunny", "partly", "cloudy", "rain"]
 
 

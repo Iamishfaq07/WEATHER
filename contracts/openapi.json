@@ -116,6 +116,44 @@
         }
       }
     },
+    "/ask": {
+      "post": {
+        "summary": "Ask",
+        "operationId": "ask_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Question"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/weather/{place}/changes": {
       "get": {
         "summary": "Compare",
@@ -378,6 +416,57 @@
           "hourly"
         ],
         "title": "AirQuality"
+      },
+      "Answer": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "place_id": {
+            "type": "string",
+            "title": "Place Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "ai_summary",
+            "title": "Kind",
+            "default": "ai_summary"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "default": "Written by AI from a model forecast. Not an official warning."
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "default": "claude-haiku-5-5"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid Until"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "place_id",
+          "as_of",
+          "valid_until",
+          "attribution"
+        ],
+        "title": "Answer"
       },
       "Availability": {
         "properties": {
@@ -1492,6 +1581,37 @@
           "precipitation_mm"
         ],
         "title": "PointHour"
+      },
+      "Question": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Place"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 2,
+            "title": "Question"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "ur"
+            ],
+            "title": "Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "question"
+        ],
+        "title": "Question"
       },
       "Radar": {
         "properties": {

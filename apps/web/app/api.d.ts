@@ -75,6 +75,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask */
+        post: operations["ask_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/weather/{place}/changes": {
         parameters: {
             query?: never;
@@ -191,6 +208,41 @@ export interface components {
             valid_until: string;
             /** Hourly */
             hourly: components["schemas"]["AirHour"][];
+        };
+        /** Answer */
+        Answer: {
+            /** Answer */
+            answer: string;
+            /** Place Id */
+            place_id: string;
+            /**
+             * Kind
+             * @default ai_summary
+             * @constant
+             */
+            kind: "ai_summary";
+            /**
+             * Label
+             * @default Written by AI from a model forecast. Not an official warning.
+             */
+            label: string;
+            /**
+             * Model
+             * @default claude-haiku-5-5
+             */
+            model: string;
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /**
+             * Valid Until
+             * Format: date-time
+             */
+            valid_until: string;
+            /** Attribution */
+            attribution: string;
         };
         /** Availability */
         Availability: {
@@ -628,6 +680,19 @@ export interface components {
             /** Precipitation Mm */
             precipitation_mm: number;
         };
+        /** Question */
+        Question: {
+            /** Place */
+            place: string;
+            /** Question */
+            question: string;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "hi" | "ur";
+        };
         /** Radar */
         Radar: {
             /**
@@ -968,6 +1033,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Coverage"];
+                };
+            };
+        };
+    };
+    ask_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Question"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

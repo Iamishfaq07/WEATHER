@@ -102,9 +102,32 @@ Export the switches in [.env.example](../.env.example) in the writer shell. The 
 
 Turning off ingestion does not delete earlier files. Use a separate store to isolate configurations. Run only mocked tests in CI. Backend tests block real HTTP transports. Editing fixtures/phrases.json requires the same generation step as a forecast change. Read [the source registry](sources.md) before changing any thresholds or provider.
 
+### Ask service
+
+`POST /ask` answers a typed question from the stored forecast for one place, using Claude Haiku 5.5. It needs `ANTHROPIC_API_KEY` in the API process. Without the key the route returns 503 and everything else works as before. Keep the key in the host's secret store, never in the app or this repository, and set a monthly spend limit in the Claude Console.
+
+```sh
+curl -fsS http://127.0.0.1:8090/ask -H 'Content-Type: application/json' \
+  -d '{"place":"srinagar","question":"Will it snow tonight?","language":"en"}'
+```
+
+`language` is `en`, `hi` or `ur`. A question has 2 to 300 characters. Show `label` with every `answer`. Fall back to the on-device answer for any other status: 404 unknown place, 422 invalid or declined question, 429 limit reached (see `Retry-After`), 502 incomplete answer, 503 no current forecast, no key or service unavailable. Allow up to 35 seconds.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| MAUSAM_ASK_PER_HOUR | 20 | Questions per IP address per hour. |
+| MAUSAM_ASK_PER_DAY | 1000 | Questions from everyone per UTC day. |
+| MAUSAM_PROXY | 0 | Set to 1 only behind a proxy that overwrites `X-Real-IP`, such as Railway. |
+
+Limits live in memory, so a restart clears them. Logs hold the place, token counts and errors, never the question.
+
+### One-container hosting
+
+`python -m backend.serve` runs the API and the single writer together for hosts that attach a volume to one service. It listens on `PORT`. Set `MAUSAM_STORE` to the volume path and run exactly one replica.
+
 ## Before a public pilot
 
-The demo uses a fixed clock at 10 AM IST on 27 March 2026. Official sources remain links only. The fixture replay runs in memory. It does not ingest CAP or send notifications. There is no staff console, Android target, database, remote AI service or live warning feed. The radar view is a private prototype.
+The demo uses a fixed clock at 10 AM IST on 27 March 2026. Official sources remain links only. The fixture replay runs in memory. It does not ingest CAP or send notifications. There is no staff console, Android target, database or live warning feed. The optional Ask service is off by default. The radar view is a private prototype.
 
 Before a public pilot, verify provider rights and dated samples, implement durable intake and withdrawal handling, then validate freshness, permissions, connectivity and offline expiry on real devices. See [source status](sources.md).
 

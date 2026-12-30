@@ -50,6 +50,20 @@ class _HourChartState extends State<HourChart> {
     final data = widget.data;
     final hours = data.hours;
     final h = hours[index];
+    final available = hours.every((row) => row.probability != null);
+    final imperial = widget.temp(0) == '32°';
+    final wet = h.precipitation;
+    final snow = h.snow;
+    final signalOnly =
+        wet == 0 &&
+        snow == 0 &&
+        const {
+          Sky.rain,
+          Sky.drizzle,
+          Sky.snow,
+          Sky.freezing,
+          Sky.storm,
+        }.contains(h.sky);
     final tall = MediaQuery.textScalerOf(context).scale(16) > 22;
     final values = hours
         .map((h) => rain ? h.probability! : h.temperature)
@@ -106,7 +120,7 @@ class _HourChartState extends State<HourChart> {
                 ],
               ),
               const SizedBox(height: 12),
-              if (!data.demo)
+              if (available)
                 SizedBox(
                   width: double.infinity,
                   child: CupertinoSlidingSegmentedControl<bool>(
@@ -152,12 +166,19 @@ class _HourChartState extends State<HourChart> {
                   ),
                 ],
               ),
-              if (!data.demo)
+              if (available)
                 Text(
                   rain
                       ? 'Hourly chance of precipitation'
                       : '${h.probability}% chance of precipitation',
                   style: const TextStyle(color: secondary, fontSize: 15),
+                ),
+              if (wet != null && snow != null)
+                Text(
+                  signalOnly
+                      ? "Possible · no measurable amount through ${clock(h.time)}"
+                      : "Hour ending ${clock(h.time)} · ${imperial ? '${(wet / 25.4).toStringAsFixed(2)} in' : '$wet mm'} total · ${imperial ? '${(snow / 2.54).toStringAsFixed(2)} in' : '$snow cm'} snow",
+                  style: const TextStyle(color: secondary, fontSize: 14),
                 ),
               const SizedBox(height: 18),
               Row(
@@ -276,7 +297,7 @@ class _HourChartState extends State<HourChart> {
               const SizedBox(height: 12),
               Text(
                 data.demo
-                    ? 'Hourly demo forecast for ${data.city}'
+                    ? 'Fictional · Hourly demo forecast for ${data.city}'
                     : '${data.expired ? 'Expired · ' : ''}Open-Meteo · CC BY 4.0 · Rounded hourly model estimates',
                 style: const TextStyle(color: secondary, fontSize: 13),
               ),

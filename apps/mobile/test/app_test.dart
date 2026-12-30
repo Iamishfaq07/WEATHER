@@ -172,6 +172,9 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Now'));
     await t.pumpAndSettle();
+    expect(find.text('CLOUD COVER'), findsOneWidget);
+    expect(find.text('Precipitation'), findsOneWidget);
+    expect(find.textContaining('5% chance of precipitation'), findsOneWidget);
     final chart = t.getRect(find.byKey(const ValueKey('hour-chart')));
     await t.tapAt(Offset(chart.left + chart.width * 8 / 23, chart.center.dy));
     await t.pump();

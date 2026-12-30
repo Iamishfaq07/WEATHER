@@ -31,9 +31,7 @@ void main() {
         expect(routeQuestion(query, city, model: 'timing'), Topic.unsupported);
       }
       expect(routeQuestion('PM2.5 at 6 pm?', city), Topic.air);
-      expect(routeQuestion('पाला', city), Topic.orchard);
-      expect(routeQuestion('دھند', city), Topic.visibility);
-      expect(routeQuestion('बर्फ', city), Topic.timing);
+      expect(routeQuestion('Frost?', city), Topic.orchard);
       expect(routeQuestion('Where is the snow line?', city), Topic.freezing);
       expect(
         o.describe(Topic.visibility, at: city.hours[4]),

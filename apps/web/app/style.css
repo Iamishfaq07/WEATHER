@@ -938,10 +938,6 @@ dialog .heading {
   flex: 1;
   min-width: 72px;
 }
-.decisions[dir="rtl"],
-[dir="rtl"] h2 {
-  text-align: right;
-}
 .pilot details {
   padding: 16px 0;
 }
@@ -964,13 +960,6 @@ dialog .heading {
   border-radius: 10px;
   margin-block: 8px;
 }
-.decisions[lang="ur"] h2,
-.decisions[lang="ur"] h3,
-.decisions[lang="ur"] p {
-  line-height: 1.7;
-  letter-spacing: normal;
-}
-
 .timingHook {
   display: inline-block;
   background: #122139e6;
@@ -1170,7 +1159,36 @@ dialog .heading {
 
 body :is(button, input, select, summary, a) { min-height: 44px; min-width: 44px; }
 body a, body summary { display: inline-flex; align-items: center; }
-[lang="ur"], [lang="ur"] :is(button, p, small, h2, h3, input) { line-height: 1.95; }
 @media (prefers-reduced-motion: reduce) {
   html, body * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+/* Forecast headlines stay visible at every text size. */
+details.decision { padding: 0; }
+details.decision[open] { padding-bottom: 18px; }
+details.decision > summary {
+  display: grid;
+  position: relative;
+  cursor: pointer;
+  padding: 16px 32px 16px 0;
+  gap: 6px;
+  list-style: none;
+  line-height: 1.4;
+}
+details.decision > summary::-webkit-details-marker { display: none; }
+details.decision > summary::after {
+  position:absolute; right:8px; top:24px; content:"";
+  width:9px; height:9px; border: solid #b7e6ea;
+  border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+details.decision[open] > summary::after { transform:rotate(225deg); }
+.briefTitle { font: 500 21px/1.25 Georgia,serif; color:#fff3dd; }
+.briefReading { font-size:15px; color:#c4d4e8; }
+details.decision > summary strong { font-size:14px; color:#ffcf98; }
+.readings { padding:20px; border-radius:24px; color:#fff5df; background:linear-gradient(125deg,#244564,#18253f); }
+.readings h2 { font:500 24px Georgia,serif; color:inherit; margin:0 0 6px; }
+.readings small { line-height:1.5; color:#d4e6f5; }
+.readings dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); margin:16px 0 0; gap:14px; }
+.readings dt { font-size:14px; color:#d4e6f5; }
+.readings dd { font-size:20px; margin:4px 0 0; }
+.weekPreview summary { cursor:pointer; }

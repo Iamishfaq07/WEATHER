@@ -1,4 +1,4 @@
-"""Render a fictional, silent iPhone tour and six screenshot drafts locally."""
+"""Render a fictional, silent iPhone tour and four screenshot drafts locally."""
 import argparse
 from pathlib import Path
 import struct
@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 APP = Path(__file__).resolve().parents[1]
 ROOT = APP / "build/store-drafts"
-STILLS = ["srinagar", "dial", "atlas", "plan", "hi", "ur"]
+STILLS = ["srinagar", "dial", "atlas", "plan"]
 # Source, frames/s (0 for a still), duration and title.
 CLIPS = [
     ("srinagar", 0, 2, "Will it rain before I get home?"),
@@ -16,8 +16,6 @@ CLIPS = [
     ("dial", 0, 1.8, "Rain in Srinagar"),
     ("map-%d", 6, 4, "Where could it snow?"),
     ("plan", 0, 2.4, "Find the dry hours"),
-    ("hi", 0, 2, "Hindi preview"),
-    ("ur", 0, 2, "Urdu preview"),
 ]
 
 

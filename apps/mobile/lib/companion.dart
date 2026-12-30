@@ -30,24 +30,6 @@ String cardPayload(Forecast? data, String Function(int) temp) {
   final day = data.days.first;
   return jsonEncode({
     'city': data.city,
-    'words': {
-      for (final s in [
-        'Fictional demo',
-        'Expired',
-        'refresh needed',
-        'ago',
-        'Stale',
-        'Open-Meteo estimate',
-        'Air unavailable',
-        'temperature',
-        'precipitation',
-        'Open Mausam JK',
-        'retrieved',
-        'Review',
-      ])
-        s: tr(s),
-    },
-    'preview': language.value != 0,
     'retrieval': tr(clock(data.retrieved ?? data.asOf)),
     'windows': [
       for (final w in data.windows)
@@ -82,14 +64,7 @@ String cardPayload(Forecast? data, String Function(int) temp) {
     'icon': _symbol(now),
     'temperature': temp(now.temperature),
     'range': '↗ ${temp(day.high)}   ↘ ${temp(day.low)}',
-    'summary': language.value == 0
-        ? data.summary
-        : tr(
-            data.cards
-                    .where((c) => c['key'] == 'timing')
-                    .firstOrNull?['title'] ??
-                '',
-          ),
+    'summary': data.summary,
     'hours': [
       for (final h in data.hours)
         {

@@ -11,6 +11,80 @@ type Model = components["schemas"]["Estimate"];
 type Data = components["schemas"]["Snapshot"] | Model;
 type Card = components["schemas"]["Card"];
 
+const modes = [
+  "Highlights",
+  "Show all",
+  "Student",
+  "Driver",
+  "Tourist",
+  "Farmer",
+];
+function brief(c: Card, data: Data, inches: boolean) {
+  if (c.key === "air" && data.air_quality)
+    return `US AQI ${data.air_quality.us_aqi} · PM₂.₅ ${data.air_quality.pm2_5} µg/m³`;
+  if (c.key === "visibility" && data.travel_hours.length >= 7) {
+    const low = Math.min(
+      ...data.travel_hours.slice(0, 7).map((h) => h.visibility_m),
+    );
+    return (
+      "Lowest over 6 h · " +
+      (inches ? (low / 1609.344).toFixed(2) + " mi" : low + " m")
+    );
+  }
+  if (["cold", "wear", "snow24", "snow7", "freezing", "school"].includes(c.key))
+    return (inches ? c.imperial : c.lines)[0];
+}
+export function Readings({ data, inches }: { data: Data; inches: boolean }) {
+  const h = data.travel_hours[0];
+  if (!h) return null;
+  const amount = (n: number, scale: number, unit: string) =>
+    inches ? (n / scale).toFixed(2) + " in" : n + " " + unit;
+  const values = [
+    ["Cloud cover", h.cloud_cover + "%"],
+    [
+      "Visibility",
+      inches
+        ? (h.visibility_m / 1609.344).toFixed(2) + " mi"
+        : h.visibility_m / 1000 + " km",
+    ],
+    ["Rain", amount(h.rain_mm, 25.4, "mm")],
+    ["Snow", amount(h.snowfall_cm, 2.54, "cm")],
+  ];
+  if (!data.demo)
+    values.push(
+      ["Humidity", data.humidity + "%"],
+      [
+        "Wind",
+        (inches
+          ? (data.wind / 1.609344).toFixed(1) + " mph"
+          : data.wind + " km/h") +
+          " from " +
+          data.direction,
+      ],
+      ["UV index", String(data.uv)],
+      [
+        "Feels like",
+        inches ? Math.round(data.feels * 1.8 + 32) + " °F" : data.feels + " °C",
+      ],
+    );
+  return (
+    <section className="readings">
+      <h2>Conditions</h2>
+      <small>
+        {data.demo ? "Fictional demo" : "Open-Meteo estimate"} · Hour ending{" "}
+        {ist(h.time)}
+      </small>
+      <dl>
+        {values.map(([name, value]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
 function Monitor({ outdoor }: { outdoor: number }) {
   const [reading, setReading] = useState<{ value: string; stamp: string }>();
   return (
@@ -54,13 +128,14 @@ export function Decisions({
   data: Data;
   inches?: boolean;
 }) {
-  const { t, picker, dir, code } = useLanguage();
-  const [compare, toggleCompare] = useState(false);
-  const [mode, choose] = useState("Show all");
+  const { t, dir, code } = useLanguage();
+
+  const [mode, choose] = useState("Highlights");
   const [week, setWeek] = useState(false);
   useEffect(() => {
     try {
-      choose(localStorage.audience || "Show all");
+      if (modes.includes(localStorage.plannerMode))
+        choose(localStorage.plannerMode);
       setWeek(localStorage.snowWeek === "true");
     } catch {}
   }, []);
@@ -82,13 +157,13 @@ export function Decisions({
     .filter(
       (c) =>
         mode === "Show all" ||
+        (mode === "Highlights" && c.key === "wear") ||
         c.audience.includes(mode) ||
         c.level ||
-        ["timing", "visibility", "air", "cold", "ice", "breathing"].includes(
-          c.key,
-        ),
+        c.title === "Refreeze possible" ||
+        ["timing", "visibility", "air", "breathing"].includes(c.key),
     )
-    .filter((c) => compare || c.key !== "verification")
+
     .filter((c) => c.key !== (week ? "snow24" : "snow7"));
   const items = visible
     .filter((c) => !["outlook", "gulmarg", "gondola"].includes(c.key))
@@ -104,10 +179,14 @@ export function Decisions({
   return (
     <section className="decisions" dir={dir} lang={code}>
       <h2>{t("Plan the day")}</h2>
-      {picker}
+      <small>
+        {data.place_id.toUpperCase()} ·{" "}
+        {data.demo ? "Fictional demo" : "Open-Meteo estimate"} ·{" "}
+        {ist(data.as_of)}
+      </small>
       <div className="modes">
         <button aria-pressed={calm} onClick={() => simplify(!calm)}>
-          {t("Calm")}
+          {calm ? "Exit calm" : "Calm"}
         </button>
         <label>
           {t("Pin a date")}{" "}
@@ -156,22 +235,15 @@ export function Decisions({
         />
       )}
       <div className="modes">
-        {!calm && mode === "Show all" && (
-          <button
-            aria-pressed={compare}
-            onClick={() => toggleCompare(!compare)}
-          >
-            {t("Model comparison")}
-          </button>
-        )}
-        {["Show all", "Student", "Driver", "Tourist", "Farmer"].map((m) => (
+        {modes.map((m) => (
           <button
             key={m}
             aria-pressed={mode === m}
             onClick={() => {
               choose(m);
+              simplify(false);
               try {
-                localStorage.audience = m;
+                localStorage.plannerMode = m;
               } catch {}
             }}
           >
@@ -181,18 +253,52 @@ export function Decisions({
       </div>
       {!items.length && <p>No decision cards available.</p>}
       {items
-        .filter((c) => !calm || c.level || c.key === "timing")
+        .filter(
+          (c) =>
+            !calm ||
+            c.level ||
+            c.title === "Refreeze possible" ||
+            c.key === "timing",
+        )
         .map((c) => (
-          <section className={"decision " + (c.level ?? "")} key={c.key}>
-            {calm && c.level && <p>{t("Call home")}</p>}
-            {c.level && (
-              <strong>
-                {t(data.demo ? "Fictional demo" : "Model outlook")} ·{" "}
-                {data.place_id.toUpperCase()} · {t(c.level)} ·{" "}
-                {t("No official warning or travel status.")}
-              </strong>
-            )}
-            <h3>{t(inches ? c.imperial_title : c.title)}</h3>
+          <details
+            className={"decision " + (c.level ?? "")}
+            key={c.key.startsWith("snow") ? "snow" : c.key}
+          >
+            <summary>
+              <span className="briefTitle">
+                {inches ? c.imperial_title : c.title}
+              </span>
+              {brief(c, data, inches) && (
+                <span className="briefReading">{brief(c, data, inches)}</span>
+              )}
+              {c.key === "air" && data.air_quality && !data.demo && (
+                <span className="briefReading">
+                  CAMS model estimate, not a CPCB station ·{" "}
+                  {Date.now() - Date.parse(data.air_quality.retrieved_at) >
+                  3600000
+                    ? "Stale · "
+                    : ""}
+                  {ist(data.air_quality.retrieved_at)}
+                </span>
+              )}
+              {c.key === "air" && c.level === "episode" && (
+                <span>Reduce strenuous outdoor activity.</span>
+              )}
+              {c.level === "cold" && (
+                <span>
+                  Ventilate heaters. Never sleep with an unvented heater.
+                </span>
+              )}
+              {calm && c.level && <p>{t("Call home")}</p>}
+              {c.level && (
+                <strong>
+                  {t(data.demo ? "Fictional demo" : "Mausam JK model outlook")}{" "}
+                  · {data.place_id.toUpperCase()} · {t(c.level)} ·{" "}
+                  {t("No official warning or travel status.")}
+                </strong>
+              )}
+            </summary>
             {(c.key === "air" || c.key === "freezing") && (
               <Guide layer={c.key} />
             )}
@@ -274,7 +380,7 @@ export function Decisions({
                 </a>
               </p>
             )}
-            {code !== "en" && <p>{t("Review")}</p>}
+
             {c.key === "air" &&
               !data.demo &&
               data.air_quality &&
@@ -290,7 +396,7 @@ export function Decisions({
                 {r.source !== c.source && <small>{t(r.source)}</small>}
               </section>
             ))}
-          </section>
+          </details>
         ))}
     </section>
   );
@@ -544,6 +650,26 @@ function PilotCity({
           </section>
         ) : (
           <>
+            <Readings data={model} inches={inches} />
+            <details className="weekPreview">
+              <summary>7-day forecast</summary>
+              <small>
+                Open-Meteo estimate · {ist(model.retrieved_at)} · Low / high
+              </small>
+              {model.daily.map((day) => (
+                <p key={day.start}>
+                  {new Date(day.start).toLocaleDateString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                  })}{" "}
+                  · {temperature(day.low)} / {temperature(day.high)} ·{" "}
+                  {day.condition.replaceAll("_", " ")} ·{" "}
+                  {day.precipitation_probability}% precipitation chance
+                </p>
+              ))}
+            </details>
             <Atlas key={model.retrieved_at} data={model} inches={inches} />
             <Decisions data={model} inches={inches} />
           </>

@@ -32,7 +32,7 @@ To install the paired watchOS 10+ app and iOS 16+ widgets, follow the [native se
 
 Open **JK Live** and choose a layer in **Across J&K**. The grid plots the available named points through the next 24 hours. Snow and precipitation cover the hour ending at the displayed time. The fictional map has eight towns. The private picker offers eight towns and shows an unavailable state for any missing forecast. Only Srinagar and Jammu have full demo dashboards.
 
-Scroll to the decision cards to choose an audience or try Hindi and Urdu. Keep the review notice visible during localization tests. **Sources & offline** opens saved packs and the model comparison history. **Day planner** exports a story or feed image, with an explicit fictional label for sample forecasts. Enable local reminders only in the private pilot. See [writer flags](../../docs/development.md) for the additional towns and radar.
+Check the condition tiles below the weekly forecast. Tap a headline in **Highlights** for details or **Show all** for the full list. **Sources & offline** opens saved packs and the model comparison history. **Day planner** exports a story or feed image, with an explicit fictional label for sample forecasts. Enable local reminders only in the private pilot. See [writer flags](../../docs/development.md) for the additional towns and radar.
 
 ## Compare forecasts
 
@@ -83,7 +83,7 @@ The tests exercise the rain comparison, saved location and temperature preferenc
 From this directory, run `flutter test test/capture.dart`. It writes PNGs into `build/previews`. The test loads Open Sans Light, Regular, Semibold and Bold from `/usr/share/fonts/truetype/open-sans`. Use `--dart-define=FONT_PATH=/path/to/fonts` for another directory and `--dart-define=CAPTURE_MOTION=true` for dial, rain and snow frames. Add `--dart-define=CAPTURE_WALLPAPERS=true` to render six 1290 × 2796 PNGs. The capture test only changes weather samples in memory.
 
 
-Linux golden tests use the bundled Fraunces font and static skies. To intentionally update the baselines run `flutter test --update-goldens test/hero_test.dart` and inspect both images. The separate capture suite also loads Noto Sans Arabic and Devanagari when installed under /usr/share/fonts/truetype/noto. Test renders use substitute fonts and do not establish iPhone performance or native text quality.
+Linux golden tests use the bundled Fraunces font and static skies. To intentionally update the baselines run `flutter test --update-goldens test/hero_test.dart` and inspect both images. Test renders use substitute fonts and do not establish iPhone performance or native text quality.
 
 
-See the [release checklist](../../docs/release.md) to generate six iPhone screenshot drafts and a silent tour, or to prepare a local signed demo archive on a Mac.
+See the [release checklist](../../docs/release.md) to generate four iPhone screenshot drafts and a silent tour, or to prepare a local signed demo archive on a Mac.

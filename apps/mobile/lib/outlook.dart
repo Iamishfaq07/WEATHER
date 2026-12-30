@@ -80,12 +80,8 @@ Topic routeQuestion(String input, Forecast data, {String? model}) {
       .replaceAll('nh44', '')
       .replaceAll('pm2.5', '')
       .replaceFirst(_wholeHour, '');
-  if (RegExp(r'[\d۰-۹०-९]|\b(?:before|after|by|within|between)\b')
-          .hasMatch(rest) ||
-      (data.id != 'jammu' && RegExp('जम्मू|جموں').hasMatch(q)) ||
-      (data.id != 'srinagar' && RegExp('श्रीनगर|سرینگر').hasMatch(q)) ||
-      (data.id != 'gulmarg' && RegExp('गुलमर्ग|گلمرگ').hasMatch(q)) ||
-      RegExp('दिल्ली|دہلی|मुंबई|ممبئی').hasMatch(q)) {
+  if (RegExp(r'[\u0600-\u06ff\u0900-\u097f]').hasMatch(q) ||
+      RegExp(r'\d|\b(?:before|after|by|within|between)\b').hasMatch(rest)) {
     return Topic.unsupported;
   }
   final check = _wholeHour.firstMatch(q);
@@ -98,25 +94,20 @@ Topic routeQuestion(String input, Forecast data, {String? model}) {
       mentions(
         'kargil|pulwama|anantnag|baramulla|kathua|rajouri|doda|samba|london|dubai|leh|delhi|mumbai|flight|airport|cancelled|delayed|open|status|blocked|clearance|diverted|cpcb|naqi|official|minutes?|danger|safety|safe|risk|flood|avalanche|emergency|warning|alert|closed|closure|road|travel|drive|driving|landslide|yesterday|next week|tomorrow|weekend',
       ) ||
-      RegExp('चेतावनी|बंद|सुरक्षित|अलर्ट|कल|خطر|محفوظ|بند|کل|الرٹ|پرواز')
-          .hasMatch(q) ||
       region.any((p) => p != data.id && mentions(p))) {
     return Topic.unsupported;
   }
-  if (mentions('aqi|pm2|pollution|air quality|smog') ||
-      RegExp('हवा|प्रदूषण|آلودگی|ہوا کا معیار').hasMatch(q)) {
+  if (mentions('aqi|pm2|pollution|air quality|smog')) {
     return Topic.air;
   }
-  if (mentions('fog|visibility|mist|dhund|dhundh') ||
-      RegExp('कोहरा|धुंध|دھند').hasMatch(q)) {
+  if (mentions('fog|visibility|mist|dhund|dhundh')) {
     return Topic.visibility;
   }
   if (mentions('school|nh44')) return Topic.unsupported;
   if (mentions('freezing level|freezing height|snow line|snowline')) {
     return Topic.freezing;
   }
-  if (mentions('frost|chill hours|orchard|apples?|hail|pala') ||
-      RegExp('पाला|सेब|پالا|سیب').hasMatch(q)) {
+  if (mentions('frost|chill hours|orchard|apples?|hail|pala')) {
     return Topic.orchard;
   }
   if (mentions('gondola|elevations|apharwat|kongdoori')) return Topic.gulmarg;
@@ -126,7 +117,6 @@ Topic routeQuestion(String input, Forecast data, {String? model}) {
   if (mentions('verification|accuracy|model error|revisions')) {
     return Topic.verification;
   }
-  if (RegExp('बारिश|बर्फ|برف|بارش').hasMatch(q)) return Topic.timing;
   if (mentions('window|windows|peak|heaviest|dry gap')) return Topic.timing;
   if (mentions('pack|wear|clothes|clothing|jacket|coat|layers')) {
     return Topic.packing;
@@ -222,52 +212,12 @@ class Outlook {
   }
 
   String describe(Topic topic, {Hour? at}) {
-    if (language.value != 0) {
-      final review = tr('Review');
-      if (data.expired) return '${tr("Expired estimate")} · $review';
-      final name = switch (topic) {
-        Topic.precipitation || Topic.dryWindow => 'timing',
-        _ => topic.name,
-      };
-      final card = data.cards.where((e) => e['key'] == name).firstOrNull;
-      final us = temp(0) == '32°';
-      final source =
-          card?['source'] ??
-          '${data.city} · ${data.demo ? "Fictional demo" : "Open-Meteo estimate"} · ${date(data.asOf)} ${clock(data.asOf)} · valid to ${clock(data.expires)}';
-      String answer;
-      if (topic == Topic.unsupported) {
-        answer = 'Outside this forecast';
-      } else if (at != null) {
-        answer = topic == Topic.precipitation
-            ? _describe(Topic.timing, at: at)
-            : _describe(topic, at: at);
-      } else if (card != null) {
-        answer = [
-          card[us ? 'imperial_title' : 'title'],
-          ...card[us ? 'imperial' : 'lines'],
-        ].join('\n');
-      } else {
-        answer = switch (topic) {
-          Topic.sunlight => 'UV · ${data.uv}',
-          Topic.wind =>
-            'Wind · ${us ? '${(data.wind / 1.609344).toStringAsFixed(1)} mph' : '${data.wind} km/h'} · ${data.direction}',
-          Topic.changes => 'Model revisions · ${data.changes.length}',
-          Topic.temperature || Topic.overview =>
-            '${hours.first.sky.label} · ${temp(hours.first.temperature)} · ${temp(low.temperature)}–${temp(high.temperature)} °${us ? "F" : "C"}',
-          _ => 'Outside this forecast',
-        };
-      }
-      return '${tr(answer)}\n${tr(source)}\n$review';
-    }
     if (data.expired) {
       return 'This estimate has expired. Refresh the forecast to ask about the next 24 hours.';
     }
     final source =
         '${data.demo ? "Fictional demo" : "Open-Meteo estimate"} · ${data.city} · ${date(data.asOf)} ${clock(data.asOf)} · valid to ${date(data.expires)} ${clock(data.expires)} · ${temp(0) == '32°' ? '°F' : '°C'}';
-    final review = language.value == 0
-        ? ''
-        : '\nTranslation preview · needs native review';
-    return '${_describe(topic, at: at)}\n\n$source$review';
+    return '${_describe(topic, at: at)}\n\n$source';
   }
 
   String _describe(Topic topic, {Hour? at}) {

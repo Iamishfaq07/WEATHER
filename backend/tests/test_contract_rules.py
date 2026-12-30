@@ -1,4 +1,3 @@
-import json
 import re
 from pathlib import Path
 
@@ -7,7 +6,6 @@ import pytest
 
 from backend import transport
 from backend.decisions import LEVELS, PLACES
-from backend.main import snapshot
 
 root = Path(__file__).resolve().parents[2]
 
@@ -49,44 +47,10 @@ def test_retry_backoff_and_throttle(monkeypatch):
             transport.get(c, "https://example.invalid")
 
 
-def test_phrase_coverage():
-    table = json.loads((root / "fixtures/phrases.json").read_text())
-    pattern = re.compile(
-        r"(?<![a-zA-Z])(?:"
-        + "|".join(map(re.escape, sorted(table, key=len, reverse=True)))
-        + r")(?![a-zA-Z₀-₉])"
-    )
-    cases = []
-    for name in ("srinagar", "jammu"):
-        for c in snapshot(name).cards:
-            cases.extend([c.title, c.imperial_title, c.source, *c.lines, *c.imperial])
-    for file, start, end in [
-        ("outlook", "enum Topic {", "const Topic("),
-        ("reminders", "enum Preset {", "const Preset("),
-        ("companion", "for (final s in [", "])"),
-    ]:
-        text = (
-            (root / f"apps/mobile/lib/{file}.dart")
-            .read_text()
-            .split(start)[1]
-            .split(end)[0]
-        )
-        cases.extend(re.findall("'([^']+)'", text))
-    cases.extend(
-        re.findall(
-            r'word\("([^"]+)"\)',
-            "".join(
-                f.read_text()
-                for f in (root / "apps/mobile/ios/Glances").glob("*.swift")
-            ),
-        )
-    )
-    allowed = {k.title() for k in PLACES} | set(
-        "IST mm cm ft in km mph mi US AQI CAMS CPCB PM CC BY Open Meteo UV IMD SACHET NH JK Mausam".split()
-    )
-    for i in range(2):
-        failures = set()
-        for text in cases:
-            output = pattern.sub(lambda m: table[m[0]][i], text)
-            failures.update(set(re.findall("[a-zA-Z]{2,}", output)) - allowed)
-        assert not failures, sorted(failures)
+def test_english_only_clients():
+    for path in ("apps/mobile/assets","apps/web/app"):
+        assert not (root/path/"phrases.json").exists()
+    for path in ("apps/mobile/lib","apps/web/app"):
+        for file in (root/path).rglob("*"):
+            if file.suffix in (".dart",".tsx"):
+                assert not re.search(r"[\u0600-\u06ff\u0900-\u097f]",file.read_text()),file

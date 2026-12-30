@@ -292,8 +292,6 @@ def snapshot(place: str) -> Snapshot:
 
 if __name__ == "__main__":
     (ROOT / "contracts/openapi.json").write_text(json.dumps(app.openapi(), indent=2) + "\n")
-    for destination in ("apps/mobile/assets", "apps/web/app"):
-        (ROOT / destination / "phrases.json").write_bytes((ROOT / "fixtures/phrases.json").read_bytes())
     # Bundle the same public synthetic fixtures for static previews and cold starts.
     examples = {key: snapshot(key).model_dump(mode="json") for key in CITIES}
     (ROOT / "apps/web/app/demo.json").write_text(json.dumps(examples, indent=2) + "\n")

@@ -84,8 +84,18 @@ class Dashboard extends StatelessWidget {
         ),
         const SizedBox(height: 48),
         WeekPlot(data, temp),
-        DecisionsView(data, inches: temp(0) == "32°"),
+        Text(
+          "${data.demo
+              ? 'Fictional demo'
+              : data.expired
+              ? 'Expired · Open-Meteo estimate'
+              : 'Open-Meteo estimate'} · Hour ending ${date(data.asOf)} · ${clock(data.asOf)}",
+          style: const TextStyle(color: secondary, fontSize: 13),
+        ),
+        const SizedBox(height: 8),
         Conditions(data, temp),
+        const SizedBox(height: 16),
+        DecisionsView(data, inches: temp(0) == "32°"),
       ],
     );
   }

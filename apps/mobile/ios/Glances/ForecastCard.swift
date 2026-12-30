@@ -21,11 +21,9 @@ struct ForecastCard: Decodable {
         let end: TimeInterval
         let label: String
     }
-    let words: [String:String]?
     let windows: [Window]?
-    let preview: Bool?
     let retrieval: String?
-    func word(_ key: String) -> String { words?[key] ?? key }
+    func word(_ key: String) -> String { key }
     var attribution: String { word(demo ? "Fictional demo" : "Open-Meteo estimate") }
     var rainUnit: String { unit == "°F" ? "in" : "mm" }
     func staleWindow(at date: Date) -> String? {

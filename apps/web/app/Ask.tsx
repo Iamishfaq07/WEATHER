@@ -86,19 +86,13 @@ function intent(input: string, city: string) {
   const q = input.trim().toLowerCase();
   if (
     !q ||
-    /\b(status|closed|open|blocked|airport|flight|safe|safety|warning|alert|road|drive|landslide|closure|kargil|pulwama|anantnag|baramulla|kathua|rajouri|doda|samba|dubai|imd|avalanche|cpcb|naqi|tomorrow|yesterday|weekend|minutes?|cancelled|delay|danger|flood|emergency|next week|delhi|mumbai|leh|london)\b|बंद|सुरक्षित|चेतावनी|अलर्ट|कल|بند|خطر|محفوظ|کل|الرٹ|پرواز|[\d۰-۹०-९]/.test(
+    /\b(status|closed|open|blocked|airport|flight|safe|safety|warning|alert|road|drive|landslide|closure|kargil|pulwama|anantnag|baramulla|kathua|rajouri|doda|samba|dubai|imd|avalanche|cpcb|naqi|tomorrow|yesterday|weekend|minutes?|cancelled|delay|danger|flood|emergency|next week|delhi|mumbai|leh|london)\b|\d/.test(
       q.replace(/pm2\.5|nh-?44/g, "").replace(fullHour, ""),
     )
   )
     return;
   if (/\b(before|after|by|within|between)\b/.test(q)) return;
-  if (
-    (city !== "jammu" && /जम्मू|جموں/.test(q)) ||
-    (city !== "srinagar" && /श्रीनगर|سرینگر/.test(q)) ||
-    (city !== "gulmarg" && /गुलमर्ग|گلمرگ/.test(q)) ||
-    /दिल्ली|دہلی|मुंबई|ممبئی/.test(q)
-  )
-    return;
+  if (/[\u0600-\u06ff\u0900-\u097f]/.test(q)) return;
   if (towns.some((t) => t !== city && q.includes(t))) return;
   for (const match of q.matchAll(/\b(?:in|at|near|for)\s+([a-z]+)/g)) {
     if (
@@ -120,16 +114,14 @@ function intent(input: string, city: string) {
     )
       return;
   }
-  if (/aqi|pm2|air quality|smog|प्रदूषण|آلودگی/.test(q)) return "air";
-  if (/fog|visibility|dhund|कोहरा|دھند/.test(q)) return "visibility";
+  if (/aqi|pm2|air quality|smog/.test(q)) return "air";
+  if (/fog|visibility|dhund/.test(q)) return "visibility";
   if (/freeze level|freezing|snow line|snowline/.test(q)) return "freezing";
-  if (/frost|orchard|hail|chill hour|apple|पाला|پالا/.test(q)) return "orchard";
+  if (/frost|orchard|hail|chill hour|apple/.test(q)) return "orchard";
   if (/elevations|gondola/.test(q)) return "gulmarg";
   if (/most snow|regional snow|snowiest/.test(q)) return "snow24";
   if (/model revision|accuracy/.test(q)) return "verification";
-  if (
-    /rain|snow|dry gap|umbrella|precipitation|barish|बारिश|बर्फ|بارش|برف/.test(q)
-  )
+  if (/rain|snow|dry gap|umbrella|precipitation|barish/.test(q))
     return "timing";
 }
 export function Ask({

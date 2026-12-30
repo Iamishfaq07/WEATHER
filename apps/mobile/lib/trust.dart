@@ -4,7 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'components.dart';
-import 'language.dart';
+
 import 'pilot.dart';
 import 'weather.dart';
 
@@ -20,7 +20,7 @@ class _TrustState extends State<Trust> {
   late String selected = widget.data.id;
   String? loading;
   String? failure;
-  bool greeting = false;
+
   late final Timer tick;
   @override
   void initState() {
@@ -105,21 +105,6 @@ class _TrustState extends State<Trust> {
                         '↗ ${link.key}',
                         style: const TextStyle(color: aqua),
                       ),
-                    ),
-                  LocalCards(
-                    (_) => LanguagePicker(key: ValueKey(language.value)),
-                  ),
-                  Tap(
-                    onTap: () => setState(() => greeting = !greeting),
-                    child: const Text(
-                      'Kashmiri greeting · needs native review',
-                    ),
-                  ),
-                  if (greeting)
-                    const Text(
-                      'آداب',
-                      textDirection: TextDirection.rtl,
-                      style: TextStyle(fontSize: 27),
                     ),
                   const SizedBox(height: 16),
                   Text(

@@ -25,7 +25,7 @@ app="$archive/Products/Applications/Runner.app"
 test -x "$app/PlugIns/ForecastWidget.appex/ForecastWidget"
 test -x "$app/Watch/MausamWatch.app/MausamWatch"
 test -x "$app/Watch/MausamWatch.app/PlugIns/WatchForecast.appex/WatchForecast"
-for asset in demo.json phrases.json clouds.webp overcast.webp sunbreak.webp; do
+for asset in demo.json clouds.webp overcast.webp sunbreak.webp; do
   cmp "assets/$asset" "$app/Frameworks/App.framework/flutter_assets/assets/$asset"
 done
 codesign --verify --deep --strict --verbose=2 "$app"

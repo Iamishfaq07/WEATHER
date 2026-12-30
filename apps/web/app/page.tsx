@@ -29,7 +29,7 @@ import type { components } from "./api";
 import { labels, Sky } from "./Sky";
 import { Alerts } from "./Language";
 import { Atlas } from "./Atlas";
-import { Decisions, Pilot } from "./Decisions";
+import { Decisions, Pilot, Readings } from "./Decisions";
 import examples from "./demo.json";
 
 type Data = components["schemas"]["Snapshot"];
@@ -199,7 +199,8 @@ function Hourly({
           hours[selected].condition === "sunny"
             ? "Clear"
             : labels[hours[selected].condition]}{" "}
-          · {temp(hours[selected].temperature)}
+          · {temp(hours[selected].temperature)} · {hours[selected].probability}%
+          precipitation chance · Fictional demo
         </div>
       )}
     </section>
@@ -530,10 +531,11 @@ export default function Home() {
                 selected={selected}
                 setSelected={setSelected}
               />
+              <Readings data={data} inches={fahrenheit} />
               <button className="pilotLink" onClick={() => setPilot(true)}>
                 Open private pilot · {cities[city]} →
               </button>
-              <Decisions data={data} inches={fahrenheit} />
+
               <section className="card changes">
                 <button
                   className="heading"
@@ -577,6 +579,7 @@ export default function Home() {
             </div>
             <div className="stack">
               <Daily data={data} temp={temp} />
+              <Decisions data={data} inches={fahrenheit} />
               <section className="card">
                 <h2>
                   <Bell />

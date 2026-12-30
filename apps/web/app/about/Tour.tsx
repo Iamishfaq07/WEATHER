@@ -22,20 +22,6 @@ const screens = [
     "Pick a town, then slide through the hours. See when snow is expected in Gulmarg and compare the same hour in nearby towns.",
     "Snow layer on the regional forecast map",
   ],
-  [
-    "Urdu",
-    "ur",
-    "Read the day in Urdu.",
-    "Try the right-to-left forecast cards or switch to Hindi. These are translation previews awaiting native review.",
-    "Urdu translation preview with native review notice",
-  ],
-  [
-    "Hindi",
-    "hi",
-    "Read the day in Hindi.",
-    "See when rain is expected and how long the drier gaps last. These translations still need native review.",
-    "Hindi translation preview with native review notice",
-  ],
 ];
 export default function Tour() {
   const [index, show] = useState(0);

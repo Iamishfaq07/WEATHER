@@ -26,7 +26,7 @@ self.addEventListener("install", (event) => {
             page.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g),
             (match) => match[1],
           );
-          const shots = ["sky-dial", "dial", "atlas", "hi", "ur"].map(
+          const shots = ["sky-dial", "dial", "atlas"].map(
             (name) => "/preview/" + name + ".jpg",
           );
           await cache.addAll([

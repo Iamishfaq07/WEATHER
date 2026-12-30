@@ -41,7 +41,6 @@ struct MausamWatch: App {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 5) {
                             if c.demo { Text(c.attribution).font(.headline.bold()) }
-                            if c.preview == true { Text(c.word("Review")).font(.caption) }
                             Text(c.city).font(.headline).foregroundStyle(.primary)
                             HStack {
                                 Text(c.temperature + (c.unit?.last.map { String($0) } ?? "")).font(.largeTitle)

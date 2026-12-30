@@ -1,29 +1,26 @@
-import 'package:mausam_jk/language.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mausam_jk/decisions.dart';
 import 'package:mausam_jk/weather.dart';
 
 void main() {
-  testWidgets('Hindi and right-to-left Urdu previews retain review notice', (
-    t,
-  ) async {
+  testWidgets('English highlights reveal the full report on demand', (t) async {
     final data = (await t.runAsync(Forecast.load))!.first;
-    await t.runAsync(loadLanguages);
-    addTearDown(() => language.value = 0);
     await t.pumpWidget(
       CupertinoApp(home: SingleChildScrollView(child: DecisionsView(data))),
     );
-    for (final (i, title) in [(1, 'दिन की योजना'), (2, 'دن کی منصوبہ بندی')]) {
-      language.value = i;
-      await t.pumpAndSettle();
-      expect(find.text(title), findsOneWidget);
-      expect(
-        Directionality.of(t.element(find.text(title))),
-        i == 2 ? TextDirection.rtl : TextDirection.ltr,
-      );
-      expect(find.textContaining('needs native review'), findsOneWidget);
-    }
+    expect(find.text('Highlights'), findsOneWidget);
+    expect(find.textContaining('US AQI 55'), findsOneWidget);
+    expect(find.textContaining('Lowest over 6 h · 350 m'), findsOneWidget);
+    expect(find.text('Expected snow by place'), findsNothing);
+    expect(find.textContaining('hourly metres'), findsNothing);
+    await t.tap(find.text('Allow extra time in poor visibility'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('hourly metres'), findsOneWidget);
+    await t.tap(find.text('Allow extra time in poor visibility'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('hourly metres'), findsNothing);
+    expect(find.textContaining('native review'), findsNothing);
   });
   testWidgets('fictional air, snow tabs and audience ordering', (t) async {
     final data = (await t.runAsync(Forecast.load))!.last;
@@ -40,6 +37,10 @@ void main() {
     );
     expect(find.text('7 days'), findsNothing);
     await t.tap(find.text('Show all'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Expected snow by place'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Expected snow by place'));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('7 days'));
     await t.tap(find.text('7 days'));

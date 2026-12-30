@@ -129,9 +129,8 @@ String? evaluate(
         ? clock(ist(data.air!['retrieved_at']))
         : clock(data.retrieved!);
     return tr(
-          '${data.city} · ${e.value.$3} Open-Meteo estimate · ${date(now)} · retrieved $source · valid to ${clock(data.expires)}.',
-        ) +
-        (language.value == 0 ? '' : ' · ${tr("Review")}');
+      '${data.city} · ${e.value.$3} Open-Meteo estimate · ${date(now)} · retrieved $source · valid to ${clock(data.expires)}.',
+    );
   }
   return null;
 }

@@ -86,9 +86,6 @@ export function Atlas({ data, inches }: { data: Data; inches: boolean }) {
       <p>
         {8 - sites.length} {t("of 8 places unavailable")}
       </p>
-      {code !== "en" && (
-        <small>Translation preview · needs native review</small>
-      )}
       <p>
         {t(source)} · {t("Point forecasts only")}
       </p>

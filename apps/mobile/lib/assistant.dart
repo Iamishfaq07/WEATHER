@@ -231,9 +231,6 @@ class _AskState extends State<AskSheet> {
                             liveRegion: true,
                             child: Text(
                               answer,
-                              textDirection: language.value == 2
-                                  ? TextDirection.rtl
-                                  : TextDirection.ltr,
                               style: const TextStyle(
                                 fontSize: 16,
                                 height: 1.38,

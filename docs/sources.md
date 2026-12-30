@@ -95,7 +95,7 @@ The writer retries transient requests twice with exponential delays. Long Retry-
 
 Radar `tiles_available` requires a decoded, validated local PNG with at least one nontransparent pixel. Only these frames enter `tile_times`. Fully transparent PNGs are reused until they leave the manifest, with controls hidden when none are displayable. The latest manifest frame age is in seconds at read time. This flag says nothing about echoes or local coverage. The light, moderate and heavy labels are approximate reflectivity guides only. Missing images, transparent pixels and low reflectivity do not establish that it is dry. Weather data by RainViewer.
 
-Hindi and Urdu use local month names with Latin digits, IST, scientific units, acronyms and gazetteer names preserved to help compare products. Translation previews need native review. Visibility categories describe a local model outlook with no agency severity scale. CAMS uses the original retrieval time even when weather refreshes independently.
+The interface uses English and timestamps in IST. Visibility categories describe a local model outlook with no agency severity scale. CAMS uses the original retrieval time even when weather refreshes independently.
 
 ## Local planning rules
 

@@ -67,7 +67,8 @@ enum Sky {
 
 class Hour {
   Hour(Json j)
-    : rain = j['rain_mm'],
+    : clouds = j['cloud_cover'],
+      rain = j['rain_mm'],
       snow = j['snowfall_cm'],
       precipitation = j['precipitation_mm'],
       visibilityM = j['visibility_m'],
@@ -81,7 +82,7 @@ class Hour {
   final Sky sky;
   final int? probability;
   final num? rain, snow, precipitation;
-  final int? visibilityM;
+  final int? visibilityM, clouds;
   final bool? daylightNight;
   bool get night => daylightNight ?? (time.hour >= 19 || time.hour < 6);
 }

@@ -100,7 +100,7 @@ Export the switches in [.env.example](../.env.example) in the writer shell. The 
 | MAUSAM_REGIONAL | 0 | Request eight town models plus two upper Gulmarg levels. |
 | MAUSAM_COMMERCIAL | 0 | Any nonzero value stops the free writer. A paid provider and rights review are required for commercial use. |
 
-Turning off ingestion does not delete earlier files. Use a separate store to isolate configurations. Run only mocked tests in CI. Backend tests block real HTTP transports. Editing fixtures/phrases.json requires the same generation step as a forecast change. Read [the source registry](sources.md) before changing any thresholds or provider.
+Turning off ingestion does not delete earlier files. Use a separate store to isolate configurations. Run only mocked tests in CI. Backend tests block real HTTP transports. Read [the source registry](sources.md) before changing any thresholds or provider.
 
 ## Before a public pilot
 
@@ -111,7 +111,7 @@ Before a public pilot, verify provider rights and dated samples, implement durab
 
 ## Deferred scope
 
-Release gates include Xcode builds, paired-device and accessibility testing, frame timing, reviewed translations, provider permissions and local radar coverage. Until they pass, phase six is deferred. This includes ensemble percentiles, NASA GIBS, SACHET CAP, keyed IMD and CPCB, moderated reports and webcams, fixed-point snow measurements, in-app voting and changelogs, and paid customization. Do not derive normals, records or measured accuracy until a dated, representative observation archive exists.
+Release gates include Xcode builds, paired-device and accessibility testing, frame timing, provider permissions and local radar coverage. Until they pass, phase six is deferred. This includes ensemble percentiles, NASA GIBS, SACHET CAP, keyed IMD and CPCB, moderated reports and webcams, fixed-point snow measurements, in-app voting and changelogs, and paid customization. Do not derive normals, records or measured accuracy until a dated, representative observation archive exists.
 
 ## Planning scope and deferred work
 

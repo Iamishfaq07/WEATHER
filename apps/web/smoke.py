@@ -13,18 +13,20 @@ with sync_playwright() as p:
         page.set_viewport_size({'width': width, 'height': 840})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     planner = page.locator('.decisions')
+    expect(page.locator(".readings")).to_contain_text("Cloud cover")
     page.set_viewport_size({'width': 320, 'height': 840})
-    for label, direction, heading in [
-        ('اردو', 'rtl', 'دن کی منصوبہ بندی'),
-        ('हिन्दी', 'ltr', 'दिन की योजना'),
-        ('English', 'ltr', 'Plan the day'),
-    ]:
-        planner.get_by_role('button', name=label, exact=True).click()
-        expect(planner).to_have_attribute('dir', direction)
-        expect(planner).to_contain_text(heading)
-        if label != 'English':
-            expect(planner).to_contain_text('needs native review')
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    expect(planner.locator('.decision')).to_have_count(4)
+    expect(planner).to_contain_text('US AQI 55')
+    expect(planner).not_to_contain_text('needs native review')
+    page.evaluate("localStorage.cardLanguage='2'")
+    page.reload()
+    expect(planner).to_have_attribute('lang','en')
+    expect(planner).to_have_attribute('dir','ltr')
+    planner.get_by_text('Allow extra time in poor visibility',exact=True).click()
+    expect(planner.get_by_text('hourly metres',exact=False)).to_be_visible()
+    planner.get_by_text('Allow extra time in poor visibility',exact=True).click()
+    planner.get_by_text('Show all',exact=True).click()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.set_viewport_size({'width': 1440, 'height': 840})
     planner.locator('.ask summary').click()
     query=planner.get_by_placeholder('Any dry gaps?')
@@ -46,6 +48,7 @@ with sync_playwright() as p:
     planner.locator('.ask summary').click()
     expect(planner).to_contain_text('Night low')
     expect(planner).to_contain_text('NH-44 · Weather only')
+    planner.get_by_text('Which is warmer?',exact=True).click()
     planner.get_by_role('button', name='B · Jammu').click()
     expect(planner).to_contain_text('Streak')
     page.get_by_label('Later hours').click()
@@ -89,7 +92,7 @@ with sync_playwright() as p:
     expect(page.locator('.current strong')).to_have_text('81°F')
     page.get_by_text('About Mausam JK').click()
     expect(page.locator('.tour h1')).to_contain_text('Will it rain')
-    for label in ['Rain','Map','Urdu','Hindi','Sky dial']:
+    for label in ['Rain','Map','Sky dial']:
         page.get_by_role('button',name=label,exact=True).click()
         page.wait_for_function("document.querySelector('.tourDevice img')?.naturalWidth>0")
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

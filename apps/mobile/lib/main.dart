@@ -51,8 +51,7 @@ Future<void> main() async {
   }
   final data = await Forecast.load();
   final prefs = await SharedPreferences.getInstance();
-  await loadLanguages();
-  language.value = (prefs.getInt('language') ?? 0).clamp(0, 2);
+  if (prefs.containsKey('language')) await prefs.remove('language');
   runApp(
     Mausam(
       data,
@@ -112,7 +111,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    language.addListener(publish);
+
     if (!pilot) {
       unawaited(Reminders(widget.prefs).configure(pilot: false));
       publish();
@@ -142,7 +141,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    language.removeListener(publish);
+
     scrub.dispose();
     scroll.dispose();
     timer?.cancel();
@@ -503,7 +502,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                         Tap(
                           onTap: about,
                           child: Text(
-                            'Demo · ${date(data.asOf)} · ${clock(data.asOf)}\nFictional demo · Source information',
+                            'Fictional demo · Source information',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: secondary,
@@ -696,7 +695,6 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                 ),
                 const SizedBox(height: 8),
                 Text(tr('Check IMD and SACHET directly.')),
-                LanguagePicker(key: ValueKey(language.value)),
               ],
             ),
           ),

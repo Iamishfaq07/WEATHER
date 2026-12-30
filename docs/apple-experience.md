@@ -34,7 +34,7 @@ Try **When will it rain?**, **What changed?**, **What should I pack?**, **Rain a
 ## Next validation priorities
 
 - Compare rain timing in both cities with dated observations before tuning the outdoor filter.
-- Test English, Roman Urdu and local place-name variants with residents. Medical, travel and closure decisions stay outside the assistant.
+- Test English questions and local place-name variants with residents. Medical, travel and closure decisions stay outside the assistant.
 - Verify all three complication families on paired hardware, including tint, red night display, latency and expiry.
 
 ## Reminders and glances

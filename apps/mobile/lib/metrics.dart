@@ -12,6 +12,7 @@ class Conditions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final us = temp(0) == "32°";
+    final current = data.travel.firstOrNull ?? data.hours.first;
     final diff = data.feels - data.hours.first.temperature;
     final level = switch (data.uv) {
       <= 2 => 'Low',
@@ -95,9 +96,7 @@ class Conditions extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Flexible(
-                    child: Text(
-                      'From ${data.direction} · arrow points downwind',
-                    ),
+                    child: Text('From ${data.direction} · downwind arrow'),
                   ),
                 ],
               ),
@@ -115,8 +114,8 @@ class Conditions extends StatelessWidget {
             tile(
               CupertinoIcons.sun_max,
               'UV index',
-              '${data.uv} · $level',
-              _Meter(data.uv / 11, '0', '11+', const [
+              '${data.uv}',
+              _Meter(data.uv / 11, level, '11+', const [
                 Color(0xff6fed89),
                 yellow,
                 Color(0xffff873e),
@@ -130,8 +129,31 @@ class Conditions extends StatelessWidget {
               us
                   ? '${(data.visibility / 1.609344).toStringAsFixed(2)} mi'
                   : '${data.visibility} km',
-              const Text('Model estimate'),
+              Text(data.demo ? 'Fictional demo' : 'Open-Meteo estimate'),
             ),
+            if (current.clouds != null)
+              tile(
+                CupertinoIcons.cloud,
+                'Cloud cover',
+                '${current.clouds}%',
+                _Meter(current.clouds! / 100, 'Clear', 'Overcast', const [
+                  aqua,
+                  secondary,
+                ]),
+              ),
+            if (current.rain != null && current.snow != null)
+              tile(
+                CupertinoIcons.cloud_rain,
+                'Rain',
+                us
+                    ? '${(current.rain! / 25.4).toStringAsFixed(2)} in'
+                    : '${current.rain} mm',
+                Text(
+                  us
+                      ? 'Snow · ${(current.snow! / 2.54).toStringAsFixed(2)} in'
+                      : 'Snow · ${current.snow} cm',
+                ),
+              ),
             tile(
               CupertinoIcons.clock,
               'Local time',
@@ -151,7 +173,9 @@ class _Meter extends StatelessWidget {
   final String low, high;
   final List<Color> colors;
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
+  Widget build(BuildContext context) => Semantics(
+    label: "$low · $high",
+    excludeSemantics: true,
     child: Column(
       children: [
         Stack(
@@ -181,7 +205,11 @@ class _Meter extends StatelessWidget {
         const SizedBox(height: 3),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [Text(low), Text(high)],
+          children: [
+            Flexible(child: Text(low)),
+            const SizedBox(width: 4),
+            Flexible(child: Text(high, textAlign: TextAlign.end)),
+          ],
         ),
       ],
     ),

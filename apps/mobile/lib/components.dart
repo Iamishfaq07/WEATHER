@@ -204,11 +204,7 @@ class Tap extends StatelessWidget {
         style: const TextStyle(
           color: white,
           fontSize: 16,
-          fontFamilyFallback: [
-            'NotoSansArabic',
-            'NotoSansDevanagari',
-            'DejaVuSans',
-          ],
+          fontFamilyFallback: ['DejaVuSans'],
         ),
         child: child,
       ),

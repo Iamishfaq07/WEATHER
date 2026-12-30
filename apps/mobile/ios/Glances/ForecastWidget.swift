@@ -82,7 +82,6 @@ struct ForecastView: View {
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     if c.demo { Text(c.attribution).font(.headline.bold()) }
-                    if c.preview == true { Text(c.word("Review")).font(.caption) }
                     switch family {
                     case .accessoryCircular:
                         ZStack {

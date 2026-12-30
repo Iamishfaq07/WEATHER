@@ -6,6 +6,7 @@ import 'companion.dart';
 import 'components.dart';
 import 'outlook.dart';
 import 'language.dart';
+import 'pilot.dart';
 import 'rosette.dart';
 import 'weather.dart';
 
@@ -19,15 +20,21 @@ const common = [
   Topic.dryWindow,
 ];
 
+/// Urdu runs right to left even though the app's own text does not.
+TextDirection reading(String text) => RegExp(r'[\u0600-\u06FF]').hasMatch(text)
+    ? TextDirection.rtl
+    : TextDirection.ltr;
+
 class AskButton extends StatelessWidget {
-  const AskButton(this.outlook, {super.key});
+  const AskButton(this.outlook, {super.key, this.pilot});
   final Outlook outlook;
+  final Pilot? pilot;
   @override
   Widget build(BuildContext context) => Tap(
     label: 'Ask Mausam, ${outlook.headline}',
     onTap: () => showCupertinoModalPopup<void>(
       context: context,
-      builder: (_) => AskSheet(outlook),
+      builder: (_) => AskSheet(outlook, pilot: pilot),
     ),
     child: const Column(
       mainAxisSize: MainAxisSize.min,
@@ -48,8 +55,9 @@ class AskButton extends StatelessWidget {
 }
 
 class AskSheet extends StatefulWidget {
-  const AskSheet(this.outlook, {super.key});
+  const AskSheet(this.outlook, {super.key, this.pilot});
   final Outlook outlook;
+  final Pilot? pilot;
   @override
   State<AskSheet> createState() => _AskState();
 }
@@ -59,7 +67,8 @@ class _AskState extends State<AskSheet> {
   final scroll = ScrollController();
   Topic topic = Topic.overview;
   bool busy = false, withModel = false, all = false;
-  String? prompt;
+  String? prompt, note;
+  AiAnswer? written;
   Timer? expiry;
   Future<void> speak([String? answer]) async {
     try {
@@ -95,6 +104,36 @@ class _AskState extends State<AskSheet> {
     super.dispose();
   }
 
+  /// Asked once, before any typed question leaves the phone.
+  Future<bool> consent() async {
+    final pilot = widget.pilot;
+    if (pilot == null) return false;
+    final saved = pilot.claudeAllowed;
+    if (saved != null) return saved;
+    final choice = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: const Text('Let Claude answer?'),
+        content: const Text(
+          'Your typed question and the selected town go to the Mausam JK server and then to Claude, an AI service by Anthropic. Leave out private details.\n\nWithout Claude, questions stay on this iPhone and answers are simpler. You can change this later in Ask.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep on iPhone'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Use Claude'),
+          ),
+        ],
+      ),
+    );
+    if (choice != null) await pilot.allowClaude(choice);
+    return choice ?? false;
+  }
+
   Future<void> submit() async {
     final input = query.text.trim();
     if (input.isEmpty || busy || widget.outlook.data.expired) return;
@@ -103,6 +142,36 @@ class _AskState extends State<AskSheet> {
     setState(() {
       busy = true;
     });
+    final claude = await consent();
+    if (!mounted) return;
+    String? problem;
+    if (claude) {
+      try {
+        final answer = await widget.pilot!.ask(
+          widget.outlook.data.id,
+          input,
+          imperial: widget.outlook.temp(0) == '32°',
+        );
+        if (!mounted) return;
+        if (scroll.hasClients) scroll.jumpTo(0);
+        setState(() {
+          busy = false;
+          written = answer;
+          note = null;
+          prompt = input;
+          query.clear();
+        });
+        return;
+      } on AskRefused catch (e) {
+        problem = e.status == 429
+            ? 'Too many questions for now. This answer was made on your iPhone.'
+            : 'Claude could not answer. This answer was made on your iPhone.';
+      } catch (_) {
+        problem =
+            'Claude could not be reached. This answer was made on your iPhone.';
+      }
+      if (!mounted) return;
+    }
     String? intent;
     try {
       intent = await companion
@@ -116,6 +185,8 @@ class _AskState extends State<AskSheet> {
     setState(() {
       busy = false;
       withModel = intent != null;
+      written = null;
+      note = problem;
       prompt = input;
       query.clear();
       topic = routeQuestion(input, widget.outlook.data, model: intent);
@@ -126,10 +197,11 @@ class _AskState extends State<AskSheet> {
   Widget build(BuildContext context) {
     final outlook = widget.outlook;
     final data = outlook.data;
+    final ai = data.expired ? null : written;
     final requested = topic == Topic.unsupported
         ? null
         : outlook.requestedHour(prompt);
-    final answer = outlook.describe(topic, at: requested);
+    final answer = ai?.text ?? outlook.describe(topic, at: requested);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
@@ -173,7 +245,7 @@ class _AskState extends State<AskSheet> {
                     if (!data.expired)
                       Tap(
                         onTap: () => speak(
-                          '${data.demo ? "Fictional demo." : "Open-Meteo estimate."} ${data.city}. ${date(data.asOf)}, ${clock(data.asOf)}. $answer',
+                          '${ai != null ? "Written by AI. " : ""}${data.demo ? "Fictional demo." : "Open-Meteo estimate."} ${data.city}. ${date(data.asOf)}, ${clock(data.asOf)}. $answer',
                         ),
                         label: 'Listen or stop reading',
                         child: const Icon(
@@ -209,12 +281,15 @@ class _AskState extends State<AskSheet> {
                               padding: const EdgeInsets.only(bottom: 10),
                               child: Text(
                                 prompt!,
+                                textDirection: reading(prompt!),
                                 style: const TextStyle(color: secondary),
                               ),
                             ),
                           Text(
                             data.expired
                                 ? tr('Expired estimate')
+                                : ai != null
+                                ? 'Claude’s answer'
                                 : requested == null
                                 ? tr(topic.title)
                                 : tr('Hourly forecast'),
@@ -229,13 +304,29 @@ class _AskState extends State<AskSheet> {
                             liveRegion: true,
                             child: Text(
                               answer,
+                              textDirection: reading(answer),
                               style: const TextStyle(
                                 fontSize: 16,
                                 height: 1.38,
                               ),
                             ),
                           ),
-                          if (!data.expired && topic != Topic.unsupported) ...[
+                          if (ai != null || note != null) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              ai == null
+                                  ? note!
+                                  : '${ai.label} ${hour(ai.asOf)} forecast, ${data.city}.',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: secondary,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                          if (ai == null &&
+                              !data.expired &&
+                              topic != Topic.unsupported) ...[
                             const SizedBox(height: 14),
                             hairline,
                             const SizedBox(height: 12),
@@ -259,7 +350,7 @@ class _AskState extends State<AskSheet> {
                                     })
                             Choice(
                               item.title,
-                              on: item == topic,
+                              on: ai == null && item == topic,
                               onTap: () {
                                 if (busy) return;
                                 unawaited(speak());
@@ -268,6 +359,8 @@ class _AskState extends State<AskSheet> {
                                 setState(() {
                                   topic = item;
                                   prompt = null;
+                                  written = null;
+                                  note = null;
                                   withModel = false;
                                 });
                               },
@@ -282,19 +375,35 @@ class _AskState extends State<AskSheet> {
                       ),
                     const SizedBox(height: 10),
                     Text(
-                      tr(
-                        withModel
-                            ? 'Apple Intelligence suggested a topic. Values come from this forecast.'
-                            : prompt == null
-                            ? 'Questions stay on your iPhone. Apple Intelligence can identify the topic on supported devices.'
-                            : 'Local topic matching · Answers use the selected forecast.',
-                      ),
+                      widget.pilot?.claudeAllowed == true
+                          ? 'Typed questions go to Claude, an AI service by Anthropic. Topics are answered on your iPhone.'
+                          : withModel
+                          ? 'Apple Intelligence suggested a topic. Values come from this forecast.'
+                          : 'Questions stay on your iPhone. Answers use the selected forecast.',
                       style: const TextStyle(
                         fontSize: 12,
                         color: secondary,
                         height: 1.4,
                       ),
                     ),
+                    if (widget.pilot case final pilot?
+                        when pilot.claudeAllowed != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Tap(
+                          onTap: () async {
+                            if (busy) return;
+                            await pilot.allowClaude(!pilot.claudeAllowed!);
+                            if (mounted) setState(() => note = null);
+                          },
+                          child: Text(
+                            pilot.claudeAllowed!
+                                ? 'Keep questions on this iPhone'
+                                : 'Let Claude answer typed questions',
+                            style: const TextStyle(color: aqua, fontSize: 13),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

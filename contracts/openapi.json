@@ -1604,6 +1604,15 @@
             ],
             "title": "Language",
             "default": "en"
+          },
+          "units": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "imperial"
+            ],
+            "title": "Units",
+            "default": "metric"
           }
         },
         "type": "object",

@@ -21,7 +21,7 @@ Try **When will it rain?**, **What changed?**, **What should I pack?**, **Rain a
 - The demo summary describes the first consecutive run of wet symbols. In the pilot, the timing card groups accumulation intervals and shows the peak. It cannot give minute-level onset or stop times.
 - The outdoor suggestion looks for two consecutive daylight readings without fog or wet conditions. It requires precipitation chances below 30% when supplied. The demo uses synthetic hourly probabilities. This is a convenience filter and makes no assessment of travel safety.
 - The packing suggestion uses six hourly readings, the current UV index, and a precipitation threshold of 40% where available. The app uses these thresholds as planning preferences. Consult agencies for safety advice.
-- Typed questions stay on the phone. Apple Intelligence requires iOS 26 or later, a supported device and an available on-device model. It can misclassify the question. Tap a topic directly to select it. The model cannot write forecast values or publish alerts.
+- With permission, typed questions go to Claude through `POST /ask` and the answer is labelled as written by AI. Otherwise, and whenever that service fails, they stay on the phone. Topic buttons always use the phone. Apple Intelligence requires iOS 26 or later, a supported device and an available on-device model. It can misclassify the question. Tap a topic directly to select it. The model cannot write forecast values or publish alerts.
 
 ## Setup and verification
 

@@ -189,7 +189,7 @@ class _TrustState extends State<Trust> {
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'No analytics or GPS. The private server receives the selected place, not your precise coordinates. Estimates stay on this phone and paired Apple surfaces. External links open separately.',
+                          'No analytics or GPS. The server receives the selected place, not your precise coordinates. If you allow it in Ask, your typed question and the town also go through our server to Claude, an AI service by Anthropic. Our server does not save the question. Estimates stay on this phone and paired Apple surfaces. External links open separately.',
                         ),
                       ],
                     ),

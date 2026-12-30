@@ -111,7 +111,7 @@ curl -fsS http://127.0.0.1:8090/ask -H 'Content-Type: application/json' \
   -d '{"place":"srinagar","question":"Will it snow tonight?","language":"en"}'
 ```
 
-`language` is `en`, `hi` or `ur`. A question has 2 to 300 characters. Show `label` with every `answer`. Fall back to the on-device answer for any other status: 404 unknown place, 422 invalid or declined question, 429 limit reached (see `Retry-After`), 502 incomplete answer, 503 no current forecast, no key or service unavailable. Allow up to 35 seconds.
+`language` is `en`, `hi` or `ur`. `units` is `metric` (default) or `imperial`. A question has 2 to 300 characters. Show `label` with every `answer`. Fall back to the on-device answer for any other status: 404 unknown place, 422 invalid or declined question, 429 limit reached (see `Retry-After`), 502 incomplete answer, 503 no current forecast, no key or service unavailable. Allow up to 35 seconds.
 
 | Setting | Default | Effect |
 | --- | --- | --- |

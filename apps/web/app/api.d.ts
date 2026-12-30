@@ -692,6 +692,12 @@ export interface components {
              * @enum {string}
              */
             language: "en" | "hi" | "ur";
+            /**
+             * Units
+             * @default metric
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
         };
         /** Radar */
         Radar: {

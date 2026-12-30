@@ -62,11 +62,13 @@ def claude(sample, monkeypatch):  # noqa: F811
 
 
 def test_answer_is_grounded_and_dated(claude):
+    snow = "پیش گوئی کے مطابق 23:00 پر برف باری ہوگی۔"
+    claude.replies.append((200, message(text=snow)))
     response = client.post("/ask", json=BODY | {"language": "ur"})
     assert response.status_code == 200, response.text
     assert response.headers["cache-control"] == "no-store"
     data = response.json()
-    assert data["answer"] == "Snow is forecast at 23:00."
+    assert data["answer"] == snow
     assert data["kind"] == "ai_summary" and "Not an official warning" in data["label"]
     assert data["valid_until"] == "2026-06-12T18:30:00Z"
     [request] = claude.sent
@@ -80,6 +82,27 @@ def test_answer_is_grounded_and_dated(claude):
 
 
 @pytest.mark.parametrize(
+    "language, text",
+    [
+        ("ur", "The question asks about tonight. " * 4 + "آج رات سردی ہوگی۔"),
+        ("hi", "Snow is forecast at 23:00."),
+        ("en", "Hmm, wait. " * 80),
+    ],
+)
+def test_working_notes_and_wrong_script_are_not_shown(claude, language, text):
+    claude.replies.append((200, message(text=text)))
+    assert client.post("/ask", json=BODY | {"language": language}).status_code == 502
+
+
+def test_imperial_values_are_converted_before_claude_sees_them(claude):
+    assert client.post("/ask", json=BODY | {"units": "imperial"}).status_code == 200
+    prompt = claude.sent[0]["messages"][0]["content"]
+    assert "Fri 12 Jun 23:00 | 32 | snow | 0% | 0.0 | 0.0 | 2.1 |" in prompt
+    assert "°F" in prompt and "mph" in prompt
+    assert not any(unit in prompt for unit in ("°C", " mm", " cm", "km/h"))
+
+
+@pytest.mark.parametrize(
     "change, status",
     [
         ({"place": "delhi"}, 404),
@@ -87,6 +110,7 @@ def test_answer_is_grounded_and_dated(claude):
         ({"question": "  "}, 422),
         ({"question": "x" * 301}, 422),
         ({"language": "fr"}, 422),
+        ({"units": "kelvin"}, 422),
     ],
 )
 def test_invalid_requests_never_reach_claude(claude, change, status):

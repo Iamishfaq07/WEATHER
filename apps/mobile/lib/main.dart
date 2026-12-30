@@ -529,7 +529,12 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                           ),
                         ),
                       if (!missing && !data.expired)
-                        Expanded(child: AskButton(Outlook(data, temp))),
+                        Expanded(
+                          child: AskButton(
+                            Outlook(data, temp),
+                            pilot: widget.pilot,
+                          ),
+                        ),
                     ],
                   ),
                 ),

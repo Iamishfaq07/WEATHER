@@ -123,7 +123,7 @@ Limits live in memory, so a restart clears them. Logs hold the place, token coun
 
 ### One-container hosting
 
-`python -m backend.serve` runs the API and the single writer together for hosts that attach a volume to one service. It listens on `PORT`. Set `MAUSAM_STORE` to the volume path and run exactly one replica.
+`python -m backend.serve` runs the API and the single writer together for hosts that attach a volume to one service. It listens on `PORT`. Set `MAUSAM_STORE` to the volume path and run exactly one replica. `backend/Dockerfile.host` builds this image on hosts without build secrets, such as Railway.
 
 ## Before a public pilot
 

@@ -21,7 +21,15 @@ void main() {
     await t.pumpWidget(
       CupertinoApp(home: SingleChildScrollView(child: DecisionsView(sample))),
     );
+    await t.ensureVisible(find.text('Plan the day'));
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel(RegExp('^Plans for')));
+    await t.pumpAndSettle();
     await t.tap(find.text('Show all'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Poor air expected'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Poor air expected'));
     await t.pumpAndSettle();
     for (final phrase in [
       'CAMS model estimate, not a CPCB station',
@@ -29,15 +37,13 @@ void main() {
       'Expected snow by place',
       'Estimated 0 °C level',
       'Mausam JK model outlook',
-      'Elevated particles expected',
+      'Poor air expected',
     ]) {
       expect(find.textContaining(phrase), findsWidgets);
     }
-    await t.tap(find.text('Calm'));
+    await t.ensureVisible(find.text('Plan the day'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Mausam JK model outlook'), findsWidgets);
-    expect(find.text('7 days'), findsNothing);
-    await t.tap(find.text('Exit calm'));
+    await t.tap(find.bySemanticsLabel(RegExp('^Plans for')));
     await t.pumpAndSettle();
     await t.tap(find.text('Tourist'));
     await t.pumpAndSettle();

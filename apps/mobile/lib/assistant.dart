@@ -11,6 +11,13 @@ import 'weather.dart';
 
 const glow = Color(0xff99f5ec);
 const frosted = Color(0x1affffff);
+const common = [
+  Topic.overview,
+  Topic.precipitation,
+  Topic.packing,
+  Topic.air,
+  Topic.dryWindow,
+];
 
 class AskButton extends StatelessWidget {
   const AskButton(this.outlook, {super.key});
@@ -51,7 +58,7 @@ class _AskState extends State<AskSheet> {
   final query = TextEditingController();
   final scroll = ScrollController();
   Topic topic = Topic.overview;
-  bool busy = false, withModel = false;
+  bool busy = false, withModel = false, all = false;
   String? prompt;
   Timer? expiry;
   Future<void> speak([String? answer]) async {
@@ -193,15 +200,6 @@ class _AskState extends State<AskSheet> {
                   shrinkWrap: true,
                   padding: const EdgeInsets.fromLTRB(18, 3, 18, 4),
                   children: [
-                    Text(
-                      '${data.city}  ·  ${data.demo ? "Fictional demo" : "Open-Meteo"}  ·  ${date(data.asOf)}\n${clock(data.asOf)}  ·  ${data.demo ? "Sample forecast" : "Valid until ${clock(data.expires)}"}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: secondary,
-                        height: 1.45,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
                     Panel(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,45 +246,37 @@ class _AskState extends State<AskSheet> {
                     ),
                     if (!data.expired)
                       Wrap(
-                        spacing: 7,
-                        runSpacing: 5,
+                        spacing: 8,
                         children: [
-                          for (final item in Topic.values.where(
-                            (t) => t != Topic.unsupported,
-                          ))
-                            Semantics(
-                              selected: item == topic,
-                              child: Tap(
-                                onTap: () {
-                                  if (busy) return;
-                                  unawaited(speak());
-                                  FocusScope.of(context).unfocus();
-                                  scroll.jumpTo(0);
-                                  setState(() {
-                                    topic = item;
-                                    prompt = null;
-                                    withModel = false;
-                                  });
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 9,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: topic == item ? glow : frosted,
-                                    borderRadius: BorderRadius.circular(24),
-                                  ),
-                                  child: Text(
-                                    tr(item.title),
-                                    style: TextStyle(
-                                      color: topic == item ? navy : white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                          for (final item
+                              in all
+                                  ? Topic.values.where(
+                                      (t) => t != Topic.unsupported,
+                                    )
+                                  : {
+                                      ...common,
+                                      if (topic != Topic.unsupported) topic,
+                                    })
+                            Choice(
+                              item.title,
+                              on: item == topic,
+                              onTap: () {
+                                if (busy) return;
+                                unawaited(speak());
+                                FocusScope.of(context).unfocus();
+                                scroll.jumpTo(0);
+                                setState(() {
+                                  topic = item;
+                                  prompt = null;
+                                  withModel = false;
+                                });
+                              },
+                            ),
+                          if (!all)
+                            Choice(
+                              'More…',
+                              on: false,
+                              onTap: () => setState(() => all = true),
                             ),
                         ],
                       ),

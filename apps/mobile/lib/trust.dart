@@ -57,7 +57,7 @@ class _TrustState extends State<Trust> {
     final data = p == null ? widget.data : p.cached(selected);
     return CupertinoPageScaffold(
       navigationBar: const CupertinoNavigationBar(
-        middle: Text('Sources & offline'),
+        middle: Text('Offline & sources'),
       ),
       child: SafeArea(
         child: CustomScrollView(
@@ -66,18 +66,120 @@ class _TrustState extends State<Trust> {
               padding: const EdgeInsets.all(16),
               sliver: SliverList.list(
                 children: [
+                  const Heading('Save 48 hours for travel'),
+                  if (p != null) ...[
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final place in region)
+                          Choice(
+                            titleCase(place),
+                            on: place == selected,
+                            onTap: loading != null
+                                ? () {}
+                                : () => setState(() {
+                                    selected = place;
+                                    failure = null;
+                                  }),
+                          ),
+                      ],
+                    ),
+                    Tap(
+                      onTap: loading != null ? () {} : save,
+                      child: Text(
+                        loading != null
+                            ? 'Loading…'
+                            : 'Save ${titleCase(selected)} on this phone',
+                        style: const TextStyle(color: aqua),
+                      ),
+                    ),
+                    if (failure != null) Text(failure!),
+                  ],
+                  if (data == null || data.travel.length != 48)
+                    const Text('Nothing saved for this town yet.')
+                  else ...[
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Text(
+                        '${data.demo ? 'Fictional demo' : 'Open-Meteo estimate'} · saved ${date(data.retrieved ?? data.asOf)}, ${clock(data.retrieved ?? data.asOf)}',
+                        style: const TextStyle(color: secondary, fontSize: 13),
+                      ),
+                    ),
+                    if (data.expired)
+                      const Text(
+                        'Expired. Historical reference only. Refresh before travel.',
+                      ),
+                  ],
+                ],
+              ),
+            ),
+            if (data != null && data.travel.length == 48)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.builder(
+                  itemCount: data.travel.length,
+                  itemBuilder: (context, i) {
+                    final h = data.travel[i];
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (i == 0 ||
+                            date(h.time) != date(data.travel[i - 1].time))
+                          Text(
+                            date(h.time),
+                            style: display.copyWith(fontSize: 22),
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 7),
+                          child: MergeSemantics(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 2, child: Text(hour(h.time))),
+                                Expanded(
+                                  flex: 2,
+                                  child: Text('${h.temperature} °C'),
+                                ),
+                                Expanded(
+                                  flex: 5,
+                                  child: Text(
+                                    [
+                                      h.sky.describe(h.night),
+                                      if ((h.precipitation ?? 0) > 0)
+                                        '${h.precipitation} mm',
+                                      if ((h.snow ?? 0) > 0)
+                                        '${h.snow} cm snow',
+                                      if (h.precipitation == null ||
+                                          h.snow == null)
+                                        'rain or snow amount unavailable',
+                                      h.visibilityM == null
+                                          ? 'visibility unavailable'
+                                          : '${h.visibilityM} m visibility',
+                                    ].join(' · '),
+                                    style: const TextStyle(
+                                      color: secondary,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.all(16),
+              sliver: SliverList.list(
+                children: [
+                  const Heading('Sources & privacy'),
                   const Panel(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'What you’re reading',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        SizedBox(height: 8),
                         Text(
                           'Fictional demos are invented. Open-Meteo estimates describe a model grid. No station observations are connected. CAMS model estimate, not a CPCB station. US and European indices are separate from India NAQI.',
                         ),
@@ -106,94 +208,9 @@ class _TrustState extends State<Trust> {
                         style: const TextStyle(color: aqua),
                       ),
                     ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Offline travel · 48 hours',
-                    style: display.copyWith(fontSize: 24),
-                  ),
-                  if (p != null) ...[
-                    Wrap(
-                      spacing: 12,
-                      children: [
-                        for (final place in region)
-                          Tap(
-                            onTap: loading != null
-                                ? () {}
-                                : () => setState(() {
-                                    selected = place;
-                                    failure = null;
-                                  }),
-                            child: Text(
-                              titleCase(place),
-                              style: TextStyle(
-                                color: place == selected ? saffron : white,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    Tap(
-                      onTap: loading != null ? () {} : save,
-                      child: Text(
-                        loading != null
-                            ? 'Loading…'
-                            : 'Save ${titleCase(selected)} on this phone',
-                      ),
-                    ),
-                    if (failure != null) Text(failure!),
-                  ],
-                  if (data == null || data.travel.length != 48)
-                    const Text(
-                      'No stored pack. More towns require the regional writer.',
-                    )
-                  else ...[
-                    Text(
-                      '${data.city} · ${data.demo ? 'Fictional demo' : 'Open-Meteo estimate · CC BY 4.0'} · ${data.ageLabel} · ${date(data.asOf)} ${clock(data.asOf)} · valid to ${date(data.expires)} ${clock(data.expires)} · IST',
-                      style: const TextStyle(color: saffron),
-                    ),
-                    if (data.expired)
-                      const Text(
-                        'Expired. Historical reference only. Refresh before travel.',
-                      ),
-                    for (final card in data.cards.where(
-                      (c) => c['key'] == 'verification',
-                    ))
-                      Panel(
-                        child: Text(
-                          "${card['title']}\n${card['lines'].join('\n')}\n${card['source']}",
-                        ),
-                      ),
-                  ],
                 ],
               ),
             ),
-            if (data != null && data.travel.length == 48)
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                sliver: SliverList.builder(
-                  itemCount: data.travel.length,
-                  itemBuilder: (context, i) {
-                    final h = data.travel[i];
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (i == 0 ||
-                            date(h.time) != date(data.travel[i - 1].time))
-                          Text(
-                            date(h.time),
-                            style: display.copyWith(fontSize: 22),
-                          ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            '${hour(h.time)} IST · ${h.temperature} °C · ${h.sky.describe(h.night)} · ${h.precipitation ?? "–"} mm · ${h.snow ?? "–"} cm snow · ${h.visibilityM ?? "–"} m visibility',
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
           ],
         ),
       ),

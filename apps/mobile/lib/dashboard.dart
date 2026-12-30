@@ -20,83 +20,61 @@ class Dashboard extends StatelessWidget {
   final Hour? preview;
   final Forecast data;
   final String Function(int) temp;
+  void changed(BuildContext context) => details(context, 'Forecast changes', [
+    data.demo
+        ? 'Sample forecasts for ${date(data.asOf)}\n${clock(data.baseline!)} → ${clock(data.asOf)}'
+        : 'Compared with the forecast saved on ${date(data.baseline!)} at ${clock(data.baseline!)}.',
+    for (final c in data.changes)
+      '${data.demo ? '' : '${weekdays[ist(c['time']).weekday - 1].substring(0, 3)} '}${hour(ist(c['time']))} · ${Sky.values.byName(c['before']).label} → ${Sky.values.byName(c['after']).label}',
+  ]);
+
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Tap(
-            onTap: () => details(
-              context,
-              data.baseline == null ? 'Hourly forecast' : 'Forecast changes',
-              [
-                if (data.baseline == null) 'Open-Meteo · Hourly estimates in IST. No earlier matching forecast on this device.',
-                if (!data.demo && data.baseline != null)
-                  'Compared with the forecast saved on ${date(data.baseline!)} at ${clock(data.baseline!)}.',
-                if (data.demo)
-                  'Sample forecasts for ${date(data.asOf)}\n${clock(data.baseline!)} → ${clock(data.asOf)}',
-                for (final c in data.changes)
-                  '${data.demo ? '' : '${weekdays[ist(c['time']).weekday - 1].substring(0, 3)} '}${hour(ist(c['time']))} · ${Sky.values.byName(c['before']).label} → ${Sky.values.byName(c['after']).label}',
-              ],
-            ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Heading('Next 24 hours'),
+      if (data.changes.isNotEmpty)
+        Tap(
+          onTap: () => changed(context),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 4),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(
                   CupertinoIcons.arrow_2_circlepath,
-                  size: 17,
+                  size: 16,
                   color: saffron,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Flexible(
                   child: Text(
                     data.summary,
-                    style: display.copyWith(
-                      fontSize: MediaQuery.sizeOf(context).width < 350
-                          ? 15
-                          : 18,
-                      height: 1.3,
-                    ),
-                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 15, color: paper),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 const Icon(
                   CupertinoIcons.chevron_right,
-                  size: 13,
+                  size: 12,
                   color: saffron,
                 ),
               ],
             ),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(8, 8, 8, 16),
-          child: hairline,
-        ),
-        HourlyStrip(
-          data,
-          temp,
-          preview: preview,
-          open: (i) => showHours(context, data, temp, i, onPreview),
-        ),
-        const SizedBox(height: 48),
-        WeekPlot(data, temp),
-        Text(
-          "${data.demo
-              ? 'Fictional demo'
-              : data.expired
-              ? 'Expired · Open-Meteo estimate'
-              : 'Open-Meteo estimate'} · Hour ending ${date(data.asOf)} · ${clock(data.asOf)}",
-          style: const TextStyle(color: secondary, fontSize: 13),
-        ),
-        const SizedBox(height: 8),
-        Conditions(data, temp),
-        const SizedBox(height: 16),
-        DecisionsView(data, inches: temp(0) == "32°"),
-      ],
-    );
-  }
+      const SizedBox(height: 8),
+      HourlyStrip(
+        data,
+        temp,
+        preview: preview,
+        open: (i) => showHours(context, data, temp, i, onPreview),
+      ),
+      const SizedBox(height: 24),
+      DecisionsView(data, inches: temp(0) == "32°"),
+      const SizedBox(height: 16),
+      WeekPlot(data, temp),
+      Heading(data.expired ? 'At ${hour(data.asOf)}' : 'Right now'),
+      Conditions(data, temp),
+    ],
+  );
 }

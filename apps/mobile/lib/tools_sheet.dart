@@ -6,7 +6,6 @@ import 'weather.dart';
 import 'components.dart';
 import 'morning.dart';
 import 'reminders.dart';
-import 'language.dart';
 
 class ToolsSheet extends StatefulWidget {
   const ToolsSheet(this.data, this.other, this.prefs, {super.key});
@@ -41,40 +40,153 @@ class _ToolsState extends State<ToolsSheet> {
   Widget build(BuildContext context) {
     final f = widget.data;
     final reminders = Reminders(widget.prefs);
+    final full = reminders.towns.length == 3 && !reminders.towns.contains(city);
+    final leave = [
+      for (final minutes in [5, 15, 30])
+        if (DateTime.now().millisecondsSinceEpoch / 1000 + minutes * 60 <
+            epoch(f.expires))
+          minutes,
+    ];
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('Day planner')),
+      navigationBar: const CupertinoNavigationBar(
+        middle: Text('Reminders & sharing'),
+      ),
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           children: [
-            Text('Share the morning', style: display.copyWith(fontSize: 26)),
-            Text(caption(f)),
-            if (!f.expired &&
-                f.asOf.hour == 10 &&
-                f.sites.any((s) => s.id == 'gulmarg') &&
-                f.cards.any((c) => c['key'] == 'gondola'))
-              Tap(
-                onTap: () => run(
-                  () async => companion.invokeMethod<bool>('story', {
-                    'png': await morning(
-                      f,
-                      null,
-                      story: true,
-                      gondola: true,
-                      imperial: widget.prefs.getBool('fahrenheit') ?? false,
+            Semantics(
+              liveRegion: true,
+              child: message.isEmpty
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 8),
+                      child: Text(
+                        message,
+                        style: const TextStyle(color: saffron),
+                      ),
                     ),
-                    'caption':
-                        'Gulmarg · ${date(f.asOf)} · 10 AM IST · ${f.demo ? "Fictional demo" : "Open-Meteo estimate · CC BY 4.0"}',
-                  }),
+            ),
+            const Heading('Reminders'),
+            if (f.demo)
+              const Panel(
+                child: Text(
+                  'Reminders and departure countdowns need live forecasts. No demo notifications are sent.',
                 ),
-                child: const Text('Gulmarg · 10 AM IST'),
-              ),
-            if (!f.expired)
+              )
+            else ...[
               Wrap(
-                spacing: 16,
+                spacing: 8,
+                children: [
+                  for (final p in reminderPlaces)
+                    Choice(
+                      titleCase(p),
+                      on: p == city,
+                      onTap: () => setState(() => city = p),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (full)
+                const Padding(
+                  padding: EdgeInsets.only(left: 4, bottom: 8),
+                  child: Text(
+                    'Turn off a town before adding a fourth.',
+                    style: TextStyle(color: saffron),
+                  ),
+                ),
+              Panel(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                child: Column(
+                  children: [
+                    for (final (i, p) in Preset.values.indexed) ...[
+                      if (i > 0) hairline,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(p.label)),
+                            Semantics(
+                              label: p.label,
+                              child: CupertinoSwitch(
+                                value: reminders.enabled.contains(
+                                  '$city/${p.name}',
+                                ),
+                                onChanged: full
+                                    ? null
+                                    : (on) => run(
+                                        () => reminders.toggle(city, p, on),
+                                      ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Text(
+                  [
+                    'Up to three towns, one reminder per town every two hours, quiet from 10 PM to 7 AM IST. iOS decides when checks run, so reminders can be late or missed.',
+                    if (reminders.enabled.isNotEmpty)
+                      widget.prefs.getBool('refresh-requested') == true
+                          ? 'Background checks requested.'
+                          : 'Checks run only while the app is open. Turn on Background App Refresh in Settings.',
+                  ].join(' '),
+                  style: const TextStyle(
+                    color: secondary,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              if (!f.expired && leave.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                const Heading('Leave in…'),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final minutes in leave)
+                      Choice(
+                        '$minutes min',
+                        on: false,
+                        onTap: () => run(
+                          () => companion.invokeMethod<bool>('departure', {
+                            'minutes': minutes,
+                            'place': f.city,
+                            'start': epoch(f.asOf),
+                          }),
+                        ),
+                      ),
+                  ],
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(left: 4),
+                  child: Text(
+                    'A countdown on your Lock Screen. It does not follow live weather.',
+                    style: TextStyle(color: secondary, fontSize: 13),
+                  ),
+                ),
+              ],
+            ],
+            const SizedBox(height: 20),
+            const Heading('Share a picture'),
+            if (f.expired)
+              const Text('Refresh the forecast to share it.')
+            else
+              Wrap(
+                spacing: 8,
                 children: [
                   for (final story in [true, false])
-                    Tap(
+                    Choice(
+                      story ? 'Story' : 'Feed post',
+                      on: false,
                       onTap: () => run(
                         () async => companion.invokeMethod<bool>('story', {
                           'png': await morning(
@@ -87,98 +199,30 @@ class _ToolsState extends State<ToolsSheet> {
                           'caption': caption(f),
                         }),
                       ),
-                      child: Text(story ? 'Story · 9 × 16' : 'Feed · 4 × 5'),
                     ),
-                ],
-              )
-            else
-              const Text('Expired · refresh to export'),
-            const SizedBox(height: 16),
-            Semantics(
-              liveRegion: true,
-              child: Text(message, style: const TextStyle(color: saffron)),
-            ),
-            if (f.demo)
-              const Text(
-                'Reminders and departure countdowns require private estimates. No demo notifications are sent.',
-              )
-            else ...[
-              if (!f.expired) ...[
-                Text('Leave in…', style: display.copyWith(fontSize: 24)),
-                const Text(
-                  'Manual countdown · ends before this estimate expires. No live radar updates.',
-                ),
-                Wrap(
-                  spacing: 12,
-                  children: [
-                    for (final minutes in [5, 15, 30])
-                      if (DateTime.now().millisecondsSinceEpoch / 1000 +
-                              minutes * 60 <
-                          epoch(f.expires))
-                        Tap(
-                          onTap: () => run(
-                            () => companion.invokeMethod<bool>('departure', {
-                              'minutes': minutes,
-                              'place': f.city,
-                              'start': epoch(f.asOf),
-                            }),
+                  if (f.asOf.hour == 10 &&
+                      f.sites.any((s) => s.id == 'gulmarg') &&
+                      f.cards.any((c) => c['key'] == 'gondola'))
+                    Choice(
+                      'Gulmarg, 10 AM',
+                      on: false,
+                      onTap: () => run(
+                        () async => companion.invokeMethod<bool>('story', {
+                          'png': await morning(
+                            f,
+                            null,
+                            story: true,
+                            gondola: true,
+                            imperial:
+                                widget.prefs.getBool('fahrenheit') ?? false,
                           ),
-                          child: Text('$minutes min'),
-                        ),
-                  ],
-                ),
-              ],
-              Text('Free reminders', style: display.copyWith(fontSize: 24)),
-              const Text(
-                'Checked on refresh. iOS chooses when background checks run. Delivery may be delayed or skipped. Quiet from 10 PM to 7 AM IST. One reminder per place every two hours. Select up to three towns. Additional towns need the regional writer.',
-              ),
-              Wrap(
-                spacing: 12,
-                children: [
-                  for (final p in reminderPlaces)
-                    Semantics(
-                      selected: p == city,
-                      child: Tap(
-                        onTap: () => setState(() => city = p),
-                        child: Text(
-                          titleCase(p),
-                          style: TextStyle(color: p == city ? saffron : white),
-                        ),
+                          'caption':
+                              'Gulmarg · ${date(f.asOf)} · 10 AM IST · ${f.demo ? "Fictional demo" : "Open-Meteo estimate · CC BY 4.0"}',
+                        }),
                       ),
                     ),
                 ],
               ),
-              if (reminders.towns.length == 3 &&
-                  !reminders.towns.contains(city))
-                const Text(
-                  'Turn off a town before adding a fourth.',
-                  style: TextStyle(color: saffron),
-                ),
-              if (reminders.enabled.isNotEmpty)
-                Text(
-                  widget.prefs.getBool('refresh-requested') == true
-                      ? 'Background checks requested'
-                      : 'Foreground checks only · check Background App Refresh settings',
-                  style: const TextStyle(color: aqua),
-                ),
-              for (final p in Preset.values)
-                Row(
-                  children: [
-                    Expanded(child: Text(tr(p.label))),
-                    Semantics(
-                      label: tr(p.label),
-                      child: CupertinoSwitch(
-                        value: reminders.enabled.contains('$city/${p.name}'),
-                        onChanged:
-                            reminders.towns.length == 3 &&
-                                !reminders.towns.contains(city)
-                            ? null
-                            : (on) => run(() => reminders.toggle(city, p, on)),
-                      ),
-                    ),
-                  ],
-                ),
-            ],
           ],
         ),
       ),

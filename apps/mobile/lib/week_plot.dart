@@ -19,17 +19,12 @@ class WeekPlot extends StatelessWidget {
         high == low ? 45 : 90 * (high - value) / (high - low);
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 30),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 6, bottom: 16),
-            child: Text(
-              'The week ahead',
-              style: display.copyWith(fontSize: 25),
-            ),
-          ),
+          const Heading('The week ahead'),
+          const SizedBox(height: 8),
           LayoutBuilder(
             builder: (context, c) {
               final width = math.max(c.maxWidth / 7, 45 * scale);

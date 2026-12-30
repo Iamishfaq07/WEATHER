@@ -2,7 +2,12 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'components.dart';
 
-String tr(String text) => text;
+// Everyday wording for forecast titles that read like a model log.
+const _plain = {
+  'No measurable wet window in this run': 'No measurable rain or snow expected',
+  'Elevated particles expected': 'Poor air expected',
+};
+String tr(String text) => _plain[text] ?? text;
 
 class LocalCards extends StatelessWidget {
   const LocalCards(this.builder, {super.key});
@@ -15,8 +20,7 @@ class LocalCards extends StatelessWidget {
 }
 
 const guides = {
-  'atlas':
-      'Each dot is one model point. Select a town and move through the hours.',
+  'atlas': 'Each label is one model point. Blank spaces are unknown. Select a town and move through the hours.',
   'radar': 'Radar shows past echoes. A blank area can mean missing coverage.',
   'freezing': 'Compare the zero-degree height with your elevation. Moisture matters too.',
   'air': 'Particle mass and AQI are different scales. Compare like with like.',

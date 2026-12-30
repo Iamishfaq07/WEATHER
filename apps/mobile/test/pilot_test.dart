@@ -99,16 +99,11 @@ void main() {
       expect(find.textContaining('Expired'), findsOneWidget);
       expect(find.textContaining('Refresh failed'), findsOneWidget);
       expect(find.text('Now'), findsNothing);
-      await t.tap(find.text('Alerts'));
+      await t.tap(find.text('Map & alerts'));
       await t.pumpAndSettle();
       expect(find.text('Live warnings unavailable'), findsOneWidget);
       expect(find.text('Strong winds · Cancelled'), findsNothing);
-      await t.tap(find.text('JK Live'));
-      await t.pumpAndSettle();
-      expect(
-        find.textContaining('Local reports are unavailable'),
-        findsOneWidget,
-      );
+      expect(find.text('Sample reports'), findsNothing);
       await t.pumpWidget(const SizedBox());
     },
   );

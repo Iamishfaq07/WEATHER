@@ -158,6 +158,66 @@ class Panel extends StatelessWidget {
   }
 }
 
+/// One heading style for every section on every screen.
+class Heading extends StatelessWidget {
+  const Heading(this.text, {super.key, this.trailing});
+  final String text;
+  final Widget? trailing;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 4, bottom: 4),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: 44,
+        minWidth: double.infinity,
+      ),
+      // Wraps instead of overflowing at the largest text sizes.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runAlignment: WrapAlignment.center,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(text, style: display.copyWith(fontSize: 23)),
+          ),
+          ?trailing,
+        ],
+      ),
+    ),
+  );
+}
+
+/// A selectable pill, used wherever the app offers a short list of choices.
+class Choice extends StatelessWidget {
+  const Choice(this.text, {super.key, required this.on, required this.onTap});
+  final String text;
+  final bool on;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: on,
+    child: Tap(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: on ? saffron : const Color(0x1affffff),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: on ? navy : white,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.icon, this.text, {super.key});
   final IconData icon;

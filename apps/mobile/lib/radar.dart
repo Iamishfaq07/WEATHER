@@ -79,228 +79,211 @@ class _RadarState extends State<RadarView> {
   }
 
   @override
-  Widget build(BuildContext context) => Panel(
-    child: FutureBuilder<Json>(
-      future: manifest,
-      builder: (context, state) {
-        if (!state.hasData) {
-          return Text(
-            state.hasError
-                ? 'Past radar unavailable. Coverage unverified.'
-                : 'Loading stored radar…',
-          );
-        }
-        final m = state.data!;
-        final all = m['frames'] as List;
-        final frames = all
-            .where(
-              (f) =>
-                  m['tiles_available'] == true &&
-                  (m['tile_times'] as List).contains(f['time']),
-            )
-            .toList();
-        if (frames.isEmpty || broken != null) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                broken == null
-                    ? 'Radar images disabled — J&K coverage unverified'
-                    : 'Frame unavailable · coverage unverified',
-              ),
-              Text(
-                "Weather data by RainViewer · ${DateTime.parse(m['valid_until']).isAfter(DateTime.now()) ? 'Retrieved' : 'Expired · retrieved'} ${clock(ist(m['retrieved_at']))}",
-              ),
-              for (final f in all) Text(frameLabel(f['time'])),
-              Tap(onTap: refresh, child: const Text('Retry')),
-            ],
-          );
-        }
-        final n = frames.length;
-        final i = selected ?? n - 1;
-        final int epoch = frames[i]['time'];
-        if (!ready.contains(epoch)) {
-          final token = generation;
-          bool failed = false;
-          precacheImage(
-            NetworkImage(url(epoch)),
-            context,
-            onError: (_, _) => failed = true,
-          ).then((_) {
-            if (!mounted || token != generation) return;
-            setState(() {
-              if (failed) {
-                playback?.cancel();
-                broken = epoch;
-              } else {
-                ready.add(epoch);
-              }
-            });
-          });
-          return const Text('Loading past frame…');
-        }
-        if (n > 1) {
-          for (final j in {(i + 1) % n, (i + n - 1) % n}) {
-            precacheImage(
-              NetworkImage(url(frames[j]['time'])),
-              context,
-              onError: (_, _) {},
-            );
+  Widget build(BuildContext context) => FutureBuilder<Json>(
+    future: manifest,
+    builder: (context, state) {
+      final content = frame(context, state);
+      return content == null ? const SizedBox.shrink() : Panel(child: content);
+    },
+  );
+
+  /// Nothing appears here until the server has an image worth showing.
+  Widget? frame(BuildContext context, AsyncSnapshot<Json> state) {
+    if (!state.hasData) return null;
+    final m = state.data!;
+    final all = m['frames'] as List;
+    final frames = all
+        .where(
+          (f) =>
+              m['tiles_available'] == true &&
+              (m['tile_times'] as List).contains(f['time']),
+        )
+        .toList();
+    if (frames.isEmpty) return null;
+    if (broken != null) {
+      return Row(
+        children: [
+          const Expanded(child: Text('Past radar image unavailable.')),
+          Tap(
+            onTap: refresh,
+            child: const Text('Retry', style: TextStyle(color: aqua)),
+          ),
+        ],
+      );
+    }
+    final n = frames.length;
+    final i = selected ?? n - 1;
+    final int epoch = frames[i]['time'];
+    if (!ready.contains(epoch)) {
+      final token = generation;
+      bool failed = false;
+      precacheImage(
+        NetworkImage(url(epoch)),
+        context,
+        onError: (_, _) => failed = true,
+      ).then((_) {
+        if (!mounted || token != generation) return;
+        setState(() {
+          if (failed) {
+            playback?.cancel();
+            broken = epoch;
+          } else {
+            ready.add(epoch);
           }
-        }
-        final instant = DateTime.fromMillisecondsSinceEpoch(
-          epoch * 1000,
-          isUtc: true,
+        });
+      });
+      return const Text('Loading past frame…');
+    }
+    if (n > 1) {
+      for (final j in {(i + 1) % n, (i + n - 1) % n}) {
+        precacheImage(
+          NetworkImage(url(frames[j]['time'])),
+          context,
+          onError: (_, _) {},
         );
-        if (instant.isAfter(DateTime.now())) {
-          return const Text('Frame time unavailable.');
-        }
-        final time = instant.add(const Duration(minutes: 330));
-        final expired = !DateTime.parse(m['valid_until'])
-            .isAfter(DateTime.now());
-        final stamp = '${date(time)} · ${clock(time)}';
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Past radar · coverage unverified',
-              style: display.copyWith(fontSize: 21),
-            ),
-            const SizedBox(height: 8),
-            const LayerGuide('radar'),
-            AspectRatio(
-              aspectRatio: 1,
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  final w = c.maxWidth;
-                  Widget city(double x, double y, String name) => Positioned(
-                    left: w * x,
-                    top: w * y,
+      }
+    }
+    final instant = DateTime.fromMillisecondsSinceEpoch(
+      epoch * 1000,
+      isUtc: true,
+    );
+    if (instant.isAfter(DateTime.now())) {
+      return const Text('Frame time unavailable.');
+    }
+    final time = instant.add(const Duration(minutes: 330));
+    final expired = !DateTime.parse(m['valid_until']).isAfter(DateTime.now());
+    final stamp = '${date(time)} · ${clock(time)}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Past radar · coverage unverified',
+          style: display.copyWith(fontSize: 23),
+        ),
+        const SizedBox(height: 8),
+        const LayerGuide('radar'),
+        AspectRatio(
+          aspectRatio: 1,
+          child: LayoutBuilder(
+            builder: (context, c) {
+              final w = c.maxWidth;
+              Widget city(double x, double y, String name) => Positioned(
+                left: w * x,
+                top: w * y,
+                child: ColoredBox(
+                  color: navy,
+                  child: Text('• $name', style: const TextStyle(fontSize: 13)),
+                ),
+              );
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  const ColoredBox(color: Color(0xff233350)),
+                  Image.network(
+                    Uri.parse(widget.source.baseUrl)
+                        .resolve('/pilot/radar/$epoch.png')
+                        .toString(),
+                    fit: BoxFit.contain,
+                    semanticLabel: 'Past radar reflectivity. A blank frame may lack coverage.',
+                    errorBuilder: (_, _, _) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted && ready.remove(epoch)) {
+                          playback?.cancel();
+                          setState(() => broken = epoch);
+                        }
+                      });
+                      return const Center(child: Text('Frame unavailable'));
+                    },
+                  ),
+                  city(.5946, .096, 'Srinagar'),
+                  city(.6158, .674, 'Jammu'),
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
                     child: ColoredBox(
                       color: navy,
                       child: Text(
-                        '• $name',
+                        '$stamp\nWeather data by RainViewer',
                         style: const TextStyle(fontSize: 13),
                       ),
                     ),
-                  );
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      const ColoredBox(color: Color(0xff233350)),
-                      Image.network(
-                        Uri.parse(widget.source.baseUrl)
-                            .resolve('/pilot/radar/$epoch.png')
-                            .toString(),
-                        fit: BoxFit.contain,
-                        semanticLabel: 'Past radar reflectivity. A blank frame may lack coverage.',
-                        errorBuilder: (_, _, _) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted && ready.remove(epoch)) {
-                              playback?.cancel();
-                              setState(() => broken = epoch);
-                            }
-                          });
-                          return const Center(child: Text('Frame unavailable'));
-                        },
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        if (n > 1)
+          Row(
+            children: [
+              Tap(
+                onTap: () => setState(() {
+                  if (playback != null) {
+                    playback!.cancel();
+                    playback = null;
+                  } else {
+                    playback = Timer.periodic(
+                      const Duration(seconds: 1),
+                      (_) => setState(
+                        () => selected = ((selected ?? n - 1) + 1) % n,
                       ),
-                      city(.5946, .096, 'Srinagar'),
-                      city(.6158, .674, 'Jammu'),
-                      Positioned(
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        child: ColoredBox(
-                          color: navy,
-                          child: Text(
-                            '$stamp\nWeather data by RainViewer',
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
+                    );
+                  }
+                }),
+                child: Text(playback == null ? 'Play' : 'Pause'),
               ),
-            ),
-            if (n > 1)
-              Row(
-                children: [
-                  Tap(
-                    onTap: () => setState(() {
-                      if (playback != null) {
-                        playback!.cancel();
-                        playback = null;
-                      } else {
-                        playback = Timer.periodic(
-                          const Duration(seconds: 1),
-                          (_) => setState(
-                            () => selected = ((selected ?? n - 1) + 1) % n,
-                          ),
-                        );
-                      }
+              Expanded(
+                child: Semantics(
+                  label: 'Past radar frame',
+                  value: stamp,
+                  child: CupertinoSlider(
+                    value: i.toDouble(),
+                    max: n - 1.0,
+                    divisions: n - 1,
+                    onChanged: (v) => setState(() {
+                      playback?.cancel();
+                      playback = null;
+                      selected = v.round();
                     }),
-                    child: Text(playback == null ? 'Play' : 'Pause'),
                   ),
-                  Expanded(
-                    child: Semantics(
-                      label: 'Past radar frame',
-                      value: stamp,
-                      child: CupertinoSlider(
-                        value: i.toDouble(),
-                        max: n - 1.0,
-                        divisions: n - 1,
-                        onChanged: (v) => setState(() {
-                          playback?.cancel();
-                          playback = null;
-                          selected = v.round();
-                        }),
-                      ),
-                    ),
+                ),
+              ),
+              const Text('│ NOW'),
+            ],
+          ),
+        Text('NOW · ${DateTime.now().difference(instant).inMinutes} min ago'),
+        const Text('Reflectivity · rain / snow'),
+        Wrap(
+          spacing: 12,
+          children: [
+            for (final (db, a, b) in [
+              (20, 0xff00a3e0, 0xff7fbfff),
+              (40, 0xffffaa00, 0xff2f6fff),
+              (50, 0xffc10000, 0xff0f4fff),
+            ])
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(CupertinoIcons.square_fill, color: Color(a), size: 15),
+                  Icon(CupertinoIcons.snow, color: Color(b), size: 15),
+                  Text(
+                    ' $db dBZ · ${db == 20
+                        ? 'light'
+                        : db == 40
+                        ? 'moderate'
+                        : 'heavy'}',
+                    style: const TextStyle(fontSize: 13),
                   ),
-                  const Text('│ NOW'),
                 ],
               ),
-            Text(
-              'NOW · ${DateTime.now().difference(instant).inMinutes} min ago',
-            ),
-            const Text('Reflectivity · rain / snow'),
-            Wrap(
-              spacing: 12,
-              children: [
-                for (final (db, a, b) in [
-                  (20, 0xff00a3e0, 0xff7fbfff),
-                  (40, 0xffffaa00, 0xff2f6fff),
-                  (50, 0xffc10000, 0xff0f4fff),
-                ])
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        CupertinoIcons.square_fill,
-                        color: Color(a),
-                        size: 15,
-                      ),
-                      Icon(CupertinoIcons.snow, color: Color(b), size: 15),
-                      Text(
-                        ' $db dBZ · ${db == 20
-                            ? 'light'
-                            : db == 40
-                            ? 'moderate'
-                            : 'heavy'}',
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-            Text(
-              "${expired ? 'Expired · ' : ''}Fetched ${date(ist(m['retrieved_at']))} ${clock(ist(m['retrieved_at']))} · valid to ${clock(ist(m['valid_until']))}. Blank areas may lack coverage.",
-              style: const TextStyle(fontSize: 13, color: secondary),
-            ),
           ],
-        );
-      },
-    ),
-  );
+        ),
+        Text(
+          "${expired ? 'Expired · ' : ''}Fetched ${date(ist(m['retrieved_at']))} ${clock(ist(m['retrieved_at']))} · valid to ${clock(ist(m['valid_until']))}. Blank areas may lack coverage.",
+          style: const TextStyle(fontSize: 13, color: secondary),
+        ),
+      ],
+    );
+  }
 }

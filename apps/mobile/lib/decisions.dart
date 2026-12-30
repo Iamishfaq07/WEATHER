@@ -74,7 +74,53 @@ class _DecisionState extends State<DecisionsView> {
     return null;
   }
 
-  bool week = false, calm = false;
+  /// One line of advice stays visible on rows that need attention.
+  String? advice(Json c) => switch (c['level']) {
+    'episode' when c['key'] == 'air' => 'Reduce strenuous outdoor activity.',
+    'cold' => 'Ventilate heaters. Never sleep with an unvented heater.',
+    _ => null,
+  };
+
+  bool week = false;
+  Future<void> choose() async {
+    final pin = settings?.getString(pinKey);
+    final action = await showCupertinoModalPopup<VoidCallback>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: const Text('Show plans for'),
+        actions: [
+          for (final name in modes)
+            CupertinoActionSheetAction(
+              isDefaultAction: name == audience,
+              onPressed: () => Navigator.pop(ctx, () {
+                settings?.setString('plannerMode', name);
+                setState(() => audience = name);
+              }),
+              child: Text(name == audience ? '✓ $name' : name),
+            ),
+          if (settings != null)
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.pop(
+                ctx,
+                pin == null
+                    ? pickDate
+                    : () async {
+                        await settings?.remove(pinKey);
+                        if (mounted) setState(() {});
+                      },
+              ),
+              child: Text(pin == null ? 'Pin a date' : 'Remove pinned date'),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Cancel'),
+        ),
+      ),
+    );
+    if (mounted) action?.call();
+  }
+
   String get pinKey => 'event-${widget.data.demo}-${widget.data.id}';
   Future<void> pickDate() async {
     final day = widget.data.days.first.date;
@@ -147,14 +193,13 @@ class _DecisionState extends State<DecisionsView> {
       final now = DateTime.now().toUtc().add(const Duration(minutes: 330));
       return Panel(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Expired · Stale · retrieved ${date(data.retrieved!)} ${clock(data.retrieved!)} · Open-Meteo estimate',
-            ),
+            const Text('This forecast has ended. Refresh to plan the day.'),
             for (final w in data.windows)
-              if (ist(w['end']).isAfter(now))
+              if (w['kind'] != 'dry' && ist(w['end']).isAfter(now))
                 Text(
-                  "${w['kind']} · ${date(ist(w['start']))} ${clock(ist(w['start']))} – ${date(ist(w['end']))} ${clock(ist(w['end']))} · ${widget.inches ? ((w['amount'] as num) / (w['unit'] == 'cm' ? 2.54 : 25.4)).toStringAsFixed(2) : w['amount']} ${widget.inches ? 'in' : w['unit']} over full window",
+                  "${titleCase(w['kind'])} · ${date(ist(w['start']))} ${clock(ist(w['start']))} – ${date(ist(w['end']))} ${clock(ist(w['end']))} · ${widget.inches ? ((w['amount'] as num) / (w['unit'] == 'cm' ? 2.54 : 25.4)).toStringAsFixed(2) : w['amount']} ${widget.inches ? 'in' : w['unit']} over full window",
                 ),
           ],
         ),
@@ -189,6 +234,12 @@ class _DecisionState extends State<DecisionsView> {
               }.contains(c['key']),
         )
         .where((c) => c['key'] != (week ? 'snow24' : 'snow7'))
+        // The line under the dial already says when nothing is coming.
+        .where(
+          (c) =>
+              audience != modes.first ||
+              c['title'] != 'No measurable wet window in this run',
+        )
         .toList();
     final list = <Json>[];
     for (final card in visible) {
@@ -201,12 +252,6 @@ class _DecisionState extends State<DecisionsView> {
                   ['gulmarg', 'gondola'].contains(r['key']),
       );
       final level = card['level'] ?? related.firstOrNull?['level'];
-      if (calm &&
-          level == null &&
-          key != 'timing' &&
-          card['title'] != 'Refreeze possible') {
-        continue;
-      }
       list.add({...card, 'level': level, 'related': related});
     }
     int rank(Json c) => c['level'] != null
@@ -220,82 +265,44 @@ class _DecisionState extends State<DecisionsView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr('Plan the day'), style: display.copyWith(fontSize: 26)),
-        Text(
-          "${data.city} · ${data.demo ? 'Fictional demo' : 'Open-Meteo estimate'} · ${date(data.asOf)} · ${clock(data.asOf)}",
-          style: const TextStyle(color: secondary, fontSize: 13),
-        ),
-
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final name in modes)
-              Semantics(
-                selected: audience == name,
-                child: Tap(
-                  onTap: () {
-                    settings?.setString("plannerMode", name);
-                    setState(() {
-                      audience = name;
-                      calm = false;
-                    });
-                  },
+        Heading(
+          'Plan the day',
+          trailing: Tap(
+            onTap: choose,
+            label: 'Plans for $audience. Change',
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
                   child: Text(
-                    tr(name),
-                    style: TextStyle(
-                      color: audience == name ? saffron : secondary,
-                      decoration: audience == name
-                          ? TextDecoration.underline
-                          : null,
-                      fontSize: 15,
-                    ),
+                    audience,
+                    style: const TextStyle(color: aqua, fontSize: 15),
                   ),
                 ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 12,
-          children: [
-            Tap(
-              onTap: () => setState(() => calm = !calm),
-              child: Text(
-                calm ? 'Exit calm' : 'Calm',
-                style: const TextStyle(color: aqua),
-              ),
+                const SizedBox(width: 4),
+                const Icon(CupertinoIcons.chevron_down, size: 13, color: aqua),
+              ],
             ),
-            if (settings != null)
-              Tap(onTap: pickDate, child: Text(tr('Pin a date'))),
-            if (pin != null)
-              Tap(
-                onTap: () async {
-                  await settings?.remove(pinKey);
-                  if (mounted) {
-                    setState(() {});
-                  }
-                },
-                child: Text('$pin ×'),
-              ),
-          ],
+          ),
         ),
         if (pin != null)
-          Text(
-            event == null
-                ? tr('No climate odds. Waiting for forecast.')
-                : '${event.rain}% ${tr("max precipitation chance")} · ${tr(event.rain >= 40 ? "Arrange rain backup" : "Check again before travel")} · ${tr(data.cards.first["source"])}',
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 12),
+            child: Text(
+              event == null
+                  ? '$pin · Waiting for forecast.'
+                  : '${date(event.date)} · ${event.rain}% max precipitation chance · ${event.rain >= 40 ? "Arrange rain backup" : "Check again before travel"}',
+              style: const TextStyle(fontSize: 15),
+            ),
           ),
-        if (calm)
-          Text(
-            '${widget.inches ? "${(data.hours.first.temperature * 1.8 + 32).round()} °F" : "${data.hours.first.temperature} °C"} · ${tr(data.cards.first["source"])}',
-            style: display.copyWith(fontSize: 30),
-          ),
-        for (final c in sorted)
-          Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (calm && c['level'] != null) Text(tr("Call home")),
+        Panel(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, c) in sorted.indexed) ...[
+                if (i > 0) hairline,
+                const SizedBox(height: 8),
                 Semantics(
                   expanded: open(c),
                   child: Tap(
@@ -315,16 +322,31 @@ class _DecisionState extends State<DecisionsView> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                widget.inches
-                                    ? c['imperial_title'] ?? c['title']
-                                    : c['title'],
-                                style: display.copyWith(fontSize: 19),
+                                tr(
+                                  widget.inches
+                                      ? c['imperial_title'] ?? c['title']
+                                      : c['title'],
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.25,
+                                ),
                               ),
                               if (reading(c) case final value?)
                                 Text(
                                   value,
                                   style: const TextStyle(
                                     color: secondary,
+                                    fontSize: 14,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              if (advice(c) case final value?)
+                                Text(
+                                  value,
+                                  style: const TextStyle(
+                                    color: saffron,
                                     fontSize: 14,
                                     height: 1.45,
                                   ),
@@ -344,25 +366,6 @@ class _DecisionState extends State<DecisionsView> {
                     ),
                   ),
                 ),
-                if (c['level'] != null)
-                  Text(
-                    "${data.demo ? 'Fictional demo' : 'Mausam JK model outlook'} · ${data.city} · No official warning or travel status.",
-                    style: const TextStyle(color: saffron, fontSize: 13),
-                  ),
-                if (!open(c) && c['level'] == 'episode' && c['key'] == 'air')
-                  const Text('Reduce strenuous outdoor activity.'),
-                if (!open(c) && c['level'] == 'cold')
-                  const Text(
-                    'Ventilate heaters. Never sleep with an unvented heater.',
-                  ),
-                if (!open(c) &&
-                    c['key'] == 'air' &&
-                    !data.demo &&
-                    data.air != null)
-                  Text(
-                    "CAMS model estimate, not a CPCB station · ${clock(ist(data.air!['retrieved_at']))}",
-                    style: const TextStyle(color: secondary, fontSize: 13),
-                  ),
                 if (c['key'] == 'air' &&
                     !data.demo &&
                     data.air != null &&
@@ -372,8 +375,7 @@ class _DecisionState extends State<DecisionsView> {
                         const Duration(hours: 1))
                   Text("${tr('Stale')} · CAMS"),
                 if (open(c)) ...[
-                  const SizedBox(height: 12),
-                  hairline,
+                  const SizedBox(height: 4),
                   if (c['key'] == 'freezing')
                     const Text('Freezing height is not the snow line.'),
                   if (guides.containsKey(c['key'])) LayerGuide(c['key']),
@@ -399,8 +401,14 @@ class _DecisionState extends State<DecisionsView> {
                           ),
                       ],
                     ),
-                  if (c['key'] == 'air' && data.air != null)
+                  if (c['key'] == 'air' && data.air != null) ...[
+                    if (!data.demo)
+                      Text(
+                        "CAMS model estimate, not a CPCB station · ${clock(ist(data.air!['retrieved_at']))}",
+                        style: const TextStyle(color: secondary, fontSize: 13),
+                      ),
                     Trend(data, 'air', false),
+                  ],
                   if (c['key'] == 'timing') ...[
                     Trend(data, 'wet', widget.inches),
                     if (data.hours.any((h) => (h.snow ?? 0) > 0))
@@ -423,14 +431,14 @@ class _DecisionState extends State<DecisionsView> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         tr(line),
-                        style: const TextStyle(fontSize: 16, height: 1.35),
+                        style: const TextStyle(fontSize: 15, height: 1.4),
                       ),
                     ),
                   for (final r in c['related']) ...[
                     const SizedBox(height: 16),
                     Text(
                       tr(widget.inches ? r['imperial_title'] : r['title']),
-                      style: display.copyWith(fontSize: 20),
+                      style: display.copyWith(fontSize: 18),
                     ),
                     for (final line in r[widget.inches ? 'imperial' : 'lines'])
                       Text(tr(line)),
@@ -477,7 +485,7 @@ class _DecisionState extends State<DecisionsView> {
                           ),
                       ],
                     ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Text(
                     tr(c['source']),
                     style: const TextStyle(
@@ -487,9 +495,20 @@ class _DecisionState extends State<DecisionsView> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 8),
               ],
-            ),
+            ],
           ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: Text(
+            data.demo
+                ? 'Fictional demo. Not an official warning or travel status.'
+                : 'Mausam JK model outlook. Not an official warning or travel status.',
+            style: const TextStyle(color: secondary, fontSize: 13),
+          ),
+        ),
       ],
     );
   }

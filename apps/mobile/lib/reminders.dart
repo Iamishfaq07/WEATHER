@@ -11,7 +11,7 @@ enum Preset {
   morning('Morning check'),
   wet('Rain or snow window'),
   visibility('Low visibility'),
-  air('Particle episode'),
+  air('Poor air'),
   powder('Compare Sonamarg'),
   home('Call home'),
   light('Light outlook'),

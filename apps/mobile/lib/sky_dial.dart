@@ -333,9 +333,13 @@ class SkyDial extends StatelessWidget {
                       orElse: () => data.cards.first,
                     );
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
                       child: Text(
-                        "${data.demo ? tr('Fictional demo') : 'Open-Meteo · ${clock(data.asOf)}'} · ${tr(temp(0) == '32°' ? card['imperial_title'] ?? card['title'] : card['title'])}",
+                        tr(
+                          temp(0) == '32°'
+                              ? card['imperial_title'] ?? card['title']
+                              : card['title'],
+                        ),
                         textAlign: TextAlign.center,
                         style: display.copyWith(fontSize: 17, height: 1.35),
                       ),

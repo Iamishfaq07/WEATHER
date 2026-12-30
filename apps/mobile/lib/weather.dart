@@ -282,6 +282,15 @@ class Forecast {
         : "Fresh"} · ${minutes < 0 ? 0 : minutes} min old · Open-Meteo estimate · CC BY 4.0';
   }
 
+  String get age {
+    final minutes = DateTime.now()
+        .toUtc()
+        .add(const Duration(minutes: 330))
+        .difference(retrieved!)
+        .inMinutes;
+    return minutes < 1 ? 'just now' : '$minutes min ago';
+  }
+
   String get firstLabel => expired ? hour(asOf) : 'Now';
   String get dayLabel =>
       expired ? weekdays[asOf.weekday - 1].substring(0, 3) : 'Today';

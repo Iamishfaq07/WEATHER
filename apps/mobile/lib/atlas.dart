@@ -77,49 +77,33 @@ class _AtlasState extends State<Atlas> {
     final at = selected.series[offset].time;
     final stamp = '${date(at)} · ${hour(at)} IST';
     final when = endStamped ? tr('Hour ending') : tr('At');
-    final source = data.demo
-        ? 'Fictional demo'
-        : 'Open-Meteo estimate · CC BY 4.0';
+    final source = data.demo ? 'Fictional demo' : 'Open-Meteo estimate';
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("${8 - sites.length} ${tr('of 8 places unavailable')}"),
-          Text(tr('Across J&K'), style: display.copyWith(fontSize: 26)),
-          const LayerGuide('atlas'),
-          const SizedBox(height: 8),
-          Text(
-            '${tr(source)} · ${tr("Point forecasts only")}',
-            style: const TextStyle(color: aqua, fontSize: 14),
-          ),
-          Wrap(
-            spacing: 14,
-            children: [
-              for (final item in Layer.values)
-                Semantics(
-                  selected: item == layer,
-                  child: Tap(
+          const Heading('Across J&K', trailing: LayerGuide('atlas')),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: 8,
+              children: [
+                for (final item in Layer.values)
+                  Choice(
+                    item.label,
+                    on: item == layer,
                     onTap: () => setState(() => layer = item),
-                    child: Text(
-                      tr(item.label),
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: item == layer ? saffron : white,
-                        decoration: item == layer
-                            ? TextDecoration.underline
-                            : null,
-                      ),
-                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
+          const SizedBox(height: 8),
           Directionality(
             textDirection: TextDirection.ltr,
             child: LayoutBuilder(
               builder: (ctx, c) {
                 final w = c.maxWidth;
-                final height = math.max(420.0, w * 1.18);
+                final height = math.max(380.0, w * 1.12);
                 if (MediaQuery.textScalerOf(ctx).scale(14) > 15 ||
                     w < 270 ||
                     sites.any((s) => s.series.first.time != data.asOf)) {
@@ -128,8 +112,19 @@ class _AtlasState extends State<Atlas> {
                       for (final s in sites)
                         Tap(
                           onTap: () => setState(() => chosen = s.id),
-                          child: Text(
-                            '${s == selected ? "✓ " : ""}${titleCase(s.id)} · ${amount(s)} · ${date(s.series[offset].time)} ${clock(s.series[offset].time)}',
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${s == selected ? "✓ " : ""}${titleCase(s.id)}',
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(amount(s)),
+                              ],
+                            ),
                           ),
                         ),
                     ],
@@ -168,9 +163,9 @@ class _AtlasState extends State<Atlas> {
                         ),
                         for (final s in sites)
                           Positioned(
-                            left: w * (s.lon - 74.05) / 1.6 - 28,
+                            left: w * (s.lon - 74.05) / 1.6 - 33,
                             top: height * (34.85 - s.lat) / 2.45 - 23,
-                            width: 56,
+                            width: 66,
                             height: 46,
                             child: Semantics(
                               selected: s == selected,
@@ -200,22 +195,20 @@ class _AtlasState extends State<Atlas> {
                                         horizontal: 4,
                                         vertical: 3,
                                       ),
-                                      width: 56,
+                                      width: 66,
                                       child: SizedBox(
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              s.id
-                                                  .substring(0, 3)
-                                                  .toUpperCase(),
+                                              titleCase(s.id),
+                                              maxLines: 1,
                                               style: TextStyle(
-                                                letterSpacing: 1.1,
                                                 fontWeight: FontWeight.w600,
                                                 color: s == selected
                                                     ? navy
                                                     : aqua,
-                                                fontSize: 12,
+                                                fontSize: 11.5,
                                               ),
                                             ),
                                             Text(
@@ -253,10 +246,10 @@ class _AtlasState extends State<Atlas> {
           ),
           Text(
             layer == Layer.total
-                ? '${tr("Snow total")} · ${clock(selected.series.first.time)} – $stamp'
+                ? 'Snow total · ${clock(selected.series.first.time)} – $stamp'
                 : '$when $stamp',
+            style: const TextStyle(color: secondary, fontSize: 15),
           ),
-          Text(tr('Pins are point estimates. Blank spaces are unknown.')),
           Directionality(
             textDirection: TextDirection.ltr,
             child: Row(
@@ -289,31 +282,13 @@ class _AtlasState extends State<Atlas> {
             ),
           ),
           Text(
-            '${tr(source)} · ${tr("Retrieved")} ${date(selected.retrieved)} ${clock(selected.retrieved)} · ${tr("valid to")} ${date(selected.series.first.time.add(const Duration(hours: 1)))} ${clock(selected.series.first.time.add(const Duration(hours: 1)))}',
-            style: const TextStyle(color: secondary, fontSize: 13, height: 1.4),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 16,
-            children: [
-              for (final site in sites)
-                Semantics(
-                  selected: site == selected,
-                  child: Tap(
-                    onTap: () => setState(() => chosen = site.id),
-                    child: Text(
-                      titleCase(site.id),
-                      style: TextStyle(
-                        fontSize: 15,
-                        decoration: site == selected
-                            ? TextDecoration.underline
-                            : null,
-                        color: site == selected ? saffron : aqua,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+            [
+              source,
+              'one point per town',
+              if (sites.length < region.length)
+                '${region.length - sites.length} towns unavailable',
+            ].join(' · '),
+            style: const TextStyle(color: secondary, fontSize: 13),
           ),
         ],
       ),

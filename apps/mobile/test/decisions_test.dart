@@ -27,8 +27,10 @@ void main() {
     await t.pumpWidget(
       CupertinoApp(home: SingleChildScrollView(child: DecisionsView(data))),
     );
-    expect(find.text('Elevated particles expected'), findsOneWidget);
+    expect(find.text('Poor air expected'), findsOneWidget);
     expect(find.textContaining('Fictional demo'), findsWidgets);
+    await t.tap(find.bySemanticsLabel(RegExp('^Plans for')));
+    await t.pumpAndSettle();
     await t.tap(find.text('Farmer'));
     await t.pumpAndSettle();
     expect(
@@ -36,6 +38,8 @@ void main() {
       lessThan(t.getTopLeft(find.text('Visibility along your day')).dy),
     );
     expect(find.text('7 days'), findsNothing);
+    await t.tap(find.bySemanticsLabel(RegExp('^Plans for')));
+    await t.pumpAndSettle();
     await t.tap(find.text('Show all'));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('Expected snow by place'));

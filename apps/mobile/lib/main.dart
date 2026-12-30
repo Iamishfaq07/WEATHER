@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart' show kProfileMode, debugPrint;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 
-import 'language.dart';
 import 'trust.dart';
 import 'atlas.dart';
 import 'radar.dart';
@@ -227,7 +226,6 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   }
 
   String temp(int c) => '${fahrenheit ? (c * 1.8 + 32).round() : c}°';
-  String get unit => fahrenheit ? 'F' : 'C';
 
   void pickCity() async {
     final next = await showCupertinoModalPopup<int>(
@@ -253,18 +251,52 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     }
   }
 
-  void settings() async {
-    final next = await showCupertinoModalPopup<bool>(
+  Future<void> setUnit(bool next) async {
+    setState(() => fahrenheit = next);
+    publish();
+    await widget.prefs.setBool('fahrenheit', next);
+  }
+
+  /// Everything that is not today's weather lives behind one button.
+  void more() async {
+    void push(Widget page) =>
+        Navigator.of(context)
+            .push(CupertinoPageRoute<void>(builder: (_) => page));
+    final action = await showCupertinoModalPopup<VoidCallback>(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Temperature and precipitation'),
-        message: const Text('Celsius uses mm and cm. Fahrenheit uses inches.'),
         actions: [
-          for (final f in [false, true])
+          for (final (label, run) in <(String, VoidCallback)>[
+            if (!missing)
+              (
+                'Reminders & sharing',
+                () => push(
+                  ToolsSheet(
+                    data,
+                    pilot
+                        ? forecasts[index == 0 ? 'jammu' : 'srinagar']
+                        : widget.forecasts[1 - index],
+                    widget.prefs,
+                  ),
+                ),
+              ),
+            if (!missing)
+              ('Offline & sources', () => push(Trust(data, widget.pilot))),
+            (
+              'Sky wallpapers',
+              () => push(
+                Wallpapers(missing || data.expired ? null : data.hours.first),
+              ),
+            ),
+            (
+              fahrenheit ? 'Use °C, mm and cm' : 'Use °F and inches',
+              () => setUnit(!fahrenheit),
+            ),
+            ('About this forecast', about),
+          ])
             CupertinoActionSheetAction(
-              isDefaultAction: fahrenheit == f,
-              onPressed: () => Navigator.pop(ctx, f),
-              child: Text(f ? 'Fahrenheit (°F)' : 'Celsius (°C)'),
+              onPressed: () => Navigator.pop(ctx, run),
+              child: Text(label),
             ),
         ],
         cancelButton: CupertinoActionSheetAction(
@@ -273,11 +305,23 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         ),
       ),
     );
-    if (next != null && mounted) {
-      setState(() => fahrenheit = next);
-      publish();
-      await widget.prefs.setBool('fahrenheit', next);
+    if (mounted) action?.call();
+  }
+
+  String get status {
+    if (!pilot) {
+      return 'Fictional demo · ${date(data.asOf)} · ${hour(data.asOf)}';
     }
+    if (pending.contains(id)) return 'Refreshing…';
+    if (missing) return 'Open-Meteo estimate';
+    return [
+      if (data.expired) 'Expired',
+      if (failed.contains(id)) 'Refresh failed',
+      'Open-Meteo estimate',
+      data.expired
+          ? '${date(data.asOf)}, ${hour(data.asOf)}'
+          : '${hour(data.asOf)} · ${data.age}',
+    ].join(' · ');
   }
 
   void about() => pilot
@@ -285,7 +329,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           'Open-Meteo · CC BY 4.0. Hourly provider blend. Conditions grouped and values rounded. No station observation.',
           if (!missing)
             'Retrieved ${date(data.retrieved!)} at ${clock(data.retrieved!)}. Estimate valid until ${date(data.expires)} at ${clock(data.expires)}. Grid elevation ${data.elevation} m.',
-          'Sky effects reflect the selected model hour. Verify warnings with the agencies in Alerts.',
+          'Sky effects reflect the selected model hour. Verify warnings with the agencies in Map & alerts.',
         ])
       : details(context, 'Demo mode', [
           'Fictional weather for ${data.city} on ${date(data.asOf)} at ${clock(data.asOf)}. This sample is stored on your phone.',
@@ -345,20 +389,11 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                     children: [
                       ForecastHeader(
                         place: titleCase(id),
-                        data: data,
-                        pilot: pilot,
-                        missing: missing,
-                        unit: unit,
+                        status: status,
+                        refreshable: pilot,
                         city: pickCity,
-                        source: about,
-                        settings: settings,
-                        wallpapers: () => Navigator.of(context).push(
-                          CupertinoPageRoute<void>(
-                            builder: (_) => Wallpapers(
-                              missing || data.expired ? null : data.hours.first,
-                            ),
-                          ),
-                        ),
+                        onStatus: pilot ? refresh : about,
+                        more: more,
                       ),
                       if (tab == 0 && missing) ...[
                         const SizedBox(height: 48),
@@ -388,86 +423,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                           open: (i) =>
                               showHours(context, data, temp, i, choose),
                         ),
-                        const SizedBox(height: 20),
-                        if (pilot)
-                          Tap(
-                            onTap: refresh,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xa0092748),
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      pending.contains(id)
-                                          ? 'Refreshing…'
-                                          : '${data.expired
-                                                ? 'Expired · ${date(data.asOf)}'
-                                                : failed.contains(id)
-                                                ? 'Saved · ${data.ageLabel}'
-                                                : data.ageLabel} · ${clock(data.asOf)}',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  const Icon(CupertinoIcons.refresh, size: 15),
-                                ],
-                              ),
-                            ),
-                          ),
-                        if (pilot && failed.contains(id))
-                          const Panel(
-                            child: Text(
-                              'Refresh failed. Showing the last saved forecast.',
-                            ),
-                          ),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 16,
-                          children: [
-                            Tap(
-                              onTap: () => Navigator.of(context).push(
-                                CupertinoPageRoute<void>(
-                                  builder: (_) => Trust(data, widget.pilot),
-                                ),
-                              ),
-                              child: const Text(
-                                'Sources & offline',
-                                style: TextStyle(color: aqua, fontSize: 15),
-                              ),
-                            ),
-                            Tap(
-                              onTap: () => Navigator.of(context).push(
-                                CupertinoPageRoute<void>(
-                                  builder: (_) => ToolsSheet(
-                                    data,
-                                    pilot
-                                        ? forecasts[index == 0
-                                              ? "jammu"
-                                              : "srinagar"]
-                                        : widget.forecasts[1 - index],
-                                    widget.prefs,
-                                  ),
-                                ),
-                              ),
-                              child: const Text(
-                                'Day planner',
-                                style: TextStyle(color: aqua, fontSize: 15),
-                              ),
-                            ),
-                          ],
-                        ),
+                        const SizedBox(height: 28),
                         Dashboard(
                           key: ValueKey(data.id),
                           preview: preview,
@@ -476,40 +432,30 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                           onPreview: choose,
                         ),
                       ] else ...[
-                        const SizedBox(height: 24),
-                        if (tab == 1) ...live() else ...alerts(),
+                        const SizedBox(height: 12),
+                        ...local(),
                       ],
+                      const SizedBox(height: 8),
                       if (pilot)
-                        Panel(
-                          child: Column(
-                            children: [
-                              agency(
-                                'Weather by Open-Meteo',
-                                'https://open-meteo.com/',
-                              ),
-                              agency(
-                                'CC BY 4.0 · Rounded and grouped',
-                                'https://creativecommons.org/licenses/by/4.0/',
-                              ),
-                              Tap(
-                                onTap: about,
-                                child: const Text('Forecast source and timing'),
-                              ),
-                            ],
-                          ),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 16,
+                          children: [
+                            credit(
+                              'Weather by Open-Meteo',
+                              'https://open-meteo.com/',
+                            ),
+                            credit(
+                              'CC BY 4.0',
+                              'https://creativecommons.org/licenses/by/4.0/',
+                            ),
+                          ],
                         )
                       else
-                        Tap(
-                          onTap: about,
-                          child: Text(
-                            'Fictional demo · Source information',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: secondary,
-                              fontSize: 13,
-                              height: 1.5,
-                            ),
-                          ),
+                        const Text(
+                          'Fictional demo. Not a real forecast.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: secondary, fontSize: 13),
                         ),
                     ],
                   ),
@@ -545,8 +491,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                     children: [
                       for (final (i, name) in [
                         'Weather',
-                        'JK Live',
-                        'Alerts',
+                        'Map & alerts',
                       ].indexed)
                         Expanded(
                           child: Semantics(
@@ -563,9 +508,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                                   Icon(
                                     [
                                       CupertinoIcons.compass,
-                                      CupertinoIcons
-                                          .antenna_radiowaves_left_right,
-                                      CupertinoIcons.bell,
+                                      CupertinoIcons.map,
                                     ][i],
                                     color: i == tab ? saffron : secondary,
                                     size: 25,
@@ -598,36 +541,105 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     );
   }
 
-  List<Widget> live() => [
-    if (!missing)
-      Atlas(data, imperial: fahrenheit, key: ValueKey((id, data.retrieved))),
-    if (pilot) RadarView(widget.pilot!),
-    if (pilot)
-      const Panel(
-        child: Text(
-          'Local reports are unavailable. No publisher feed is connected.',
-        ),
+  Future<void> visit(String url) async {
+    try {
+      if (await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      )) {
+        return;
+      }
+    } on PlatformException {
+      /* offer the address below */
+    }
+    if (mounted) details(context, 'Unable to open link', [url]);
+  }
+
+  Widget credit(String name, String url) => Tap(
+    onTap: () => visit(url),
+    child: Text(
+      '$name ↗',
+      style: const TextStyle(color: secondary, fontSize: 13),
+    ),
+  );
+
+  Widget agency(String name, String detail, String url) => Tap(
+    onTap: () => visit(url),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(
+                  detail,
+                  style: const TextStyle(color: secondary, fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+          const Icon(CupertinoIcons.arrow_up_right, size: 18, color: aqua),
+        ],
       ),
-    if (!pilot)
+    ),
+  );
+
+  List<Widget> local() => [
+    const Heading('Official warnings'),
+    Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Live warnings unavailable',
+            style: TextStyle(
+              color: saffron,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Warnings and road status are not checked in this app. Open the official pages.',
+            style: TextStyle(fontSize: 15, height: 1.35),
+          ),
+          const SizedBox(height: 8),
+          for (final (name, detail, url) in const [
+            (
+              'IMD',
+              'District weather warnings',
+              'https://mausam.imd.gov.in/responsive/districtWiseWarningGIS.php',
+            ),
+            ('NDMA SACHET', 'Disaster alerts', 'https://sachet.ndma.gov.in/'),
+            (
+              'J&K Traffic Police',
+              'NH-44 and road status',
+              'https://trafficpolice.jk.gov.in/',
+            ),
+          ]) ...[hairline, agency(name, detail, url)],
+        ],
+      ),
+    ),
+    if (!missing) ...[
+      const SizedBox(height: 16),
+      Atlas(data, imperial: fahrenheit, key: ValueKey((id, data.retrieved))),
+    ],
+    if (pilot) RadarView(widget.pilot!),
+    if (!pilot) ...[
+      const SizedBox(height: 16),
+      const Heading('Sample reports'),
       for (final r in data.reports)
         Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionTitle(
-                CupertinoIcons.antenna_radiowaves_left_right,
-                'JK Live · Sample report',
-              ),
-              Text(
-                r['title'],
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 23,
-                ),
-              ),
-              const SizedBox(height: 10),
+              Text(r['title'], style: display.copyWith(fontSize: 19)),
+              const SizedBox(height: 6),
               Text(r['text']),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
               Text(
                 'Reviewed demo · ${date(ist(r['issued']))} · ${clock(ist(r['issued']))}',
                 style: const TextStyle(fontSize: 13, color: secondary),
@@ -635,95 +647,21 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
             ],
           ),
         ),
-    Panel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionTitle(CupertinoIcons.car_fill, 'NH44 travel'),
-          const Text(
-            'Current traffic status unavailable. No live traffic order has been checked.',
-          ),
-          agency('J&K Traffic Police', 'https://trafficpolice.jk.gov.in/'),
-        ],
-      ),
-    ),
-  ];
-
-  Widget agency(String name, String url) => Tap(
-    onTap: () async {
-      try {
-        if (await launchUrl(
-          Uri.parse(url),
-          mode: LaunchMode.externalApplication,
-        )) {
-          return;
-        }
-      } on PlatformException {
-        /* offer the address below */
-      }
-      if (mounted) details(context, 'Unable to open link', [url]);
-    },
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            name,
-            style: const TextStyle(color: aqua, fontWeight: FontWeight.w600),
-          ),
-        ),
-        const Icon(CupertinoIcons.arrow_up_right, size: 18, color: aqua),
-      ],
-    ),
-  );
-
-  List<Widget> alerts() => [
-    Panel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          LocalCards(
-            (_) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SectionTitle(CupertinoIcons.bell_fill, tr('Official alerts')),
-                Text(
-                  tr('Live warnings unavailable'),
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(tr('Check IMD and SACHET directly.')),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          agency('NDMA SACHET', 'https://sachet.ndma.gov.in/'),
-          hairline,
-          agency(
-            'IMD district warnings',
-            'https://mausam.imd.gov.in/responsive/districtWiseWarningGIS.php',
-          ),
-        ],
-      ),
-    ),
-    if (!pilot)
       Panel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionTitle(
-              CupertinoIcons.clock,
-              'Fictional exercise history',
+            Text(
+              'Strong winds · Cancelled',
+              style: display.copyWith(fontSize: 19),
             ),
             const Text(
-              'Strong winds · Cancelled',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
+              'Fictional exercise history',
+              style: TextStyle(fontSize: 13, color: secondary),
             ),
             for (final n in data.history.reversed)
               Padding(
-                padding: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.only(top: 12),
                 child: Text(
                   '${titleCase(n['action'])} · ${(n['places'] as List).isEmpty ? 'All areas withdrawn' : (n['places'] as List).map((v) => titleCase(v)).join(', ')}\n${date(ist(n['issued']))} · ${clock(ist(n['issued']))}',
                   style: const TextStyle(fontSize: 15, height: 1.45),
@@ -732,5 +670,6 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           ],
         ),
       ),
+    ],
   ];
 }

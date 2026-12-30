@@ -52,14 +52,21 @@ void main() {
       await tap('Done');
       await tap('Srinagar');
       await tap('Jammu');
-      await tap('°C');
-      await tap('Fahrenheit (°F)');
+      await tester.tap(find.bySemanticsLabel('More'));
+      await tester.pumpAndSettle();
+      await tap('Use °F and inches');
       expect(find.text('81°'), findsWidgets);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('place'), 'jammu');
       expect(prefs.getBool('fahrenheit'), true);
-      await tap('JK Live');
-      expect(find.text('Across J&K'), findsOneWidget);
+      await tap('Map & alerts');
+      expect(find.text('Live warnings unavailable'), findsOneWidget);
+      expect(find.text('J&K Traffic Police'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('Across J&K'),
+        find.byType(ListView).first,
+        const Offset(0, -250),
+      );
       await tester.dragUntilVisible(
         find.text('Clear skies over the Tawi'),
         find.byType(ListView).first,
@@ -67,8 +74,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Clear skies over the Tawi'), findsOneWidget);
-      await tap('Alerts');
-      expect(find.text('Live warnings unavailable'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.textContaining('Cancel · All areas withdrawn'),
+        find.byType(ListView).first,
+        const Offset(0, -250),
+      );
       expect(
         find.textContaining('Cancel · All areas withdrawn'),
         findsOneWidget,
@@ -168,11 +178,11 @@ void main() {
     await start(t);
     Sky? shown() => t.widget<WeatherSky>(find.byType(WeatherSky)).hour?.sky;
     expect(shown(), Sky.partly);
-    await t.dragFrom(const Offset(10, 620), const Offset(0, -180));
+    await t.ensureVisible(find.text('Now'));
     await t.pumpAndSettle();
     await t.tap(find.text('Now'));
     await t.pumpAndSettle();
-    expect(find.text('CLOUD COVER'), findsOneWidget);
+    expect(find.text('Cloud cover'), findsOneWidget);
     expect(find.text('Precipitation'), findsOneWidget);
     expect(find.textContaining('5% chance of precipitation'), findsOneWidget);
     final chart = t.getRect(find.byKey(const ValueKey('hour-chart')));
@@ -189,7 +199,12 @@ void main() {
     'switch day in the weekly sheet and return to the original forecast',
     (t) async {
       await start(t);
-      await t.drag(find.byType(ListView).first, const Offset(0, -335));
+      await t.dragUntilVisible(
+        find.text('Today'),
+        find.byType(ListView).first,
+        const Offset(0, -200),
+      );
+      await t.ensureVisible(find.text('Today'));
       await t.pumpAndSettle();
       await t.tap(find.text('Today'));
       await t.pumpAndSettle();
@@ -199,6 +214,8 @@ void main() {
       expect(find.text('Saturday, 28 Mar 2026'), findsOneWidget);
       expect(find.text('Sunny'), findsOneWidget);
       await t.tap(find.text('Done'));
+      await t.pumpAndSettle();
+      await t.drag(find.byType(ListView).first, const Offset(0, 2000));
       await t.pumpAndSettle();
       expect(find.text('Partly cloudy'), findsOneWidget);
       expect(t.takeException(), isNull);
@@ -219,7 +236,7 @@ void main() {
       t.view.physicalSize = const Size(844, 390);
       t.view.padding = const FakeViewPadding(left: 47, right: 47, bottom: 21);
       await t.pumpAndSettle();
-      await t.tap(find.text('Alerts'));
+      await t.tap(find.text('Map & alerts'));
       await t.pumpAndSettle();
       expect(find.text('Live warnings unavailable'), findsOneWidget);
       expect(t.takeException(), isNull);

@@ -189,7 +189,7 @@ class Outlook {
     final first = firstWet;
     final timing = data.cards.where((c) => c['key'] == 'timing').firstOrNull;
     if (timing != null && !data.demo) {
-      return "${timing['title']}\n${timing['lines'].join('\n')}";
+      return "${tr(timing['title'])}\n${timing['lines'].join('\n')}";
     }
     if (first == null) {
       return 'No wet symbols in the next 24 hourly readings. Conditions can still change.';

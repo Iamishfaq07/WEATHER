@@ -139,11 +139,18 @@ void main() {
     });
     await open('srinagar');
     await shot('srinagar');
-    await t.tap(find.text('JK Live'));
+    await t.tap(find.text('Map & alerts'));
+    await t.pumpAndSettle();
+    await t.dragUntilVisible(
+      find.text('Gulmarg'),
+      find.byType(ListView).first,
+      const Offset(0, -200),
+    );
+    await t.ensureVisible(find.text('Across J&K'));
     await t.pumpAndSettle();
     await t.tap(find.text('Snow'));
     await t.pumpAndSettle();
-    await t.tap(find.text('GUL'));
+    await t.tap(find.text('Gulmarg'));
     t.widget<CupertinoSlider>(find.byType(CupertinoSlider)).onChanged!(8);
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('Across J&K'));
@@ -161,9 +168,7 @@ void main() {
     await t.tap(find.text('Weather'));
     await t.pumpAndSettle();
     if (!release) {
-      await t.ensureVisible(
-        find.textContaining('Fictional demo · Hour ending').first,
-      );
+      await t.ensureVisible(find.text('Humidity'));
       await t.pumpAndSettle();
       await shot('conditions');
     }
@@ -211,7 +216,7 @@ void main() {
     await shot('locations');
     await t.tap(find.text('Done'));
     await t.pumpAndSettle();
-    await t.drag(find.byType(ListView).first, const Offset(0, -335));
+    await t.ensureVisible(find.text('The week ahead'));
     await t.pumpAndSettle();
     await shot('outlook');
     await t.tap(find.text('Today'));
@@ -219,14 +224,16 @@ void main() {
     await shot('week');
     await t.tap(find.text('Done'));
     await t.pumpAndSettle();
-    await t.drag(find.byType(ListView).first, const Offset(0, 500));
+    await t.drag(find.byType(ListView).first, const Offset(0, 3000));
     await t.pumpAndSettle();
     await t.tap(find.text('Ask'));
     await t.pumpAndSettle();
     await shot('assistant');
     await t.tap(find.byIcon(CupertinoIcons.xmark_circle_fill));
     await t.pumpAndSettle();
-    await t.tap(find.byIcon(CupertinoIcons.photo_on_rectangle));
+    await t.tap(find.bySemanticsLabel('More'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Sky wallpapers'));
     await t.pumpAndSettle();
     await t.tap(find.text('Snow'));
     await t.pumpAndSettle();
@@ -269,7 +276,7 @@ void main() {
     }
     await t.tap(find.byIcon(CupertinoIcons.xmark_circle_fill));
     await t.pumpAndSettle();
-    await t.dragFrom(const Offset(10, 620), const Offset(0, -180));
+    await t.ensureVisible(find.text('Now'));
     await t.pumpAndSettle();
     await t.tap(find.text('Now'));
     await t.pumpAndSettle();

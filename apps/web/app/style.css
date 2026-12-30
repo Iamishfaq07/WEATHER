@@ -1167,3 +1167,10 @@ dialog .heading {
 .pilot button:hover {
   outline: 1px solid #ffc58b;
 }
+
+body :is(button, input, select, summary, a) { min-height: 44px; min-width: 44px; }
+body a, body summary { display: inline-flex; align-items: center; }
+[lang="ur"], [lang="ur"] :is(button, p, small, h2, h3, input) { line-height: 1.95; }
+@media (prefers-reduced-motion: reduce) {
+  html, body * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}

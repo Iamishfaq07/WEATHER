@@ -16,7 +16,7 @@ Find a dry gap in Srinagar, compare snow across the mountains or check the air i
   <img src="docs/ios/sky-dial.jpg" width="30%" alt="Srinagar at 10 AM with rain expected around 6 PM">
   <img src="apps/web/public/preview/atlas.jpg" width="30%" alt="Fictional snow forecast for Gulmarg on the eight-town map">
   <img src="docs/ios/story.jpg" width="30%" alt="Fictional morning story comparing Srinagar with Jammu">
-  <br><sub>Fictional forecasts · Flutter renders with simulated safe areas · <a href="docs/ios/hi.jpg">Hindi preview</a> · <a href="docs/ios/ur.jpg">Urdu preview</a> · <a href="docs/ios/feed.jpg">Feed card</a></sub>
+  <br><sub>Fictional forecasts · Design previews may show an earlier build · Flutter renders with simulated safe areas · <a href="docs/ios/hi.jpg">Hindi preview</a> · <a href="docs/ios/ur.jpg">Urdu preview</a> · <a href="docs/ios/feed.jpg">Feed card</a></sub>
 </p>
 
 ## Will it rain before you get home?
@@ -42,8 +42,14 @@ In the Srinagar demo, the previous forecast put rain at **8 PM**. The update bri
 
 ## Plan the day
 
-Choose **Driver** for the next six hours of visibility and official travel links. **Tourist** compares the three Gulmarg elevations when those forecasts are available. **Farmer** moves frost and apple chill hours up the page. **Student** shows the timing of rain and air quality. Everyone sees the same safety information for free.
+Choose **Driver** for the next six hours of visibility and official travel links. **Tourist** compares the three Gulmarg elevations when those forecasts are available. **Farmer** focuses on frost and apple chill hours. **Student** shows the timing of rain and air quality. Everyone sees the same safety information for free.
 
+Use **Show all** to browse every plan, **Model comparison** to open the verification record or **Calm** to keep a large reading and the main decision. These filters leave the forecast unchanged.
+
+- **Plan a cold night.** See pipe and heater precautions, layers for the morning and a sub-zero outlook for Dal Lake. No ice safety, flight, school, road or gondola status is inferred.
+- **Plan a trip.** Compare morning and evening departures, check the example NH-44 itinerary, or pin a date for rain backup guidance inside the seven-day outlook. Pins stay on this device.
+- **Pick a window.** Compare walking and picnic days, morning and evening light or tonight’s sky. See [the scoring rules and limitations](docs/sources.md#local-planning-rules).
+- **Make a guess.** Choose the warmer city at 11 PM IST. The streak measures guesses against the model and allows one missed day.
 - **Read the evidence.** A wet window includes a peak and a total. The snow table covers the next 24 hours or seven days. Two different runs for the same period can give a range. It describes a change in the forecast.
 - **Check the air.** The private pilot uses CAMS model estimates, not a CPCB station. It shows US and European AQI separately. The indoor comparison stays on your device.
 - **Save before leaving.** Sources & offline holds 48 hourly estimates per saved place. An expired pack stays dated for reference. It cannot trigger a new reminder.

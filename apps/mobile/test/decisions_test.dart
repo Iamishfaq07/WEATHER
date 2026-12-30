@@ -38,6 +38,9 @@ void main() {
       t.getTopLeft(find.text('Orchard outlook')).dy,
       lessThan(t.getTopLeft(find.text('Visibility along your day')).dy),
     );
+    expect(find.text('7 days'), findsNothing);
+    await t.tap(find.text('Show all'));
+    await t.pumpAndSettle();
     await t.ensureVisible(find.text('7 days'));
     await t.tap(find.text('7 days'));
     await t.pumpAndSettle();

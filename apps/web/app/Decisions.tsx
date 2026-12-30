@@ -1,4 +1,6 @@
 "use client";
+import { Guide } from "./Language";
+import { Play } from "./Play";
 import { Ask } from "./Ask";
 import { useLanguage } from "./Language";
 import { Atlas, towns } from "./Atlas";
@@ -53,93 +55,243 @@ export function Decisions({
   inches?: boolean;
 }) {
   const { t, picker, dir, code } = useLanguage();
-  const [mode, choose] = useState("Student");
+  const [compare, toggleCompare] = useState(false);
+  const [mode, choose] = useState("Show all");
   const [week, setWeek] = useState(false);
+  useEffect(() => {
+    try {
+      choose(localStorage.audience || "Show all");
+      setWeek(localStorage.snowWeek === "true");
+    } catch {}
+  }, []);
+  const pinKey = "event-" + data.demo + data.place_id;
+  const [pin, setPin] = useState("");
+  const [calm, simplify] = useState(false);
+  useEffect(() => {
+    try {
+      setPin(localStorage.getItem(pinKey) ?? "");
+    } catch {}
+  }, [pinKey]);
+  const event = data.daily.find(
+    (d) =>
+      new Date(Date.parse(d.start) + 19800000).toISOString().slice(0, 10) ===
+      pin,
+  );
   const rank = (c: Card) => (c.level ? 0 : c.audience.includes(mode) ? 1 : 2);
-  const items = (data.cards ?? [])
-    .filter((c) => c.key !== (week ? "snow24" : "snow7"))
+  const visible = (data.cards ?? [])
+    .filter(
+      (c) =>
+        mode === "Show all" ||
+        c.audience.includes(mode) ||
+        c.level ||
+        ["timing", "visibility", "air", "cold", "ice", "breathing"].includes(
+          c.key,
+        ),
+    )
+    .filter((c) => compare || c.key !== "verification")
+    .filter((c) => c.key !== (week ? "snow24" : "snow7"));
+  const items = visible
+    .filter((c) => !["outlook", "gulmarg", "gondola"].includes(c.key))
+    .map((c) => {
+      const related = visible.filter((r) =>
+        c.key === "visibility"
+          ? r.key === "outlook"
+          : c.key.startsWith("snow") && ["gulmarg", "gondola"].includes(r.key),
+      );
+      return { ...c, related, level: c.level ?? related[0]?.level };
+    })
     .sort((a, b) => rank(a) - rank(b));
   return (
     <section className="decisions" dir={dir} lang={code}>
       <h2>{t("Plan the day")}</h2>
       {picker}
-      <Ask
-        key={data.place_id + data.retrieved_at}
-        data={data}
-        inches={inches}
-        t={t}
-      />
       <div className="modes">
-        {["Student", "Driver", "Tourist", "Farmer"].map((m) => (
-          <button key={m} aria-pressed={mode === m} onClick={() => choose(m)}>
+        <button aria-pressed={calm} onClick={() => simplify(!calm)}>
+          {t("Calm")}
+        </button>
+        <label>
+          {t("Pin a date")}{" "}
+          <input
+            type="date"
+            value={pin}
+            onChange={(e) => {
+              setPin(e.target.value);
+              try {
+                localStorage.setItem(pinKey, e.target.value);
+              } catch {}
+            }}
+          />
+        </label>
+      </div>
+      {pin && (
+        <p>
+          {event
+            ? event.precipitation_probability +
+              "% " +
+              t("max precipitation chance") +
+              " · " +
+              t(
+                event.precipitation_probability >= 40
+                  ? "Arrange rain backup"
+                  : "Check again before travel",
+              )
+            : t("No climate odds. Waiting for forecast.")}{" "}
+          · {t(data.cards?.[0]?.source ?? "")}
+        </p>
+      )}
+      {calm && (
+        <p style={{ fontSize: 32 }}>
+          {inches
+            ? Math.round(data.hourly[0].temperature * 1.8 + 32) + " °F"
+            : data.hourly[0].temperature + " °C"}{" "}
+          · {t(data.cards?.[0]?.source ?? "")}
+        </p>
+      )}
+      {!calm && (
+        <Ask
+          key={data.place_id + data.retrieved_at}
+          data={data}
+          inches={inches}
+          t={t}
+        />
+      )}
+      <div className="modes">
+        {!calm && mode === "Show all" && (
+          <button
+            aria-pressed={compare}
+            onClick={() => toggleCompare(!compare)}
+          >
+            {t("Model comparison")}
+          </button>
+        )}
+        {["Show all", "Student", "Driver", "Tourist", "Farmer"].map((m) => (
+          <button
+            key={m}
+            aria-pressed={mode === m}
+            onClick={() => {
+              choose(m);
+              try {
+                localStorage.audience = m;
+              } catch {}
+            }}
+          >
             {t(m)}
           </button>
         ))}
       </div>
       {!items.length && <p>No decision cards available.</p>}
-      {items.map((c) => (
-        <section className={"decision " + (c.level ?? "")} key={c.key}>
-          {c.level && (
-            <strong>
-              {data.place_id.toUpperCase()} · {t(c.level).toUpperCase()}
-            </strong>
-          )}
-          <h3>{t(c.title)}</h3>
-          {c.key.startsWith("snow") && (
-            <div className="modes">
-              {[false, true].map((v) => (
-                <button
-                  key={String(v)}
-                  aria-pressed={v === week}
-                  onClick={() => setWeek(v)}
-                >
-                  {t(v ? "7 days" : "24 hours")}
-                </button>
-              ))}
-            </div>
-          )}
-          {c.key === "air" && data.air_quality && (
-            <Plot
-              values={data.air_quality.hourly.map((h) => h.pm2_5)}
-              unit="µg/m³"
-              name="PM₂.₅"
-            />
-          )}
-          {c.key === "timing" && (
-            <Plot
-              values={data.travel_hours
-                .slice(1, 25)
-                .map((h) => h.precipitation_mm / (inches ? 25.4 : 1))}
-              unit={inches ? "in" : "mm"}
-              name="Precipitation"
-              bars
-            />
-          )}
-          {c.key === "timing" &&
-            data.travel_hours.slice(1, 25).some((h) => h.snowfall_cm > 0) && (
+      {items
+        .filter((c) => !calm || c.level || c.key === "timing")
+        .map((c) => (
+          <section className={"decision " + (c.level ?? "")} key={c.key}>
+            {calm && c.level && <p>{t("Call home")}</p>}
+            {c.level && (
+              <strong>
+                {t(data.demo ? "Fictional demo" : "Model outlook")} ·{" "}
+                {data.place_id.toUpperCase()} · {t(c.level)} ·{" "}
+                {t("No official warning or travel status.")}
+              </strong>
+            )}
+            <h3>{t(inches ? c.imperial_title : c.title)}</h3>
+            {(c.key === "air" || c.key === "freezing") && (
+              <Guide layer={c.key} />
+            )}
+            {c.key.startsWith("snow") && (
+              <div className="modes">
+                {[false, true].map((v) => (
+                  <button
+                    key={String(v)}
+                    aria-pressed={v === week}
+                    onClick={() => {
+                      setWeek(v);
+                      try {
+                        localStorage.snowWeek = String(v);
+                      } catch {}
+                    }}
+                  >
+                    {t(v ? "7 days" : "24 hours")}
+                  </button>
+                ))}
+              </div>
+            )}
+            {c.key === "freezing" && (
+              <p>{t("Freezing height is not the snow line.")}</p>
+            )}
+            {c.key === "air" && data.air_quality && (
+              <Plot
+                values={data.air_quality.hourly.map((h) => h.pm2_5)}
+                unit="µg/m³"
+                name="PM₂.₅"
+              />
+            )}
+            {c.key === "timing" && (
               <Plot
                 values={data.travel_hours
                   .slice(1, 25)
-                  .map((h) => h.snowfall_cm / (inches ? 2.54 : 1))}
-                unit={inches ? "in" : "cm"}
-                name="Snow"
+                  .map((h) => h.precipitation_mm / (inches ? 25.4 : 1))}
+                unit={inches ? "in" : "mm"}
+                name="Precipitation"
+                bars
               />
             )}
-          {(inches ? c.imperial : c.lines).map((l, i) => (
-            <p key={i}>{t(l)}</p>
-          ))}
-          {c.key === "air" && !data.demo && data.air_quality && (
-            <Monitor key={data.retrieved_at} outdoor={data.air_quality.pm2_5} />
-          )}
-          {c.key === "visibility" && (
-            <p>
-              <a href="https://trafficpolice.jk.gov.in/">NH-44 traffic ↗</a> ·{" "}
-              <a href="https://www.aai.aero/en/airports/srinagar">Airport ↗</a>
-            </p>
-          )}
-          <small>{t(c.source)}</small>
-        </section>
-      ))}
+            {c.key === "timing" &&
+              data.travel_hours.slice(1, 25).some((h) => h.snowfall_cm > 0) && (
+                <Plot
+                  values={data.travel_hours
+                    .slice(1, 25)
+                    .map((h) => h.snowfall_cm / (inches ? 2.54 : 1))}
+                  unit={inches ? "in" : "cm"}
+                  name="Snow"
+                />
+              )}
+            {(c.key === "guess" || c.key === "sun") && (
+              <Play
+                key={data.place_id + data.as_of}
+                c={c}
+                asOf={data.as_of}
+                city={data.place_id}
+                demo={!!data.demo}
+                inches={inches}
+                t={t}
+              />
+            )}
+            {(inches ? c.imperial : c.lines)
+              .slice(0, c.key === "guess" ? 1 : undefined)
+              .map((l, i) => (
+                <p key={i}>{t(l)}</p>
+              ))}
+            {c.key === "air" && !data.demo && data.air_quality && (
+              <Monitor
+                key={data.retrieved_at}
+                outdoor={data.air_quality.pm2_5}
+              />
+            )}
+            {(c.key === "visibility" || c.key === "route") && (
+              <p>
+                <a href="https://trafficpolice.jk.gov.in/">NH-44 traffic ↗</a> ·{" "}
+                <a href="https://www.aai.aero/en/airports/srinagar">
+                  Airport ↗
+                </a>
+              </p>
+            )}
+            {code !== "en" && <p>{t("Review")}</p>}
+            {c.key === "air" &&
+              !data.demo &&
+              data.air_quality &&
+              Date.now() - Date.parse(data.air_quality.retrieved_at) >
+                3600000 && <p>{t("Stale")} · CAMS</p>}
+            <small>{t(c.source)}</small>
+            {c.related.map((r) => (
+              <section key={r.key}>
+                <h3>{t(inches ? r.imperial_title : r.title)}</h3>
+                {(inches ? r.imperial : r.lines).map((line, i) => (
+                  <p key={i}>{t(line)}</p>
+                ))}
+                {r.source !== c.source && <small>{t(r.source)}</small>}
+              </section>
+            ))}
+          </section>
+        ))}
     </section>
   );
 }
@@ -169,6 +321,22 @@ function PilotCity({
   const [inches, setUnits] = useState(false);
   const [now, time] = useState(0);
   const [model, setModel] = useState<Model>();
+  useEffect(() => {
+    if (!model) return;
+    const boundary = [
+      Date.parse(model.retrieved_at) + 1800000,
+      Date.parse(model.valid_until),
+      ...model.travel_hours.map((h) => Date.parse(h.time)),
+    ]
+      .filter((t) => t > now)
+      .sort((a, b) => a - b)[0];
+    if (!boundary) return;
+    const handle = setTimeout(
+      () => time(Date.now()),
+      Math.max(0, boundary - Date.now()) + 10,
+    );
+    return () => clearTimeout(handle);
+  }, [model, now]);
   const [error, setError] = useState(false);
   const temperature = (v: number) =>
     inches ? Math.round(v * 1.8 + 32) + " °F" : v + " °C";
@@ -198,11 +366,12 @@ function PilotCity({
         (site) =>
           !site.series ||
           (site.series.length === 25 &&
-            Date.parse(site.retrieved_at) >= Date.parse(m.as_of) &&
-            Date.parse(site.retrieved_at) < Date.parse(m.valid_until) &&
+            Math.abs(Date.parse(site.series[0].time) - Date.parse(m.as_of)) <=
+              3600000 &&
             site.series.every(
               (h, i) =>
-                Date.parse(h.time) === Date.parse(m.as_of) + i * 3600000,
+                Date.parse(h.time) ===
+                Date.parse(site.series![0].time) + i * 3600000,
             )),
       ) &&
       m.hourly.every(
@@ -227,7 +396,7 @@ function PilotCity({
     } catch {}
     const timer = setInterval(() => setTick((t) => t + 1), 60000);
     const invalidate = () => time(Date.now());
-    const clock = setInterval(invalidate, 1000);
+
     document.addEventListener("visibilitychange", invalidate);
     setError(false);
     fetch("/api/pilot/weather/" + city, {
@@ -255,7 +424,7 @@ function PilotCity({
     return () => {
       alive = false;
       clearInterval(timer);
-      clearInterval(clock);
+
       document.removeEventListener("visibilitychange", invalidate);
     };
   }, [city, tick]);
@@ -291,7 +460,14 @@ function PilotCity({
       {model && now < Date.parse(model.valid_until) && (
         <section className="pilotHero">
           <strong>{temperature(model.hourly[0].temperature)}</strong>
-          <h2>{model.cards?.find((c) => c.key === "timing")?.title}</h2>
+          <h2>
+            Open-Meteo · {ist(model.as_of)} ·{" "}
+            {
+              model.cards?.find((c) => c.key === "timing")?.[
+                inches ? "imperial_title" : "title"
+              ]
+            }
+          </h2>
           <p>
             Hour ending {ist(model.as_of)} · rain {amount(model.rain_mm)} · snow{" "}
             {amount(model.snowfall_cm, true)}
@@ -316,26 +492,59 @@ function PilotCity({
             Open-Meteo estimate · {ist(model.retrieved_at)} · valid to{" "}
             {ist(model.valid_until)}. Historical reference only after expiry.
           </p>
-          {model.travel_hours.map((h) => (
-            <p key={h.time}>
-              {new Date(h.time).toLocaleString("en-IN", {
-                timeZone: "Asia/Kolkata",
-                dateStyle: "short",
-                timeStyle: "short",
-              })}{" "}
-              IST · {temperature(h.temperature)} · {h.visibility_m} m visibility
-              · {amount(h.precipitation_mm)} · {amount(h.snowfall_cm, true)}{" "}
-              snow
-            </p>
+          {Array.from(
+            new Set(
+              model.travel_hours.map((h) =>
+                new Date(Date.parse(h.time) + 19800000)
+                  .toISOString()
+                  .slice(0, 10),
+              ),
+            ),
+          ).map((day) => (
+            <section key={day}>
+              <h3>{day} · IST</h3>
+              {model.travel_hours
+                .filter((h) =>
+                  new Date(Date.parse(h.time) + 19800000)
+                    .toISOString()
+                    .startsWith(day),
+                )
+                .map((h) => (
+                  <p key={h.time}>
+                    {new Date(h.time).toLocaleString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })}{" "}
+                    IST · {temperature(h.temperature)} ·{" "}
+                    {inches
+                      ? (h.visibility_m / 1609.344).toFixed(2) + " mi"
+                      : h.visibility_m + " m"}{" "}
+                    visibility · {amount(h.precipitation_mm)} ·{" "}
+                    {amount(h.snowfall_cm, true)} snow
+                  </p>
+                ))}
+            </section>
           ))}
         </details>
       )}
       {model &&
         (Date.parse(model.valid_until) <= now ? (
-          <p>Expired · {ist(model.valid_until)}. Decisions unavailable.</p>
+          <section>
+            <p>Expired · {ist(model.valid_until)}. Decisions unavailable.</p>
+            {model.decisions.windows
+              .filter((w) => Date.parse(w.end) > now)
+              .map((w) => (
+                <p key={w.start}>
+                  Stale · retrieved {ist(model.retrieved_at)} · Open-Meteo
+                  estimate · {w.kind} · {ist(w.start)} – {ist(w.end)} ·{" "}
+                  {amount(w.amount, w.unit === "cm")} over full window
+                </p>
+              ))}
+          </section>
         ) : (
           <>
-            <Atlas data={model} inches={inches} />
+            <Atlas key={model.retrieved_at} data={model} inches={inches} />
             <Decisions data={model} inches={inches} />
           </>
         ))}

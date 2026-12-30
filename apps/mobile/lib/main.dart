@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart' show kProfileMode, debugPrint;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
+
 import 'language.dart';
 import 'trust.dart';
 import 'atlas.dart';
@@ -29,6 +32,23 @@ import 'location_sheet.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kProfileMode) {
+    int frames = 0, slow = 0;
+    SchedulerBinding.instance.addTimingsCallback((batch) {
+      for (final f in batch) {
+        if (f.buildDuration.inMicroseconds > 16667 ||
+            f.rasterDuration.inMicroseconds > 16667) {
+          slow++;
+        }
+        if (++frames == 300) {
+          debugPrint(
+            'Mausam profile · $slow/300 frames above 16.67 ms on UI or raster thread',
+          );
+          frames = slow = 0;
+        }
+      }
+    });
+  }
   final data = await Forecast.load();
   final prefs = await SharedPreferences.getInstance();
   await loadLanguages();
@@ -92,6 +112,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    language.addListener(publish);
     if (!pilot) {
       unawaited(Reminders(widget.prefs).configure(pilot: false));
       publish();
@@ -121,6 +142,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    language.removeListener(publish);
     scrub.dispose();
     scroll.dispose();
     timer?.cancel();
@@ -287,9 +309,12 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            WeatherSky(
-              missing || data.expired ? null : displayed,
-              scrub: scrub,
+            TickerMode(
+              enabled: ModalRoute.isCurrentOf(context) ?? true,
+              child: WeatherSky(
+                missing || data.expired ? null : displayed,
+                scrub: scrub,
+              ),
             ),
             if (tab != 0)
               const ColoredBox(color: Color(0x58032240))
@@ -575,7 +600,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   }
 
   List<Widget> live() => [
-    if (!missing) Atlas(data, imperial: fahrenheit, key: ValueKey(id)),
+    if (!missing)
+      Atlas(data, imperial: fahrenheit, key: ValueKey((id, data.retrieved))),
     if (pilot) RadarView(widget.pilot!),
     if (pilot)
       const Panel(

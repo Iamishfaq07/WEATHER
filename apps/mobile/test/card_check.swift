@@ -27,6 +27,11 @@ struct Check {
         precondition(dates.count == 25 && dates[1] == full.expiry)
         precondition(dates.dropFirst().allSatisfy { !full.current(at: $0) })
         precondition(full.age(at: dates[3]) == "Expired · 2 h ago")
+        precondition(full.age(at: Date(timeIntervalSince1970: 3800)) == "Expired · 1 h ago")
+        input["windows"] = [["end": 7300, "label": "Snow"]]
+        let stale = try read()!
+        precondition(stale.staleWindow(at: stale.expiry)?.contains("Snow") == true)
+        precondition(stale.staleWindow(at: Date(timeIntervalSince1970: 7300)) == nil)
         input["demo"] = true
         let demo = try read()!
         precondition(demo.current(at: card.expiry) && demo.timeline(after: card.expiry).isEmpty)

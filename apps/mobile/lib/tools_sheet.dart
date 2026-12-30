@@ -6,6 +6,7 @@ import 'weather.dart';
 import 'components.dart';
 import 'morning.dart';
 import 'reminders.dart';
+import 'language.dart';
 
 class ToolsSheet extends StatefulWidget {
   const ToolsSheet(this.data, this.other, this.prefs, {super.key});
@@ -48,6 +49,26 @@ class _ToolsState extends State<ToolsSheet> {
           children: [
             Text('Share the morning', style: display.copyWith(fontSize: 26)),
             Text(caption(f)),
+            if (!f.expired &&
+                f.asOf.hour == 10 &&
+                f.sites.any((s) => s.id == 'gulmarg') &&
+                f.cards.any((c) => c['key'] == 'gondola'))
+              Tap(
+                onTap: () => run(
+                  () async => companion.invokeMethod<bool>('story', {
+                    'png': await morning(
+                      f,
+                      null,
+                      story: true,
+                      gondola: true,
+                      imperial: widget.prefs.getBool('fahrenheit') ?? false,
+                    ),
+                    'caption':
+                        'Gulmarg · ${date(f.asOf)} · 10 AM IST · ${f.demo ? "Fictional demo" : "Open-Meteo estimate · CC BY 4.0"}',
+                  }),
+                ),
+                child: const Text('Gulmarg · 10 AM IST'),
+              ),
             if (!f.expired)
               Wrap(
                 spacing: 16,
@@ -56,7 +77,13 @@ class _ToolsState extends State<ToolsSheet> {
                     Tap(
                       onTap: () => run(
                         () async => companion.invokeMethod<bool>('story', {
-                          'png': await morning(f, widget.other, story: story),
+                          'png': await morning(
+                            f,
+                            widget.other,
+                            story: story,
+                            imperial:
+                                widget.prefs.getBool('fahrenheit') ?? false,
+                          ),
                           'caption': caption(f),
                         }),
                       ),
@@ -137,9 +164,9 @@ class _ToolsState extends State<ToolsSheet> {
               for (final p in Preset.values)
                 Row(
                   children: [
-                    Expanded(child: Text(p.label)),
+                    Expanded(child: Text(tr(p.label))),
                     Semantics(
-                      label: p.label,
+                      label: tr(p.label),
                       child: CupertinoSwitch(
                         value: reminders.enabled.contains('$city/${p.name}'),
                         onChanged:

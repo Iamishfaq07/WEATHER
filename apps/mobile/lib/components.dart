@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'weather.dart';
@@ -140,11 +138,14 @@ class Panel extends StatelessWidget {
             : LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: const [
-                  Color(0xd9262c43),
-                  Color(0xe320273f),
-                  Color(0xeb171e32),
-                ],
+                colors:
+                    MediaQuery.platformBrightnessOf(context) == Brightness.light
+                    ? const [Color(0xee324763), Color(0xf121344f)]
+                    : const [
+                        Color(0xe5262c43),
+                        Color(0xe320273f),
+                        Color(0xeb171e32),
+                      ],
               ),
         border: Border.all(color: const Color(0x48ffffff), width: .75),
       ),
@@ -152,15 +153,7 @@ class Panel extends StatelessWidget {
     );
     return Padding(
       padding: EdgeInsets.only(bottom: 12),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: contrast
-            ? content
-            : BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 19, sigmaY: 19),
-                child: content,
-              ),
-      ),
+      child: ClipRRect(borderRadius: radius, child: content),
     );
   }
 }
@@ -208,7 +201,15 @@ class Tap extends StatelessWidget {
       minimumSize: const Size(44, 44),
       onPressed: onTap,
       child: DefaultTextStyle.merge(
-        style: const TextStyle(color: white, fontSize: 16),
+        style: const TextStyle(
+          color: white,
+          fontSize: 16,
+          fontFamilyFallback: [
+            'NotoSansArabic',
+            'NotoSansDevanagari',
+            'DejaVuSans',
+          ],
+        ),
         child: child,
       ),
     ),

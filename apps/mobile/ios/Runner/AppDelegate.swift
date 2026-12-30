@@ -37,7 +37,12 @@ final class ForecastRefresh {
                 task.setTaskCompleted(success: false)
                 return
             }
+            guard UserDefaults.standard.bool(forKey: self.flag) else {
+                task.setTaskCompleted(success: true)
+                return
+            }
             self.current = task
+            _ = self.schedule()
             task.expirationHandler = { [weak self, weak task] in
                 DispatchQueue.main.async {
                     guard let task else { return }
@@ -56,7 +61,10 @@ final class ForecastRefresh {
             if let task = current { finish(task, success: true) }
             return true
         }
-        runWhenReady()
+        if current != nil {
+            runWhenReady()
+            return true
+        }
         return schedule()
     }
 
@@ -75,7 +83,6 @@ final class ForecastRefresh {
     private func runWhenReady() {
         guard let task = current, let channel, !running else { return }
         running = true
-        _ = schedule()
         channel.invokeMethod("backgroundRefresh", arguments: nil) { [weak self, weak task] reply in
             guard let task else { return }
             self?.finish(task, success: (reply as? Bool) == true)

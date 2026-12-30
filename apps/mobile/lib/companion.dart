@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import 'weather.dart';
+import 'language.dart';
 
 const companion = MethodChannel('in.mausamjk/companion');
 
@@ -29,6 +30,34 @@ String cardPayload(Forecast? data, String Function(int) temp) {
   final day = data.days.first;
   return jsonEncode({
     'city': data.city,
+    'words': {
+      for (final s in [
+        'Fictional demo',
+        'Expired',
+        'refresh needed',
+        'ago',
+        'Stale',
+        'Open-Meteo estimate',
+        'Air unavailable',
+        'temperature',
+        'precipitation',
+        'Open Mausam JK',
+        'retrieved',
+        'Review',
+      ])
+        s: tr(s),
+    },
+    'preview': language.value != 0,
+    'retrieval': tr(clock(data.retrieved ?? data.asOf)),
+    'windows': [
+      for (final w in data.windows)
+        {
+          'end': epoch(ist(w['end'])),
+          'label': tr(
+            "${w['kind']} · ${date(ist(w['start']))} ${hour(ist(w['start']))}–${date(ist(w['end']))} ${hour(ist(w['end']))} IST",
+          ),
+        },
+    ],
     'demo': data.demo,
     'unit': temp(0) == '32°' ? '°F' : '°C',
     'retrieved': epoch(data.retrieved ?? data.asOf),
@@ -36,28 +65,42 @@ String cardPayload(Forecast? data, String Function(int) temp) {
     'airSource': data.air == null
         ? null
         : data.demo
-        ? 'Fictional'
-        : 'CAMS model estimate, not a CPCB station · ${clock(ist(data.air!['retrieved_at']))}',
-    'window': data.cards
-        .where((v) => v['key'] == 'timing')
-        .firstOrNull?['title'],
+        ? tr('Fictional')
+        : tr(
+            'CAMS model estimate, not a CPCB station · ${clock(ist(data.air!['retrieved_at']))}',
+          ),
+    'window': tr(
+      data.cards
+              .where((v) => v['key'] == 'timing')
+              .firstOrNull?[temp(0) == '32°' ? 'imperial_title' : 'title'] ??
+          '',
+    ),
     'start': epoch(data.asOf),
     'end': epoch(data.expires),
-    'stamp': '${date(data.asOf)} · ${clock(data.asOf)}',
-    'condition': now.sky.describe(now.night),
+    'stamp': tr('${date(data.asOf)} · ${clock(data.asOf)}'),
+    'condition': tr(now.sky.describe(now.night)),
     'icon': _symbol(now),
     'temperature': temp(now.temperature),
-    'range': 'H: ${temp(day.high)}   L: ${temp(day.low)}',
-    'summary': data.summary,
+    'range': '↗ ${temp(day.high)}   ↘ ${temp(day.low)}',
+    'summary': language.value == 0
+        ? data.summary
+        : tr(
+            data.cards
+                    .where((c) => c['key'] == 'timing')
+                    .firstOrNull?['title'] ??
+                '',
+          ),
     'hours': [
       for (final h in data.hours)
         {
-          'time': hour(h.time),
+          'time': tr(hour(h.time)),
           'temperature': temp(h.temperature),
           'icon': _symbol(h),
           'probability': h.probability,
           'degrees': h.temperature,
-          'amount': h.precipitation,
+          'amount': temp(0) == '32°'
+              ? (h.precipitation == null ? null : h.precipitation! / 25.4)
+              : h.precipitation,
           'snow': h.snow,
         },
     ],

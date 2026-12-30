@@ -186,7 +186,7 @@ class _HourChartState extends State<HourChart> {
                               decreasedValue: description(
                                 math.max(0, index - 1),
                               ),
-                              value: '$label, ${format(values[index])}',
+                              value: '$label, ${description(index)} IST',
                               onIncrease: () => step(1),
                               onDecrease: () => step(-1),
                               child: GestureDetector(

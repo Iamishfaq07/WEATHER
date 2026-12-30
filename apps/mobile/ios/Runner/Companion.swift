@@ -45,7 +45,7 @@ final class Companion: NSObject, WCSessionDelegate, UNUserNotificationCenterDele
             case "notify":
                 guard let message = call.arguments as? String else { result(false); return }
                 let content = UNMutableNotificationContent()
-                content.title = "Mausam JK · Model outlook"
+                content.title = "Mausam JK"
                 content.body = message
                 content.sound = .default
                 let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)

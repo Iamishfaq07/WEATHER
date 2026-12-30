@@ -3,13 +3,18 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'weather.dart';
+import 'language.dart';
 import 'companion.dart';
 
 enum Preset {
+  change('Snow forecast changed'),
   morning('Morning check'),
   wet('Rain or snow window'),
   visibility('Low visibility'),
   air('Particle episode'),
+  powder('Compare Sonamarg'),
+  home('Call home'),
+  light('Light outlook'),
   frost('Freezing night');
 
   const Preset(this.label);
@@ -20,7 +25,13 @@ const reminderPlaces = region;
 
 /// Only an explicit refresh of an unexpired estimate can issue a reminder.
 /// Store hysteresis separately per place and preset, but share one cooldown.
-String? evaluate(Forecast data, DateTime now, Set<Preset> enabled, Json state) {
+String? evaluate(
+  Forecast data,
+  DateTime now,
+  Set<Preset> enabled,
+  Json state, {
+  bool imperial = false,
+}) {
   if (data.demo || now.isBefore(data.asOf) || !now.isBefore(data.expires)) {
     return null;
   }
@@ -29,6 +40,18 @@ String? evaluate(Forecast data, DateTime now, Set<Preset> enabled, Json state) {
   final air = data.air?['pm2_5'] as num?;
   final vis = h.take(7).map((v) => v.visibilityM).whereType<int>();
   final night = h.where((v) => v.night);
+  final stamp = data.cards
+      .where((c) => c['key'] == 'sun')
+      .firstOrNull?['light_alert_at'];
+  final light = stamp == null ? null : ist(stamp);
+  final upcoming =
+      light != null &&
+      light.isAfter(now) &&
+      light.difference(now) <= const Duration(hours: 2);
+  final change = data.sites
+      .where((s) => s.id == data.id && s.series.first.time == data.asOf)
+      .firstOrNull
+      ?.snowChange;
   final events = <Preset, (bool, bool, String)>{
     Preset.wet: (
       wet.any(
@@ -46,7 +69,9 @@ String? evaluate(Forecast data, DateTime now, Set<Preset> enabled, Json state) {
     Preset.visibility: (
       vis.any((v) => v < 500),
       vis.isNotEmpty && vis.every((v) => v >= 800),
-      'Visibility below 500 m possible within 6 h. Check official travel updates.',
+      imperial
+          ? 'Visibility below 1640 ft possible within 6 h. Check official travel updates.'
+          : 'Visibility below 500 m possible within 6 h. Check official travel updates.',
     ),
     Preset.air: (
       air != null && air >= 35,
@@ -58,10 +83,30 @@ String? evaluate(Forecast data, DateTime now, Set<Preset> enabled, Json state) {
       night.isNotEmpty && night.every((v) => v.temperature > 2),
       'Overnight freezing temperatures possible in the next 24 h.',
     ),
+    Preset.change: (
+      change != null && change.abs() >= 1,
+      change != null && change.abs() < 0.5,
+      'Snow forecast changed · 24 h · ${(change ?? 0) > 0 ? "+" : ""}${imperial ? ((change ?? 0) / 2.54).toStringAsFixed(2) : (change ?? 0).toStringAsFixed(1)} ${imperial ? "in" : "cm"}',
+    ),
+    Preset.powder: (
+      data.cards.any((c) => c['key'] == 'alternative'),
+      !data.cards.any((c) => c['key'] == 'alternative'),
+      'Compare Sonamarg',
+    ),
+    Preset.home: (
+      data.cards.any((c) => c['level'] != null),
+      data.cards.every((c) => c['level'] == null),
+      'Call home · Model outlook',
+    ),
+    Preset.light: (
+      upcoming,
+      !upcoming,
+      light == null ? '' : 'Light outlook · ≥80/100 · ${clock(light)}',
+    ),
     Preset.morning: (
       now.hour == 7,
       state['date'] != date(now),
-      '${h.first.sky.label} · ${h.first.temperature} °C.',
+      '${h.first.sky.label} · ${imperial ? '${(h.first.temperature * 1.8 + 32).round()} °F' : '${h.first.temperature} °C'}.',
     ),
   };
   for (final e in events.entries) {
@@ -83,7 +128,10 @@ String? evaluate(Forecast data, DateTime now, Set<Preset> enabled, Json state) {
     final source = e.key == Preset.air
         ? clock(ist(data.air!['retrieved_at']))
         : clock(data.retrieved!);
-    return '${data.city} · ${e.value.$3} Open-Meteo estimate · ${date(now)} · retrieved $source · valid to ${clock(data.expires)}.';
+    return tr(
+          '${data.city} · ${e.value.$3} Open-Meteo estimate · ${date(now)} · retrieved $source · valid to ${clock(data.expires)}.',
+        ) +
+        (language.value == 0 ? '' : ' · ${tr("Review")}');
   }
   return null;
 }
@@ -142,7 +190,13 @@ class Reminders {
     if (selected.isEmpty) return;
     final Json state = jsonDecode(prefs.getString(id) ?? '{}');
     final now = DateTime.now().toUtc().add(const Duration(minutes: 330));
-    final message = evaluate(data, now, selected, state);
+    final message = evaluate(
+      data,
+      now,
+      selected,
+      state,
+      imperial: prefs.getBool('fahrenheit') ?? false,
+    );
     try {
       if (message != null &&
           await companion.invokeMethod<bool>('notify', message) != true) {

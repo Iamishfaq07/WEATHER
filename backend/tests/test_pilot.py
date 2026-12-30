@@ -23,7 +23,10 @@ def sample(tmp_path, monkeypatch):
     )
     for key, fields, step in [("hourly", pilot.HOURLY, 1), ("daily", pilot.DAILY, 24)]:
         count = 168 // step
-        result[key + "_units"] = {"time": "iso8601", **{k: v[0] for k, v in fields.items()}}
+        result[key + "_units"] = {
+            "time": "iso8601",
+            **{k: v[0] for k, v in fields.items()},
+        }
         result[key] = {k: [0] * count for k in fields}
         result[key]["time"] = [
             (midnight + timedelta(hours=i * step)).strftime(
@@ -53,7 +56,8 @@ def test_real_model_route_is_separate(sample):
 
 
 @pytest.mark.parametrize(
-    "mutation", ["location", "offset", "unit", "gap", "order", "missing", "code", "range"]
+    "mutation",
+    ["location", "offset", "unit", "gap", "order", "missing", "code", "range"],
 )
 def test_invalid_fetch_never_overwrites_saved_values(sample, mutation):
     pilot.publish("srinagar", sample, now)
@@ -104,8 +108,13 @@ def test_worker_requests_local_dates_and_preserves_previous_day(sample, monkeypa
     assert len(requested) == 2
     for params in requested:
         assert params["start_date"] == "2026-06-13"
-        assert params["end_date"] == "2026-06-20"  # Eight calendar days for rolling 168 hours
-    assert pilot.Estimate.model_validate_json((pilot.STORE / "srinagar.json").read_text()) == saved
+        assert (
+            params["end_date"] == "2026-06-20"
+        )  # Eight calendar days for rolling 168 hours
+    assert (
+        pilot.Estimate.model_validate_json((pilot.STORE / "srinagar.json").read_text())
+        == saved
+    )
     assert saved.valid_until == rollover
 
 
@@ -117,7 +126,10 @@ def air():
         utc_offset_seconds=19800,
         hourly_units={"time": "iso8601", **{k: v[0] for k, v in pilot.AIR.items()}},
         hourly={
-            "time": [(midnight + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M") for i in range(72)],
+            "time": [
+                (midnight + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M")
+                for i in range(72)
+            ],
             **{k: list(range(72)) for k in pilot.AIR},
         },
     )
@@ -132,7 +144,13 @@ def test_totals_and_optional_height(sample):
     sample["hourly_units"]["freezing_level_height"] = "m"
     h["freezing_level_height"] = [1800] * 168
     m = pilot.normalize("srinagar", sample, now)
-    assert (m.rain_mm, m.snowfall_cm, m.precipitation_mm, m.freezing_level_m, m.cloud_cover) == (
+    assert (
+        m.rain_mm,
+        m.snowfall_cm,
+        m.precipitation_mm,
+        m.freezing_level_m,
+        m.cloud_cover,
+    ) == (
         1.2,
         2.3,
         6,
@@ -141,7 +159,13 @@ def test_totals_and_optional_height(sample):
     )
     assert m.daily[0].cloud_cover == 3 and m.daily[0].snowfall_cm == 4.5
     assert m.hourly[0].freezing_level_m == 1800
-    for key in ["rain", "snowfall", "precipitation", "cloud_cover", "freezing_level_height"]:
+    for key in [
+        "rain",
+        "snowfall",
+        "precipitation",
+        "cloud_cover",
+        "freezing_level_height",
+    ]:
         old = sample["hourly_units"][key]
         sample["hourly_units"][key] = "in"
         with pytest.raises(ValueError):
@@ -162,7 +186,11 @@ def test_optional_air(sample, monkeypatch, problem):
         q = request.url.params
         jammu = q["latitude"].startswith("32")
         if request.url.host.startswith("air-"):
-            assert q["forecast_days"] == "3" and "start_date" not in q and "end_date" not in q
+            assert (
+                q["forecast_days"] == "3"
+                and "start_date" not in q
+                and "end_date" not in q
+            )
             a = air()
             if problem == "offline":
                 return pilot.httpx.Response(503)
@@ -187,7 +215,11 @@ def test_optional_air(sample, monkeypatch, problem):
     assert result["kind"] == "model_estimate"
     aq = result["air_quality"]
     if problem == "ok":
-        assert len(aq["hourly"]) == 24 and aq["pm2_5"] == 23 and aq["hourly"][-1]["pm10"] == 46
+        assert (
+            len(aq["hourly"]) == 24
+            and aq["pm2_5"] == 23
+            and aq["hourly"][-1]["pm10"] == 46
+        )
         assert aq["label"] == "CAMS model estimate, not a CPCB station"
     else:
         assert aq is None
@@ -197,11 +229,17 @@ def test_past_only(sample):
     assert client.get("/pilot/radar").status_code == 503
     raw = {
         "host": "https://tilecache.rainviewer.com",
-        "radar": {"past": [{"time": int(now.timestamp()), "path": "/v2/radar/123"}], "nowcast": [{}]},
+        "radar": {
+            "past": [{"time": int(now.timestamp()), "path": "/v2/radar/123"}],
+            "nowcast": [{}],
+        },
     }
     pilot.save("radar", pilot.radar_manifest(raw, now).model_dump_json())
     result = client.get("/pilot/radar").json()
-    assert result["frames"] == raw["radar"]["past"] and result["kind"] == "radar_observation"
+    assert (
+        result["frames"] == raw["radar"]["past"]
+        and result["kind"] == "radar_observation"
+    )
     raw["radar"]["past"][0]["time"] += 60
     with pytest.raises(ValueError):
         pilot.radar_manifest(raw, now)
@@ -219,7 +257,12 @@ def test_radar_tile_reads_are_local(sample):
     from backend.radar import png
 
     def chunk(key, body=b""):
-        return len(body).to_bytes(4, "big") + key + body + zlib.crc32(key + body).to_bytes(4, "big")
+        return (
+            len(body).to_bytes(4, "big")
+            + key
+            + body
+            + zlib.crc32(key + body).to_bytes(4, "big")
+        )
 
     stamp = int(now.timestamp())
     manifest = pilot.radar_manifest(
@@ -235,7 +278,10 @@ def test_radar_tile_reads_are_local(sample):
     assert client.get(f"/pilot/radar/{stamp + 1}.png").status_code == 404
     header = chunk(b"IHDR", b"\0\0\1\0" * 2 + bytes([8, 0, 0, 0, 0]))
     img = (
-        b"\x89PNG\r\n\x1a\n" + header + chunk(b"IDAT", zlib.compress(bytes(257 * 256))) + chunk(b"IEND")
+        b"\x89PNG\r\n\x1a\n"
+        + header
+        + chunk(b"IDAT", zlib.compress(bytes(257 * 256)))
+        + chunk(b"IEND")
     )
     with pytest.raises(ValueError):
         png(img[:-1])
@@ -246,7 +292,21 @@ def test_radar_tile_reads_are_local(sample):
 
     with pilot.httpx.Client(transport=pilot.httpx.MockTransport(reply)) as fake:
         assert pilot.cache_tiles(fake, pilot.STORE, manifest) == 1
+    pilot.save("radar", manifest.model_dump_json())
+    assert client.get("/pilot/radar").json()["tiles_available"]
     assert client.get(route).content == img
+
+    # A transparent tile is a valid past response but supplies no visible map.
+    blank = (b"\x89PNG\r\n\x1a\n"
+             + chunk(b"IHDR", b"\0\0\1\0" * 2 + bytes([8, 6, 0, 0, 0]))
+             + chunk(b"IDAT", zlib.compress(bytes(1025 * 256)))
+             + chunk(b"IEND"))
+    (pilot.STORE / "tiles" / f"{stamp}.png").write_bytes(blank)
+    assert not client.get("/pilot/radar").json()["tiles_available"]
+    assert client.get(route).status_code == 503
+    with pilot.httpx.Client(transport=pilot.httpx.MockTransport(lambda _: pytest.fail("unexpected refetch"))) as fake:
+        assert pilot.cache_tiles(fake, pilot.STORE, manifest) == 1
+        assert not manifest.tiles_available and not manifest.tile_times
 
 
 def test_regional_rolling_horizons_and_history(sample):
@@ -301,7 +361,10 @@ def test_store_health_and_writer_exclusion(sample, monkeypatch):
             return now.astimezone(tz)
 
     monkeypatch.setattr(pilot, "datetime", Clock)
-    assert client.get("/pilot/status").json()["places"]["srinagar"]["state"] == "unavailable"
+    assert (
+        client.get("/pilot/status").json()["places"]["srinagar"]["state"]
+        == "unavailable"
+    )
     pilot.publish("srinagar", sample, now - timedelta(minutes=32))
     response = client.get("/pilot/status")
     assert response.headers["cache-control"] == "no-store"
@@ -334,12 +397,15 @@ def test_regional_series_and_clock(sample):
 def test_store_rejects_mixed_issue_hours(sample):
     model = pilot.normalize("srinagar", sample, now)
     site = model.decisions.sites[0]
-    site.retrieved_at -= timedelta(hours=1)
+    site.retrieved_at -= timedelta(hours=2)
     for h in site.series:
-        h.time -= timedelta(hours=1)
+        h.time -= timedelta(hours=2)
     pilot.save(model.place_id, model.model_dump_json())
     assert client.get("/pilot/weather/srinagar").status_code == 503
-    assert client.get("/pilot/status").json()["places"]["srinagar"]["state"] == "unavailable"
+    assert (
+        client.get("/pilot/status").json()["places"]["srinagar"]["state"]
+        == "unavailable"
+    )
 
 
 def test_air_ist_midnight_rollover_and_six_hour_cache():
@@ -348,13 +414,83 @@ def test_air_ist_midnight_rollover_and_six_hour_cache():
     point = pilot.POINTS["srinagar"]
     raw = air()
     product = pilot.air_quality(raw, received, point, start)
-    assert product.retrieved_at == received and product.valid_until == start + timedelta(hours=1)
+    assert (
+        product.retrieved_at == received
+        and product.valid_until == start + timedelta(hours=1)
+    )
     assert product.pm2_5 == 24 and product.hourly[-1].pm10 == 47
     assert product.hourly[0].time == start
     with pytest.raises(ValueError):
         pilot.air_quality(raw, received, point, start + timedelta(minutes=1))
     with pytest.raises(ValueError):
-        pilot.air_quality(raw, start + timedelta(hours=6), point, start + timedelta(hours=6))
+        pilot.air_quality(
+            raw, start + timedelta(hours=6), point, start + timedelta(hours=6)
+        )
     raw["hourly"]["time"][11] = raw["hourly"]["time"][10]
     with pytest.raises(ValueError):
         pilot.air_quality(raw, received, point, start)
+
+
+def test_stale_headers_and_tampered_cards(sample):
+    assert client.get("/pilot/status").status_code == 503
+    m = pilot.publish("srinagar", sample, now)
+    response = client.get("/pilot/weather/srinagar")
+    assert (
+        response.headers["x-forecast-expired"]
+        == str(datetime.now(UTC) >= m.valid_until).lower()
+    )
+    assert m.decisions.present_places == 1 and m.decisions.expected_places == 8
+    assert "7 of 8" in next(c for c in m.cards if c.key == "snow24").lines[0]
+    m.cards[0].title = "Incorrect"
+    pilot.save("srinagar", m.model_dump_json())
+    assert client.get("/pilot/weather/srinagar").status_code == 503
+
+
+def test_current_hour_amount_and_signal(sample):
+    sample["hourly"]["snowfall"][23] = 0.4
+    m = pilot.normalize("srinagar", sample, now)
+    assert "snow 0.4 cm" in m.cards[0].title and "No measurable" not in m.cards[0].title
+    sample["hourly"]["snowfall"][23] = 0
+    sample["hourly"]["precipitation_probability"][23] = 55
+    assert "signal only" in pilot.normalize("srinagar", sample, now).cards[0].title
+
+
+def test_adjacent_issue_keeps_own_clock(sample):
+    m = pilot.normalize("srinagar", sample, now)
+    s = m.decisions.sites[0]
+    s.retrieved_at -= timedelta(hours=1)
+    for h in s.series:
+        h.time -= timedelta(hours=1)
+    m.cards = pilot.cards(m)
+    pilot.save(m.place_id, m.model_dump_json())
+    assert client.get("/pilot/weather/srinagar").status_code == 200
+
+
+def test_bad_manifest_degrades_writer(sample, monkeypatch):
+    monkeypatch.setenv("MAUSAM_FORECAST", "0")
+    monkeypatch.setattr(pilot, "fetch", lambda *args: {})
+    assert pilot.refresh() == 1
+    assert (pilot.STORE / "health.json").exists()
+
+
+def test_air_and_tile_failures_are_negatively_cached(sample, monkeypatch):
+    calls = []
+
+    def reply(request):
+        calls.append(request.url.host)
+        return pilot.httpx.Response(404)
+
+    model = pilot.normalize("srinagar", sample, now)
+    pilot.STORE.mkdir(exist_ok=True)
+    manifest = pilot.radar_manifest(
+        dict(
+            host="https://tilecache.rainviewer.com",
+            radar=dict(past=[dict(time=int(now.timestamp()), path="/v2/radar/demo")]),
+        ),
+        now,
+    )
+    with pilot.httpx.Client(transport=pilot.httpx.MockTransport(reply)) as fake:
+        for _ in range(2):
+            assert pilot.air_for(fake, model) is None
+            assert pilot.cache_tiles(fake, pilot.STORE, manifest) == 0
+    assert len(calls) == 2

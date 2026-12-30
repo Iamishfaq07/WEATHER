@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'language.dart';
+
 import 'dart:convert';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -15,19 +18,51 @@ class RadarView extends StatefulWidget {
 }
 
 class _RadarState extends State<RadarView> {
-  late final Future<Json> manifest = load();
+  late Future<Json> manifest = load();
   int? selected;
+  int? broken;
+  final ready = <int>{};
+  int generation = 0;
+  void refresh() {
+    playback?.cancel();
+    setState(() {
+      playback = null;
+      selected = null;
+      broken = null;
+      generation++;
+      manifest = load();
+    });
+  }
+
+  String url(int epoch) =>
+      Uri.parse(widget.source.baseUrl)
+          .resolve('/pilot/radar/$epoch.png')
+          .toString();
   Timer? playback;
-  late final Timer clockTick = Timer.periodic(
-    const Duration(minutes: 1),
-    (_) => setState(() {}),
-  );
+  late final Timer clockTick = Timer.periodic(const Duration(minutes: 1), (t) {
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      playback?.cancel();
+      playback = null;
+      return;
+    }
+    if (t.tick % 5 == 0) {
+      refresh();
+    } else {
+      setState(() {});
+    }
+  });
   Future<Json> load() async {
     final Json m = jsonDecode(await widget.source.radar());
     if (m['kind'] != 'radar_observation' || (m['frames'] as List).isEmpty) {
       throw const FormatException('No past frames');
     }
     return m;
+  }
+
+  String frameLabel(int epoch) {
+    final t = DateTime.fromMillisecondsSinceEpoch(epoch * 1000, isUtc: true);
+    final wall = t.add(const Duration(minutes: 330));
+    return '${date(wall)} · ${clock(wall)} · ${DateTime.now().difference(t).inMinutes} min ago';
   }
 
   @override
@@ -56,10 +91,63 @@ class _RadarState extends State<RadarView> {
           );
         }
         final m = state.data!;
-        final frames = m['frames'] as List;
+        final all = m['frames'] as List;
+        final frames = all
+            .where(
+              (f) =>
+                  m['tiles_available'] == true &&
+                  (m['tile_times'] as List).contains(f['time']),
+            )
+            .toList();
+        if (frames.isEmpty || broken != null) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                broken == null
+                    ? 'Radar images disabled — J&K coverage unverified'
+                    : 'Frame unavailable · coverage unverified',
+              ),
+              Text(
+                "Weather data by RainViewer · ${DateTime.parse(m['valid_until']).isAfter(DateTime.now()) ? 'Retrieved' : 'Expired · retrieved'} ${clock(ist(m['retrieved_at']))}",
+              ),
+              for (final f in all) Text(frameLabel(f['time'])),
+              Tap(onTap: refresh, child: const Text('Retry')),
+            ],
+          );
+        }
         final n = frames.length;
         final i = selected ?? n - 1;
         final int epoch = frames[i]['time'];
+        if (!ready.contains(epoch)) {
+          final token = generation;
+          bool failed = false;
+          precacheImage(
+            NetworkImage(url(epoch)),
+            context,
+            onError: (_, _) => failed = true,
+          ).then((_) {
+            if (!mounted || token != generation) return;
+            setState(() {
+              if (failed) {
+                playback?.cancel();
+                broken = epoch;
+              } else {
+                ready.add(epoch);
+              }
+            });
+          });
+          return const Text('Loading past frame…');
+        }
+        if (n > 1) {
+          for (final j in {(i + 1) % n, (i + n - 1) % n}) {
+            precacheImage(
+              NetworkImage(url(frames[j]['time'])),
+              context,
+              onError: (_, _) {},
+            );
+          }
+        }
         final instant = DateTime.fromMillisecondsSinceEpoch(
           epoch * 1000,
           isUtc: true,
@@ -79,6 +167,7 @@ class _RadarState extends State<RadarView> {
               style: display.copyWith(fontSize: 21),
             ),
             const SizedBox(height: 8),
+            const LayerGuide('radar'),
             AspectRatio(
               aspectRatio: 1,
               child: LayoutBuilder(
@@ -105,8 +194,15 @@ class _RadarState extends State<RadarView> {
                             .toString(),
                         fit: BoxFit.contain,
                         semanticLabel: 'Past radar reflectivity. A blank frame may lack coverage.',
-                        errorBuilder: (_, _, _) =>
-                            const Center(child: Text('Frame unavailable')),
+                        errorBuilder: (_, _, _) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted && ready.remove(epoch)) {
+                              playback?.cancel();
+                              setState(() => broken = epoch);
+                            }
+                          });
+                          return const Center(child: Text('Frame unavailable'));
+                        },
                       ),
                       city(.5946, .096, 'Srinagar'),
                       city(.6158, .674, 'Jammu'),
@@ -165,6 +261,9 @@ class _RadarState extends State<RadarView> {
                   const Text('│ NOW'),
                 ],
               ),
+            Text(
+              'NOW · ${DateTime.now().difference(instant).inMinutes} min ago',
+            ),
             const Text('Reflectivity · rain / snow'),
             Wrap(
               spacing: 12,
@@ -183,7 +282,14 @@ class _RadarState extends State<RadarView> {
                         size: 15,
                       ),
                       Icon(CupertinoIcons.snow, color: Color(b), size: 15),
-                      Text(' $db dBZ', style: const TextStyle(fontSize: 13)),
+                      Text(
+                        ' $db dBZ · ${db == 20
+                            ? 'light'
+                            : db == 40
+                            ? 'moderate'
+                            : 'heavy'}',
+                        style: const TextStyle(fontSize: 13),
+                      ),
                     ],
                   ),
               ],

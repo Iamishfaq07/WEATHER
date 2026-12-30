@@ -3,6 +3,13 @@ import { useEffect, useState } from "react";
 import phrases from "./phrases.json";
 
 const table: Record<string, string[]> = phrases;
+const terms = Object.keys(table)
+  .sort((a, b) => b.length - a.length)
+  .map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+const pattern = new RegExp(
+  "(?<![a-zA-Z])(?:" + terms.join("|") + ")(?![a-zA-Z₀-₉])",
+  "g",
+);
 export function useLanguage() {
   const [lang, set] = useState(0);
   useEffect(() => {
@@ -23,14 +30,10 @@ export function useLanguage() {
   }, []);
   const t = (key: string) => {
     if (!lang) return key;
-    if (table[key]) return table[key][lang - 1];
-    let text = key;
-    for (const [term, values] of Object.entries(table)) {
-      if (term.length >= 5) text = text.replaceAll(term, values[lang - 1]);
-    }
+    const text = key.replace(pattern, (part) => table[part][lang - 1]);
     return lang === 2
       ? text.replace(
-          /\d{2} [A-Z][a-z]{2} \d{2}:\d{2}(?:–\d{2} [A-Z][a-z]{2} \d{2}:\d{2})?(?: IST)?/g,
+          /\d{2} [^\s]+ \d{2}:\d{2}(?:–\d{2} [^\s]+ \d{2}:\d{2})?(?: IST)?/g,
           "\u2066$&\u2069",
         )
       : text;
@@ -76,5 +79,24 @@ export function Alerts() {
       </p>
       {picker}
     </div>
+  );
+}
+
+const guides = {
+  atlas:
+    "Each dot is one model point. Select a town and move through the hours.",
+  radar: "Radar shows past echoes. A blank area can mean missing coverage.",
+  freezing:
+    "Compare the zero-degree height with your elevation. Moisture matters too.",
+  air: "Particle mass and AQI are different scales. Compare like with like.",
+};
+export function Guide({ layer }: { layer: keyof typeof guides }) {
+  const { t, dir, code } = useLanguage();
+  return (
+    <details lang={code} dir={dir}>
+      <summary>{t("How to read")}</summary>
+      <p>{t(guides[layer])}</p>
+      {code !== "en" && <p>{t("Review")}</p>}
+    </details>
   );
 }

@@ -112,7 +112,12 @@ function Hourly({
     .join(" ");
   function slide(dir: number) {
     const el = rail.current!;
-    el.scrollBy({ left: dir * el.clientWidth, behavior: "smooth" });
+    el.scrollBy({
+      left: dir * el.clientWidth,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
   }
   return (
     <section className="hourly card">
@@ -448,7 +453,12 @@ export default function Home() {
               </div>
               {step === 0 && (
                 <p className="timingHook">
-                  {data.cards?.find((c) => c.key === "timing")?.title}
+                  Fictional demo ·{" "}
+                  {
+                    data.cards?.find((c) => c.key === "timing")?.[
+                      fahrenheit ? "imperial_title" : "title"
+                    ]
+                  }
                 </p>
               )}
               <div className="limits">
@@ -478,7 +488,10 @@ export default function Home() {
                     <span>
                       Wind
                       <b>
-                        {data.wind} km/h {data.direction}
+                        {fahrenheit
+                          ? (data.wind / 1.609344).toFixed(1) + " mph"
+                          : data.wind + " km/h"}{" "}
+                        from {data.direction}
                       </b>
                     </span>
                   </div>

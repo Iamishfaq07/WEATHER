@@ -216,10 +216,10 @@ class _AskState extends State<AskSheet> {
                             ),
                           Text(
                             data.expired
-                                ? 'Expired estimate'
+                                ? tr('Expired estimate')
                                 : requested == null
                                 ? tr(topic.title)
-                                : 'Hourly forecast',
+                                : tr('Hourly forecast'),
                             style: const TextStyle(
                               fontSize: 18,
                               color: glow,
@@ -295,11 +295,13 @@ class _AskState extends State<AskSheet> {
                       ),
                     const SizedBox(height: 10),
                     Text(
-                      withModel
-                          ? 'Apple Intelligence suggested a topic. Values come from this forecast.'
-                          : prompt == null
-                          ? 'Questions stay on your iPhone. Apple Intelligence can identify the topic on supported devices.'
-                          : 'Local topic matching · Answers use the selected forecast.',
+                      tr(
+                        withModel
+                            ? 'Apple Intelligence suggested a topic. Values come from this forecast.'
+                            : prompt == null
+                            ? 'Questions stay on your iPhone. Apple Intelligence can identify the topic on supported devices.'
+                            : 'Local topic matching · Answers use the selected forecast.',
+                      ),
                       style: const TextStyle(
                         fontSize: 12,
                         color: secondary,
@@ -316,7 +318,7 @@ class _AskState extends State<AskSheet> {
                     controller: query,
                     maxLength: 180,
                     enabled: !busy,
-                    placeholder: 'When will it rain?',
+                    placeholder: tr('When will it rain?'),
                     placeholderStyle: const TextStyle(color: secondary),
                     style: const TextStyle(color: white),
                     padding: const EdgeInsets.symmetric(

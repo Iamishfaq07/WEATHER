@@ -299,6 +299,7 @@ class SkyDial extends StatelessWidget {
                                           temp(day.high),
                                           style: const TextStyle(
                                             fontSize: 18,
+                                            color: paper,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
@@ -312,6 +313,7 @@ class SkyDial extends StatelessWidget {
                                           temp(day.low),
                                           style: const TextStyle(
                                             fontSize: 18,
+                                            color: paper,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
@@ -333,7 +335,7 @@ class SkyDial extends StatelessWidget {
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text(
-                        tr(card['title']),
+                        "${data.demo ? tr('Fictional demo') : 'Open-Meteo · ${clock(data.asOf)}'} · ${tr(temp(0) == '32°' ? card['imperial_title'] ?? card['title'] : card['title'])}",
                         textAlign: TextAlign.center,
                         style: display.copyWith(fontSize: 17, height: 1.35),
                       ),

@@ -115,8 +115,15 @@ class SiteSeries {
   final double lat, lon;
   final DateTime retrieved;
   final List<PointReading> series;
+  final num? snowChange;
   SiteSeries(Json s)
-    : id = s['place'],
+    : snowChange =
+          s['previous_issue'] != null &&
+              s['previous24'] != null &&
+              s['snow24'] != null
+          ? (s['snow24'] as num) - (s['previous24'] as num)
+          : null,
+      id = s['place'],
       lat = s['latitude'].toDouble(),
       lon = s['longitude'].toDouble(),
       retrieved = ist(s['retrieved_at']),
@@ -125,7 +132,8 @@ class SiteSeries {
 
 class Forecast {
   Forecast(Json j, {Forecast? previous})
-    : sites = [
+    : windows = (j['decisions']?['windows'] as List? ?? []).cast<Json>(),
+      sites = [
         for (final s in j['decisions']?['sites'] ?? [])
           if (s['series'] != null) SiteSeries(s),
       ],
@@ -158,10 +166,15 @@ class Forecast {
     if (demo) return;
     for (final site in sites) {
       if (site.series.length != 25 ||
-          site.retrieved.isBefore(asOf) ||
-          !site.retrieved.isBefore(expires) ||
+          site.series.first.time.difference(asOf).abs() >
+              const Duration(hours: 1) ||
+          site.retrieved.isBefore(site.series.first.time) ||
+          !site.retrieved.isBefore(
+            site.series.first.time.add(const Duration(hours: 1)),
+          ) ||
           site.series.indexed.any(
-            (e) => e.$2.time != asOf.add(Duration(hours: e.$1)),
+            (e) =>
+                e.$2.time != site.series.first.time.add(Duration(hours: e.$1)),
           ) ||
           site.lat < 32.4 ||
           site.lat > 34.85 ||
@@ -239,6 +252,7 @@ class Forecast {
       });
     }
   }
+  final List<Json> windows;
   final List<SiteSeries> sites;
   final List<Json> cards;
   final Json? air;

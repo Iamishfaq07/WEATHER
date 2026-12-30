@@ -76,6 +76,45 @@ void main() {
     final m = model(17);
     expect(evaluate(m, m.expires, {Preset.morning, Preset.wet}, state), isNull);
   });
+  test('change-only mode needs matched snow totals and rearms below half a centimetre', () {
+    final state = <String, dynamic>{};
+    String? check(int hour, double delta) {
+      final f = model(hour);
+      String stamp(int i) => f.asOf
+          .subtract(const Duration(minutes: 330))
+          .add(Duration(hours: i))
+          .toIso8601String();
+      f.sites.add(
+        SiteSeries({
+          'place': f.id,
+          'latitude': 34,
+          'longitude': 75,
+          'retrieved_at': stamp(0),
+          'previous_issue': stamp(-1),
+          'previous24': 3,
+          'snow24': 3 + delta,
+          'series': [
+            for (int i = 0; i <= 24; i++)
+              {
+                'time': stamp(i),
+                'temperature': 0,
+                'visibility_m': 500,
+                'snowfall_cm': 0,
+                'precipitation_mm': 0,
+              },
+          ],
+        }),
+      );
+      return evaluate(f, f.asOf, {Preset.change}, state);
+    }
+
+    expect(check(6, 1), isNull);
+    expect(check(7, 0.9), isNull);
+    expect(check(8, -1), contains('-1.0 cm'));
+    expect(check(10, 1.5), isNull);
+    expect(check(11, 0.4), isNull);
+    expect(check(12, 1.1), contains('+1.1 cm'));
+  });
   test('morning and frost are independent presets', () {
     final f = model(7);
     expect(evaluate(f, f.asOf, {Preset.morning}, {}), contains('°C'));

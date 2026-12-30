@@ -206,10 +206,11 @@ def demo_series(place, snow, index):
     return [
         PointHour(
             time=NOW + timedelta(hours=i),
-            temperature=[1, 2, -1, -3, 4, 8, 6, 10, -5, -9][index] + max(0, 4 - abs(i - 4)),
+            humidity=78,
+            temperature=[1, 2, -1, -3, 0, 1, 1, 1, -5, -9][index] + max(0, 4 - abs(i - 4)),
             visibility_m=6000 - 400 * index if not (8 <= i < 12 and snow) else 430,
             snowfall_cm=snow / 4 if 8 <= i < 12 else 0,
-            precipitation_mm=snow * 2.5 if 8 <= i < 12 else 0,
+            precipitation_mm=snow / 4 if 8 <= i < 12 else 0,
         )
         for i in range(25)
     ]
@@ -257,6 +258,8 @@ def snapshot(place: str) -> Snapshot:
             snow24=snow,
             snow7=snow * 2,
             previous24=snow * 0.8,
+            previous_issue=NOW-timedelta(hours=3),
+            previous_onset=NOW+timedelta(hours=9) if snow else None,
             previous7=snow * 1.5,
             wind_kmh=9 + i,
             visibility_m=city(k)["visibility"] * 1000 if k in CITIES else 6000 - 400 * i,

@@ -20,6 +20,8 @@ Future<Uint8List> morning(
   Forecast f,
   Forecast? other, {
   required bool story,
+  bool imperial = false,
+  bool gondola = false,
 }) async {
   if (f.expired) throw StateError('Estimate expired');
   final compare = matching(f, other) ? other : null;
@@ -97,41 +99,62 @@ Future<Uint8List> morning(
     color: saffron,
   );
   line(
-    f.cards.where((c) => c['key'] == 'timing').firstOrNull?['title'] ??
+    f.cards
+            .where((c) => c['key'] == (gondola ? 'gondola' : 'timing'))
+            .firstOrNull?[imperial ? 'imperial_title' : 'title'] ??
         'The day ahead',
     .09,
     57,
     serif: true,
   );
-  for (final (i, c) in [f, ?compare].indexed) {
-    final y = .25 + .25 * i;
-    final h = c.hours.first;
-    line(c.city, y, 52, color: aqua, serif: true);
-    line(
-      '${h.temperature} °C',
-      y + .052,
-      121,
-      serif: true,
-      width: 425,
-      extent: .122,
-    );
-    line(h.sky.describe(h.night), y + .092, 48, left: 512, width: 470);
-    final rule = top + (y + .228) * space;
-    canvas.drawLine(
-      Offset(80, rule),
-      Offset(1000, rule),
-      Paint()
-        ..color = const Color(0x506799c3)
-        ..strokeWidth = 2,
-    );
-    line(
-      'Retrieved ${date(c.retrieved ?? c.asOf)} · ${clock(c.retrieved ?? c.asOf)}',
-      y + .18,
-      30,
-    );
+  if (gondola) {
+    final report = f.cards.firstWhere((c) => c['key'] == 'gondola');
+    final lines = report[imperial ? 'imperial' : 'lines'] as List;
+    for (final (i, item) in lines.take(6).indexed) {
+      line(item, .22 + i * .095, 34, extent: .09);
+    }
+  } else {
+    for (final (i, c) in [f, ?compare].indexed) {
+      final y = .25 + .25 * i;
+      final h = c.hours.first;
+      line(c.city, y, 52, color: aqua, serif: true);
+      line(
+        imperial
+            ? '${(h.temperature * 1.8 + 32).round()} °F'
+            : '${h.temperature} °C',
+        y + .052,
+        121,
+        serif: true,
+        width: 425,
+        extent: .122,
+      );
+      line(h.sky.describe(h.night), y + .092, 48, left: 512, width: 470);
+      final rule = top + (y + .228) * space;
+      canvas.drawLine(
+        Offset(80, rule),
+        Offset(1000, rule),
+        Paint()
+          ..color = const Color(0x506799c3)
+          ..strokeWidth = 2,
+      );
+      line(
+        'Retrieved ${date(c.retrieved ?? c.asOf)} · ${clock(c.retrieved ?? c.asOf)}',
+        y + .18,
+        30,
+      );
+    }
+    if (compare == null) line('No matching second forecast', .53, 38);
   }
-  if (compare == null) line('No matching second forecast', .53, 38);
-  line('What changes before you head out?', .77, 46, serif: true);
+  line(
+    gondola
+        ? 'Check lift and road updates before leaving.'
+        : f.air == null
+        ? 'What changes before you head out?'
+        : 'US AQI ${f.air!["us_aqi"]} · ${f.demo ? "Fictional demo" : "CAMS model estimate, not a CPCB station"} · ${clock(ist(f.air!["retrieved_at"]))}',
+    .795,
+    32,
+    extent: .055,
+  );
   line(
     '${date(f.asOf)} · ${clock(f.asOf)} · valid to ${date(f.expires)} ${clock(f.expires)}',
     .862,

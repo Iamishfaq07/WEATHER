@@ -75,7 +75,7 @@ python -m backend.pilot --watch # alternative long-running writer
 
 Select **Open private pilot** on the web forecast or set WEATHER_API for Flutter. The API only reads stored files. GET /pilot/weather/srinagar and GET /pilot/weather/jammu return 503 until populated. GET /pilot/radar can succeed even when GET /pilot/radar/{epoch}.png has no validated tile. Check the frame clock and the expiry. A missing tile cannot establish dry weather.
 
-GET /pilot/status checks the stored products without contacting providers. It reports the check time, per-place retrieval and expiry, air availability and the radar manifest state. Weather becomes stale after 30 minutes and radar after five. Expiry takes precedence. HTTP 200 means the API answered, even when every place is unavailable. An empty store and an invalid file both withhold readings.
+GET /pilot/status checks the stored products without contacting providers. It reports the check time, per-place retrieval and expiry, air availability and the radar manifest state. Weather becomes stale after 30 minutes and radar after five. Expiry takes precedence. HTTP 503 retains the diagnostic body when the store is empty, either primary city is expired or unavailable, or the writer heartbeat is missing or older than 25 minutes. An empty store and an invalid file both withhold readings.
 
 ### Private Compose setup
 
@@ -112,3 +112,11 @@ Before a public pilot, verify provider rights and dated samples, implement durab
 ## Deferred scope
 
 Release gates include Xcode builds, paired-device and accessibility testing, frame timing, reviewed translations, provider permissions and local radar coverage. Until they pass, phase six is deferred. This includes ensemble percentiles, NASA GIBS, SACHET CAP, keyed IMD and CPCB, moderated reports and webcams, fixed-point snow measurements, in-app voting and changelogs, and paid customization. Do not derive normals, records or measured accuracy until a dated, representative observation archive exists.
+
+## Planning scope and deferred work
+
+Local choices require no account. The seven-day forecast cannot support ten-day pins or historical climate odds. Those need new validated inputs. Aasmaan covers the coming night. It has no multi-night ephemeris. The NH-44 itinerary is illustrative. No routing service is connected. Layer explanations open on request to keep the initial map accessible. The optional snow-change preset can be used alone. Unattended checks depend on iOS scheduling and respect quiet hours, including at 03:00.
+
+The Atlas has point forecasts only. District interpolation, road overlays, disturbance tracking and Doodhpathri rerouting need additional licensed geography, forecast points or tracking data. There is no guaranteed push delivery. Family checks use the selected town, with no tracking of family members.
+
+Deferred C10 experiments include opt-in messaging and district business briefs (consent and delivery infrastructure), community sensors and ground truth (moderation and verification), sport routes, race pace, heating costs and personal yearbooks (additional data and privacy review), living-diorama widgets, StandBy and coordinated style packs (device testing). No billing is enabled. Any future paid themes, widget composer, event tools or business use require provider and commercial-plan review first. Safety features remain free.

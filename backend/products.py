@@ -79,10 +79,9 @@ def air_quality(raw, received, point, start):
     # block starting yesterday. Match by the actual first timestamp, never by
     # the receipt hour. Continue to validate every one of the 72 samples.
     previous = midnight - timedelta(days=1)
-    if (
-        received - midnight < timedelta(hours=6)
-        and raw["hourly"]["time"][:1] == [previous.strftime("%Y-%m-%dT%H:%M")]
-    ):
+    if received - midnight < timedelta(hours=6) and raw["hourly"]["time"][:1] == [
+        previous.strftime("%Y-%m-%dT%H:%M")
+    ]:
         midnight = previous
     h = check_block(raw, "hourly", AIR, 72, midnight)
     shift, remainder = divmod(start - midnight, timedelta(hours=1))
@@ -112,6 +111,9 @@ class Frame(BaseModel):
 
 
 class Radar(BaseModel):
+    tiles_available: bool = False
+    tile_times: list[int] = Field(default_factory=list)
+    latest_frame_age_seconds: int = Field(default=0, ge=0)
     kind: Literal["radar_observation"] = "radar_observation"
     source_id: Literal["rainviewer"] = "rainviewer"
     attribution: Literal["Weather data by RainViewer"] = "Weather data by RainViewer"
@@ -134,10 +136,9 @@ class Radar(BaseModel):
             {f.path for f in self.frames}
         ) != len(times):
             raise ValueError("Invalid radar sequence")
-        if times[
-            -1
-        ] < self.retrieved_at.timestamp() - 3600 or self.valid_until != self.retrieved_at + timedelta(
-            minutes=10
+        if (
+            times[-1] < self.retrieved_at.timestamp() - 3600
+            or self.valid_until != self.retrieved_at + timedelta(minutes=10)
         ):
             raise ValueError("Stale manifest")
         return self

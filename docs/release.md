@@ -44,3 +44,20 @@ The script checks Flutter and the Swift card contract, clears the private API bu
 - Test reminders with permission denied, three towns enabled, low power mode, a cold start and the final preset disabled. Confirm that no demo reminders fire. Check quiet hours, cooldown, expiry and cancellation on real devices.
 - Test Watch complications, tint and night mode. Check the manual Live Activity, device share sheet, story and feed safe areas. Confirm the local assistant fallback with Apple Intelligence unavailable.
 - Have native speakers review Hindi, Urdu and any Kashmiri safety copy before treating translations as final. Review [provider terms and privacy](sources.md), including the plan for commercial use. Public radar claims require verified local coverage and redistribution rights.
+
+### Verification record for the local planning build
+
+| Review | Evidence and remaining check |
+| --- | --- |
+| Widget timelines, expiry and sizes | Needs signed iPhone and Lock Screen review, including largest type and stale labels. |
+| Watch and complications | Needs paired Watch. Check primary foreground, monochrome symbols, red night tint and accessory clipping. |
+| Manual Live Activity | Needs iOS 16.2+ hardware, including expiry and Dynamic Island. |
+| Background delivery | Needs device. Check low power, expiration during a refresh, denial and cancellation. A scheduled task does not guarantee delivery. |
+| Dial and motion | Linux Flutter golden and gesture tests. Needs device. Run in profile mode, scrub for 300 frames and record the number exceeding 16.67 ms on either UI or raster thread. Repeat while a sheet covers the dial. |
+| Bright sky and large type | Needs device and full contrast audit. Verify the high and low labels against the brightest scene, 4.5:1 text, Atlas at maximum size and VoiceOver traversal. |
+| Hindi and Urdu | Flutter directionality and browser RTL smoke cover sample content. Needs native review and on-device shaping and screen-reader checks. |
+| Radar | Keep tiles private. Compare timestamped echoes near both cities with independent precipitation observations before making any coverage claim. |
+
+### Local timing sample
+
+Headless Chromium 156 on Linux, 390 × 840 CSS pixels, production fictional rain scene, 180 consecutive requestAnimationFrame intervals. Median 16.7 ms, 95th percentile 16.8 ms, maximum 33.4 ms, 3 intervals over 20 ms. No visible buttons, inputs, selectors, summaries or links measured below 44 × 44 CSS pixels in this sample. This measures browser callbacks only. It does not measure Flutter build or raster times or establish device frame rate.

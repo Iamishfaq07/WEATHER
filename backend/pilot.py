@@ -31,7 +31,8 @@ from backend.products import (
     local_day,
     radar_manifest,
 )
-from backend.radar import cache_tiles, png
+from backend.radar import cache_tiles, png, visible
+from backend.transport import get
 
 POINTS = {k: v[:2] for k, v in PLACES.items()}
 STORE = Path(os.environ.get("MAUSAM_STORE", ".pilot"))
@@ -85,6 +86,7 @@ class Amounts(BaseModel):
 
 
 class PilotHour(Amounts):
+    humidity: int = Field(ge=0, le=100)
     freezing_level_m: int | None = None
     visibility_m: int
     wind_kmh: float
@@ -148,12 +150,20 @@ class Estimate(Amounts):
     def check_alignment(self):
         step = timedelta(hours=1)
         if (
-            any(t.tzinfo is None for t in (self.as_of, self.retrieved_at, self.valid_until))
+            any(
+                t.tzinfo is None
+                for t in (self.as_of, self.retrieved_at, self.valid_until)
+            )
             or self.valid_until != self.as_of + step
             or not self.as_of <= self.retrieved_at < self.valid_until
             or self.hourly != self.travel_hours[:24]
-            or any(h.time != self.as_of + step * i for i, h in enumerate(self.travel_hours))
-            or any(s.series and s.series[0].time != self.as_of for s in self.decisions.sites)
+            or any(
+                h.time != self.as_of + step * i for i, h in enumerate(self.travel_hours)
+            )
+            or any(
+                s.series and abs(s.series[0].time - self.as_of) > step
+                for s in self.decisions.sites
+            )
         ):
             raise ValueError("Forecast timelines disagree")
         air = self.air_quality
@@ -172,7 +182,9 @@ def amounts(h, i):
         snowfall_cm=round(h["snowfall"][i], 1),
         cloud_cover=round(h["cloud_cover"][i]),
         visibility_m=round(h["visibility"][i]),
-        freezing_level_m=round(h["freezing_level_height"][i]) if "freezing_level_height" in h else None,
+        freezing_level_m=round(h["freezing_level_height"][i])
+        if "freezing_level_height" in h
+        else None,
     )
 
 
@@ -202,6 +214,7 @@ def decode(place, raw, received):
     hours = [
         PilotHour(
             **amounts(h, i),
+            humidity=round(h["relative_humidity_2m"][i]),
             wind_kmh=round(h["wind_speed_10m"][i], 1),
             time=(midnight + timedelta(hours=i)).astimezone(UTC),
             temperature=round(h["temperature_2m"][i]),
@@ -248,7 +261,9 @@ def decode(place, raw, received):
         humidity=round(h["relative_humidity_2m"][i]),
         feels=round(h["apparent_temperature"][i]),
         wind=round(h["wind_speed_10m"][i]),
-        direction="N NE E SE S SW W NW".split()[int((h["wind_direction_10m"][i] + 22.5) // 45) % 8],
+        direction="N NE E SE S SW W NW".split()[
+            int((h["wind_direction_10m"][i] + 22.5) // 45) % 8
+        ],
         uv=round(h["uv_index"][i]),
         visibility=round(h["visibility"][i] / 1000, 1),
     )
@@ -274,18 +289,36 @@ def save(key, text):
 def read_radar(response: Response) -> Radar:
     response.headers["Cache-Control"] = "no-store"
     try:
-        return Radar.model_validate_json((STORE / "radar.json").read_text())
+        m = Radar.model_validate_json((STORE / "radar.json").read_text())
+        m.latest_frame_age_seconds = max(
+            0, int(datetime.now(UTC).timestamp()) - m.frames[-1].time
+        )
+        available = []
+        for frame in m.frames:
+            if frame.time in m.tile_times:
+                try:
+                    if visible((STORE / "tiles" / f"{frame.time}.png").read_bytes()):
+                        available.append(frame.time)
+                except (OSError, ValueError, SyntaxError):
+                    pass
+        m.tile_times = available
+        m.tiles_available = bool(available)
+        return m
     except (OSError, ValueError) as exc:
         raise HTTPException(503, "No validated radar manifest") from exc
 
 
 @router.get(
-    "/pilot/radar/{stamp}.png", response_class=Response, responses={200: {"content": {"image/png": {}}}}
+    "/pilot/radar/{stamp}.png",
+    response_class=Response,
+    responses={200: {"content": {"image/png": {}}}},
 )
 def read_tile(stamp: int):
     manifest = read_radar(Response())
     if stamp not in {frame.time for frame in manifest.frames}:
         raise HTTPException(404, "Frame outside manifest")
+    if stamp not in manifest.tile_times:
+        raise HTTPException(503, "Images disabled or unavailable")
     try:
         data = png((STORE / "tiles" / f"{stamp}.png").read_bytes())
     except (ValueError, OSError) as exc:
@@ -302,12 +335,32 @@ def read_weather(place: str, response: Response) -> Estimate:
         result = Estimate.model_validate_json((STORE / f"{place}.json").read_text())
         if result.place_id != place:
             raise ValueError("Mismatched place")
+        derived = decisions(
+            result.travel_hours,
+            result.decisions.sites,
+            result.air_quality,
+            result.decisions.comparison,
+        )
+        if result.decisions != derived or result.cards != cards(result):
+            raise ValueError("Decision contract mismatch")
+        response.headers["X-Forecast-Expired"] = str(
+            datetime.now(UTC) >= result.valid_until
+        ).lower()
+        response.headers["X-Valid-Until"] = result.valid_until.isoformat()
         return result
     except (OSError, ValueError) as exc:
         raise HTTPException(503, "No validated forecast available") from exc
 
 
-ERRORS = (httpx.HTTPError, ValueError, KeyError, TypeError, OSError, IndexError, OverflowError)
+ERRORS = (
+    httpx.HTTPError,
+    ValueError,
+    KeyError,
+    TypeError,
+    OSError,
+    IndexError,
+    OverflowError,
+)
 
 
 class Availability(BaseModel):
@@ -318,6 +371,8 @@ class Availability(BaseModel):
 
 
 class Coverage(BaseModel):
+    healthy: bool
+    heartbeat: datetime | None
     checked_at: datetime
     places: dict[str, Availability]
     radar: Availability
@@ -349,9 +404,27 @@ def coverage(response: Response) -> Coverage:
         except (HTTPException, ValueError, TypeError):
             return Availability(state="unavailable")
 
+    places = {
+        k: info(lambda k=k: read_weather(k, Response()), timedelta(minutes=30))
+        for k in POINTS
+    }
+    try:
+        heartbeat = datetime.fromisoformat(
+            json.loads((STORE / "health.json").read_text())["at"]
+        )
+        recent = timedelta() <= now - heartbeat < timedelta(minutes=25)
+    except ERRORS:
+        heartbeat, recent = None, False
+    healthy = recent and all(
+        places[k].state in ("fresh", "stale") for k in ("srinagar", "jammu")
+    )
+    if not healthy:
+        response.status_code = 503
     return Coverage(
+        healthy=healthy,
+        heartbeat=heartbeat,
         checked_at=now,
-        places={k: info(lambda: read_weather(k, response), timedelta(minutes=30)) for k in POINTS},
+        places=places,
         radar=info(lambda: read_radar(response), timedelta(minutes=5)),
     )
 
@@ -381,11 +454,14 @@ def enabled(name, default="1"):
 
 
 def log(event, **fields):
-    print(json.dumps({"at": datetime.now(UTC).isoformat(), "event": event, **fields}), flush=True)
+    print(
+        json.dumps({"at": datetime.now(UTC).isoformat(), "event": event, **fields}),
+        flush=True,
+    )
 
 
 def fetch(client, url, params=None):
-    res = client.get(url, params=params)
+    res = get(client, url, params)
     res.raise_for_status()
     return res.json()
 
@@ -404,6 +480,9 @@ def air_for(client, estimate):
     except ERRORS:
         pass
     try:
+        negative = STORE / f"{key}.failed"
+        if negative.exists() and time.time() - negative.stat().st_mtime < 600:
+            return None
         raw = fetch(
             client,
             AIR_URL,
@@ -420,7 +499,14 @@ def air_for(client, estimate):
         save(key, json.dumps(dict(received=received.isoformat(), data=raw)))
         return product
     except ERRORS as exc:
-        log("air_unavailable", place=estimate.place_id, error=type(exc).__name__, reason=str(exc)[:180])
+        if STORE.exists():
+            (STORE / f"{key}.failed").touch()
+        log(
+            "air_unavailable",
+            place=estimate.place_id,
+            error=type(exc).__name__,
+            reason=str(exc)[:180],
+        )
         return None
 
 
@@ -436,7 +522,9 @@ def archive(m, rows):
         leads, pairs = old["leads"], old["pairs"]
     except ERRORS:
         past, leads, pairs = [], {}, []
-    before = [h for h in past if h.time > m.as_of] if past and past[0].time < m.as_of else []
+    before = (
+        [h for h in past if h.time > m.as_of] if past and past[0].time < m.as_of else []
+    )
     prior = leads.pop(m.as_of.isoformat(), None)
     if prior:
         pairs.append(
@@ -463,17 +551,23 @@ def archive(m, rows):
     if prior:
         result.earlier_snow_cm = prior[1]
         result.revised_snow_cm = rows[0].snowfall_cm
-    return site_summary(m.place_id, rows, m.retrieved_at, before), result
+    site = site_summary(m.place_id, rows, m.retrieved_at, before)
+    if len(before)>=24 and all(a.time==b.time for a,b in zip(before[:24],rows[1:25])):
+        site.previous_issue=past[0].time
+    return site, result
 
 
 def refresh(*, radar_only=False):
     if os.getenv("MAUSAM_COMMERCIAL", "0") != "0":
         raise RuntimeError("Private providers disabled for commercial use")
+    STORE.mkdir(exist_ok=True, parents=True)
     failures = 0
     batch = []
     regional = enabled("REGIONAL", "0")
     with httpx.Client(timeout=20) as client:
-        for place, (lat, lon) in POINTS.items() if enabled("FORECAST") and not radar_only else []:
+        for place, (lat, lon) in (
+            POINTS.items() if enabled("FORECAST") and not radar_only else []
+        ):
             try:
                 if not regional and place not in ("jammu", "srinagar"):
                     continue
@@ -522,27 +616,48 @@ def refresh(*, radar_only=False):
                 )
             except ERRORS as exc:
                 failures += 1
-                log("forecast_retained", place=place, error=type(exc).__name__, reason=str(exc)[:180])
+                log(
+                    "forecast_retained",
+                    place=place,
+                    error=type(exc).__name__,
+                    reason=str(exc)[:180],
+                )
         for model, rows, _, comparison in batch:
-            sites = [site for other, _, site, _ in batch if other.as_of == model.as_of]
+            sites = [
+                site
+                for other, _, site, _ in batch
+                if abs(other.as_of - model.as_of) <= timedelta(hours=1)
+            ]
             model.decisions = decisions(rows, sites, model.air_quality, comparison)
             model.cards = cards(model)
             save(model.place_id, model.model_dump_json())
         if enabled("RADAR"):
             try:
                 manifest = radar_manifest(fetch(client, RADAR_URL), datetime.now(UTC))
+                count = (
+                    cache_tiles(client, STORE, manifest) if enabled("TILES", "0") else 0
+                )
                 save("radar", manifest.model_dump_json())
-                count = cache_tiles(client, STORE, manifest) if enabled("TILES", "0") else 0
-                log("radar", frames=len(manifest.frames), cached_tiles=count)
+                if enabled("TILES", "0") and not count:
+                    failures += 1
+                log("radar", frames=len(manifest.frames), cached_tiles=count, tiles_available=manifest.tiles_available)
             except ERRORS as exc:
+                failures += 1
                 log("radar_retained", error=type(exc).__name__, reason=str(exc)[:180])
+    save(
+        "health", json.dumps(dict(at=datetime.now(UTC).isoformat(), failures=failures))
+    )
     return int(failures > 0)
 
 
 def cli():
-    parser = argparse.ArgumentParser(description="Refresh noncommercial pilot estimates")
+    parser = argparse.ArgumentParser(
+        description="Refresh noncommercial pilot estimates"
+    )
     parser.add_argument(
-        "--watch", action="store_true", help="Hourly weather and ten-minute radar updates"
+        "--watch",
+        action="store_true",
+        help="Hourly weather and ten-minute radar updates",
     )
     if not parser.parse_args().watch:
         raise SystemExit(refresh())
@@ -551,7 +666,8 @@ def cli():
         now = datetime.now(IST)
         hour = now.replace(minute=0, second=0, microsecond=0)
         refresh(radar_only=hour == last)
-        last = hour
+        now = datetime.now(IST)
+        last = now.replace(minute=0, second=0, microsecond=0)
         time.sleep(
             max(
                 1,

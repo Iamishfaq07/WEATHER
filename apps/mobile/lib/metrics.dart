@@ -11,6 +11,7 @@ class Conditions extends StatelessWidget {
   final String Function(int) temp;
   @override
   Widget build(BuildContext context) {
+    final us = temp(0) == "32°";
     final diff = data.feels - data.hours.first.temperature;
     final level = switch (data.uv) {
       <= 2 => 'Low',
@@ -66,23 +67,26 @@ class Conditions extends StatelessWidget {
             tile(
               CupertinoIcons.wind,
               'Wind',
-              '${data.wind} km/h',
+              us
+                  ? '${(data.wind / 1.609344).toStringAsFixed(1)} mph'
+                  : '${data.wind} km/h',
               Row(
                 children: [
                   Transform.rotate(
                     angle:
+                        math.pi +
                         const [
-                          'N',
-                          'NE',
-                          'E',
-                          'SE',
-                          'S',
-                          'SW',
-                          'W',
-                          'NW',
-                        ].indexOf(data.direction) *
-                        math.pi /
-                        4,
+                              'N',
+                              'NE',
+                              'E',
+                              'SE',
+                              'S',
+                              'SW',
+                              'W',
+                              'NW',
+                            ].indexOf(data.direction) *
+                            math.pi /
+                            4,
                     child: const Icon(
                       CupertinoIcons.location_north_fill,
                       color: aqua,
@@ -90,7 +94,11 @@ class Conditions extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Flexible(child: Text('From ${data.direction}')),
+                  Flexible(
+                    child: Text(
+                      'From ${data.direction} · arrow points downwind',
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -119,7 +127,9 @@ class Conditions extends StatelessWidget {
             tile(
               CupertinoIcons.eye,
               'Visibility',
-              '${data.visibility} km',
+              us
+                  ? '${(data.visibility / 1.609344).toStringAsFixed(2)} mi'
+                  : '${data.visibility} km',
               const Text('Model estimate'),
             ),
             tile(

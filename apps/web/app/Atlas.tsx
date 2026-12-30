@@ -1,4 +1,5 @@
 "use client";
+import { Guide } from "./Language";
 import { useState } from "react";
 import { useLanguage } from "./Language";
 import type { components } from "./api";
@@ -13,7 +14,13 @@ export const towns = [
   "banihal",
   "kupwara",
 ];
-const layers = ["Temperature", "Snow", "Precipitation", "Visibility"] as const;
+const layers = [
+  "Temperature",
+  "Snow",
+  "Snow total",
+  "Precipitation",
+  "Visibility",
+] as const;
 type Data =
   components["schemas"]["Estimate"] | components["schemas"]["Snapshot"];
 type Site = components["schemas"]["Site"];
@@ -46,11 +53,21 @@ export function Atlas({ data, inches }: { data: Data; inches: boolean }) {
           ? Math.round(32 + h.temperature * 1.8) + " °F"
           : h.temperature + " °C";
       case "Visibility":
-        return h.visibility_m + " m";
+        return inches
+          ? (h.visibility_m / 1609.344).toFixed(2) + " mi"
+          : h.visibility_m + " m";
       case "Precipitation":
         return inches
           ? (h.precipitation_mm / 25.4).toFixed(2) + " in"
           : h.precipitation_mm + " mm";
+      case "Snow total": {
+        const sum = s
+          .series!.slice(1, hour + 1)
+          .reduce((a, b) => a + b.snowfall_cm, 0);
+        return inches
+          ? (sum / 2.54).toFixed(2) + " in"
+          : sum.toFixed(1) + " cm";
+      }
       case "Snow":
         return inches
           ? (h.snowfall_cm / 2.54).toFixed(2) + " in"
@@ -64,6 +81,11 @@ export function Atlas({ data, inches }: { data: Data; inches: boolean }) {
   return (
     <section className="atlas" dir={dir} lang={code}>
       <h2>{t("Across J&K")}</h2>
+      <Guide layer="atlas" />
+      <small>{t("Pins are point estimates. Blank spaces are unknown.")}</small>
+      <p>
+        {8 - sites.length} {t("of 8 places unavailable")}
+      </p>
       {code !== "en" && (
         <small>Translation preview · needs native review</small>
       )}
@@ -86,7 +108,13 @@ export function Atlas({ data, inches }: { data: Data; inches: boolean }) {
               onClick={() => pick(s.place)}
               aria-pressed={s.place === selected.place}
               aria-label={
-                title(s.place) + ", " + value(s) + ", " + when + ", " + source
+                title(s.place) +
+                ", " +
+                value(s) +
+                ", " +
+                stamp(s.series![hour].time) +
+                ", " +
+                source
               }
               style={{
                 left: ((s.longitude! - 74.05) / 1.6) * 100 + "%",
@@ -95,6 +123,16 @@ export function Atlas({ data, inches }: { data: Data; inches: boolean }) {
             >
               <span>{s.place.slice(0, 3).toUpperCase()}</span>
               {value(s)}
+              {s.series![0].time !== data.as_of && (
+                <span>
+                  {new Date(s.series![hour].time).toLocaleTimeString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}{" "}
+                  IST
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -108,6 +146,7 @@ export function Atlas({ data, inches }: { data: Data; inches: boolean }) {
                 ? "Hour ending"
                 : "At",
             )}{" "}
+            {layer === "Snow total" && stamp(selected.series![0].time) + " – "}
             <bdi>{when}</bdi>
           </p>
           <input
@@ -123,7 +162,13 @@ export function Atlas({ data, inches }: { data: Data; inches: boolean }) {
           <small>
             {t(source)} · {t("Retrieved")}{" "}
             <bdi>{stamp(selected.retrieved_at)}</bdi> · {t("valid to")}{" "}
-            <bdi>{stamp(data.valid_until)}</bdi>
+            <bdi>
+              {stamp(
+                new Date(
+                  Date.parse(selected.series![0].time) + 3600000,
+                ).toISOString(),
+              )}
+            </bdi>
           </small>
           <div className="modes">
             {sites.map((s) => (

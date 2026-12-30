@@ -41,6 +41,13 @@ void main() {
       await (FontLoader(
         'Fraunces',
       )..addFont(rootBundle.load('fonts/Fraunces.ttf'))).load();
+      final symbols = File('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf');
+      if (symbols.existsSync()) {
+        await (FontLoader('DejaVuSans')..addFont(
+              symbols.readAsBytes().then((v) => ByteData.view(v.buffer)),
+            ))
+            .load();
+      }
       for (final name in ['NotoSansArabic', 'NotoSansDevanagari']) {
         final file = File('/usr/share/fonts/truetype/noto/$name-Regular.ttf');
         if (file.existsSync()) {
@@ -271,6 +278,8 @@ void main() {
       }
     }
     await t.tap(find.byIcon(CupertinoIcons.xmark_circle_fill));
+    await t.pumpAndSettle();
+    await t.dragFrom(const Offset(10, 620), const Offset(0, -180));
     await t.pumpAndSettle();
     await t.tap(find.text('Now'));
     await t.pumpAndSettle();

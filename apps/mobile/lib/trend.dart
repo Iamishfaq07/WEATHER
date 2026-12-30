@@ -12,6 +12,10 @@ class Trend extends StatelessWidget {
   final bool inches;
   @override
   Widget build(BuildContext context) {
+    final card = data.cards
+        .where((c) => c['key'] == (metric == 'air' ? 'air' : 'timing'))
+        .firstOrNull;
+    if (card == null) return const SizedBox.shrink();
     final air = metric == 'air';
     final snow = metric == 'snow';
     final values = air
@@ -51,8 +55,7 @@ class Trend extends StatelessWidget {
     final title =
         '$label · 24 h · max ${(peak / divisor).toStringAsFixed(inches && !air ? 2 : 1)} $unit${peak == 0 ? "" : " at ${hour(at)} IST"}';
     return Semantics(
-      label:
-          '$title. Hourly from ${clock(data.asOf)}. ${air ? data.cards.firstWhere((c) => c['key'] == 'air')['source'] : data.cards.first['source']}',
+      label: '$title. Hourly from ${clock(data.asOf)}. ${card['source']}',
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),

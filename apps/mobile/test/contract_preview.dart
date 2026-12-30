@@ -31,6 +31,12 @@ void main() {
     ]) {
       expect(find.textContaining(phrase), findsWidgets);
     }
+    await t.tap(find.text('Calm'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Mausam JK model outlook'), findsWidgets);
+    expect(find.text('7 days'), findsNothing);
+    await t.tap(find.text('Calm'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Tourist'));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('7 days'));

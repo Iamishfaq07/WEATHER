@@ -215,6 +215,8 @@ export interface components {
             key: string;
             /** Title */
             title: string;
+            /** Imperial Title */
+            imperial_title: string;
             /** Lines */
             lines: string[];
             /** Imperial */
@@ -225,6 +227,10 @@ export interface components {
             audience: string[];
             /** Level */
             level?: string | null;
+            /** Answer */
+            answer?: string | null;
+            /** Light Alert At */
+            light_alert_at?: string | null;
         };
         /** Change */
         Change: {
@@ -274,6 +280,10 @@ export interface components {
         };
         /** Coverage */
         Coverage: {
+            /** Healthy */
+            healthy: boolean;
+            /** Heartbeat */
+            heartbeat: string | null;
             /**
              * Checked At
              * Format: date-time
@@ -306,6 +316,14 @@ export interface components {
         };
         /** Decisions */
         Decisions: {
+            /**
+             * Expected Places
+             * @default 8
+             * @constant
+             */
+            expected_places: 8;
+            /** Present Places */
+            present_places: number;
             /** Windows */
             windows: components["schemas"]["Window"][];
             /** Visibility M */
@@ -568,6 +586,8 @@ export interface components {
             snowfall_cm: number;
             /** Cloud Cover */
             cloud_cover: number;
+            /** Humidity */
+            humidity: number;
             /** Freezing Level M */
             freezing_level_m?: number | null;
             /** Visibility M */
@@ -592,6 +612,8 @@ export interface components {
         };
         /** PointHour */
         PointHour: {
+            /** Humidity */
+            humidity?: number | null;
             /**
              * Time
              * Format: date-time
@@ -608,6 +630,18 @@ export interface components {
         };
         /** Radar */
         Radar: {
+            /**
+             * Tiles Available
+             * @default false
+             */
+            tiles_available: boolean;
+            /** Tile Times */
+            tile_times?: number[];
+            /**
+             * Latest Frame Age Seconds
+             * @default 0
+             */
+            latest_frame_age_seconds: number;
             /**
              * Kind
              * @default radar_observation
@@ -679,6 +713,10 @@ export interface components {
             snow7: number | null;
             /** Previous24 */
             previous24?: number | null;
+            /** Previous Onset */
+            previous_onset?: string | null;
+            /** Previous Issue */
+            previous_issue?: string | null;
             /** Previous7 */
             previous7?: number | null;
             /** Wind Kmh */

@@ -38,6 +38,7 @@ class Window(BaseModel):
 
 
 class PointHour(BaseModel):
+    humidity: int | None = Field(default=None, ge=0, le=100)
     time: datetime
     temperature: int = Field(ge=-90, le=65)
     visibility_m: int = Field(ge=0, le=200000)
@@ -48,6 +49,7 @@ class PointHour(BaseModel):
 def point_hours(rows):
     return [
         PointHour(
+            humidity=getattr(h, "humidity", None),
             time=h.time,
             temperature=h.temperature,
             visibility_m=h.visibility_m,
@@ -68,6 +70,8 @@ class Site(BaseModel):
     snow24: float
     snow7: float | None
     previous24: float | None = None
+    previous_onset: datetime | None = None
+    previous_issue: datetime | None = None
     previous7: float | None = None
     wind_kmh: float
     visibility_m: int
@@ -78,7 +82,10 @@ class Site(BaseModel):
     def check_series(self):
         if self.series is None:
             return self  # snapshot saved by the previous writer
-        if self.place not in PLACES or (self.latitude, self.longitude) != PLACES[self.place][:2]:
+        if (
+            self.place not in PLACES
+            or (self.latitude, self.longitude) != PLACES[self.place][:2]
+        ):
             raise ValueError("Unknown reference point")
         start = self.series[0].time
         if (
@@ -101,6 +108,8 @@ class ComparisonScore(BaseModel):
 
 
 class Decisions(BaseModel):
+    expected_places: Literal[8] = 8
+    present_places: int = Field(ge=0, le=8)
     windows: list[Window]
     visibility_m: list[int]
     air_episode: bool | None
@@ -121,7 +130,13 @@ def category(h):
         return "rain"
     if h.precipitation_mm > 0:
         return "precipitation"
-    if h.probability < 30 and h.condition not in {"drizzle", "rain", "snow", "storm", "freezing"}:
+    if h.probability < 30 and h.condition not in {
+        "drizzle",
+        "rain",
+        "snow",
+        "storm",
+        "freezing",
+    }:
         return "dry"
     return None
 
@@ -132,12 +147,20 @@ def timing(rows):
     while i < len(rows):
         kind = category(rows[i])
         j = i + 1
-        while j < len(rows) and category(rows[j]) == kind and rows[j].time - rows[j - 1].time == HOUR:
+        while (
+            j < len(rows)
+            and category(rows[j]) == kind
+            and rows[j].time - rows[j - 1].time == HOUR
+        ):
             j += 1
         block = rows[i:j]
         if kind and (kind != "dry" or len(block) >= 2):
             values = [
-                r.snowfall_cm if kind == "snow" else r.rain_mm if kind == "rain" else r.precipitation_mm
+                r.snowfall_cm
+                if kind == "snow"
+                else r.rain_mm
+                if kind == "rain"
+                else r.precipitation_mm
                 for r in block
             ]
             peak = values.index(max(values))
@@ -178,6 +201,7 @@ def decisions(hours, sites, air=None, comparison=None):
     month_day = current.time.astimezone(IST).strftime("%m%d")
     minimum = min(vis)
     return Decisions(
+        present_places=len({s.place for s in sites} - set(LEVELS[1:])),
         windows=timing(hours[1:25]),
         visibility_m=vis,
         frost=any(h.temperature <= 0 for h in hours[:24]),
@@ -215,6 +239,7 @@ def site_summary(place, rows, retrieved, previous=None):
         snow24=total(24, rows[1:]),
         snow7=total(168, rows[1:]),
         previous24=total(24, previous),
+        previous_onset=next((r.time-HOUR for r in previous[:24] if r.snowfall_cm>0),None),
         previous7=total(168, previous),
         wind_kmh=rows[0].wind_kmh,
         visibility_m=rows[0].visibility_m,

@@ -9,6 +9,7 @@ import 'weather.dart';
 enum Layer {
   temp('Temperature'),
   snow('Snow'),
+  total('Snow total'),
   wet('Precipitation'),
   sight('Visibility');
 
@@ -28,12 +29,24 @@ class _AtlasState extends State<Atlas> {
   Layer layer = Layer.temp;
   int offset = 0;
   late String chosen = widget.data.id;
-  String amount(PointReading h) {
+  String amount(SiteSeries s) {
+    final h = s.series[offset];
     final us = widget.imperial;
+    final sum = s.series
+        .skip(1)
+        .take(offset)
+        .fold<double>(0, (v, h) => v + h.snow);
     return switch (layer) {
+      Layer.total =>
+        us
+            ? '${(sum / 2.54).toStringAsFixed(2)} in'
+            : '${sum.toStringAsFixed(1)} cm',
       Layer.temp =>
         us ? '${(h.temperature * 1.8 + 32).round()} °F' : '${h.temperature} °C',
-      Layer.sight => '${h.visibilityM} m',
+      Layer.sight =>
+        us
+            ? '${(h.visibilityM / 1609.344).toStringAsFixed(2)} mi'
+            : '${h.visibilityM} m',
       Layer.snow =>
         us ? '${(h.snow / 2.54).toStringAsFixed(2)} in' : '${h.snow} cm',
       Layer.wet =>
@@ -61,7 +74,7 @@ class _AtlasState extends State<Atlas> {
     final selected =
         sites.where((s) => s.id == chosen).firstOrNull ?? sites.first;
     final endStamped = layer == Layer.wet || layer == Layer.snow;
-    final at = data.asOf.add(Duration(hours: offset));
+    final at = selected.series[offset].time;
     final stamp = '${date(at)} · ${hour(at)} IST';
     final when = endStamped ? tr('Hour ending') : tr('At');
     final source = data.demo
@@ -71,7 +84,9 @@ class _AtlasState extends State<Atlas> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text("${8 - sites.length} ${tr('of 8 places unavailable')}"),
           Text(tr('Across J&K'), style: display.copyWith(fontSize: 26)),
+          const LayerGuide('atlas'),
           const SizedBox(height: 8),
           Text(
             '${tr(source)} · ${tr("Point forecasts only")}',
@@ -105,6 +120,21 @@ class _AtlasState extends State<Atlas> {
               builder: (ctx, c) {
                 final w = c.maxWidth;
                 final height = math.max(420.0, w * 1.18);
+                if (MediaQuery.textScalerOf(ctx).scale(14) > 15 ||
+                    w < 270 ||
+                    sites.any((s) => s.series.first.time != data.asOf)) {
+                  return Column(
+                    children: [
+                      for (final s in sites)
+                        Tap(
+                          onTap: () => setState(() => chosen = s.id),
+                          child: Text(
+                            '${s == selected ? "✓ " : ""}${titleCase(s.id)} · ${amount(s)} · ${date(s.series[offset].time)} ${clock(s.series[offset].time)}',
+                          ),
+                        ),
+                    ],
+                  );
+                }
                 return ClipRRect(
                   borderRadius: BorderRadius.circular(22),
                   child: SizedBox(
@@ -147,7 +177,7 @@ class _AtlasState extends State<Atlas> {
                               button: true,
                               onTap: () => setState(() => chosen = s.id),
                               label:
-                                  '${titleCase(s.id)}, ${amount(s.series[offset])}, $when $stamp. $source',
+                                  '${titleCase(s.id)}, ${amount(s)}, $when $stamp. $source',
                               child: ExcludeSemantics(
                                 child: GestureDetector(
                                   behavior: HitTestBehavior.opaque,
@@ -170,9 +200,10 @@ class _AtlasState extends State<Atlas> {
                                         horizontal: 4,
                                         vertical: 3,
                                       ),
-                                      width: 53,
-                                      child: FittedBox(
+                                      width: 56,
+                                      child: SizedBox(
                                         child: Column(
+                                          mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
                                               s.id
@@ -188,12 +219,12 @@ class _AtlasState extends State<Atlas> {
                                               ),
                                             ),
                                             Text(
-                                              amount(s.series[offset]),
+                                              amount(s),
                                               style: TextStyle(
                                                 color: s == selected
                                                     ? navy
                                                     : white,
-                                                fontSize: 14,
+                                                fontSize: 11,
                                               ),
                                             ),
                                           ],
@@ -216,11 +247,16 @@ class _AtlasState extends State<Atlas> {
           Semantics(
             liveRegion: true,
             child: Text(
-              '${titleCase(selected.id)} · ${amount(selected.series[offset])}',
+              '${titleCase(selected.id)} · ${amount(selected)}',
               style: display.copyWith(fontSize: 24),
             ),
           ),
-          Text('$when $stamp'),
+          Text(
+            layer == Layer.total
+                ? '${tr("Snow total")} · ${clock(selected.series.first.time)} – $stamp'
+                : '$when $stamp',
+          ),
+          Text(tr('Pins are point estimates. Blank spaces are unknown.')),
           Directionality(
             textDirection: TextDirection.ltr,
             child: Row(
@@ -253,7 +289,7 @@ class _AtlasState extends State<Atlas> {
             ),
           ),
           Text(
-            '${tr(source)} · ${tr("Retrieved")} ${date(selected.retrieved)} ${clock(selected.retrieved)} · ${tr("valid to")} ${date(data.expires)} ${clock(data.expires)}',
+            '${tr(source)} · ${tr("Retrieved")} ${date(selected.retrieved)} ${clock(selected.retrieved)} · ${tr("valid to")} ${date(selected.series.first.time.add(const Duration(hours: 1)))} ${clock(selected.series.first.time.add(const Duration(hours: 1)))}',
             style: const TextStyle(color: secondary, fontSize: 13, height: 1.4),
           ),
           const SizedBox(height: 8),

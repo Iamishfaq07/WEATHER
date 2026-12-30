@@ -32,8 +32,10 @@ function lookup(data: Data, input: string, topic: string, imperial: boolean) {
     return (
       stamp +
       " · " +
-      row.visibility_m +
-      " m visibility. Fog and travel status are unconfirmed."
+      (imperial
+        ? (row.visibility_m / 1609.344).toFixed(2) + " mi"
+        : row.visibility_m + " m") +
+      " visibility. Fog and travel status are unconfirmed."
     );
   if (topic === "air") {
     const a = data.air_quality?.hourly.find(
@@ -58,7 +60,13 @@ function lookup(data: Data, input: string, topic: string, imperial: boolean) {
     return (
       stamp +
       " · " +
-      (row.condition === "partly" ? "partly cloudy" : row.condition) +
+      (row.condition === "partly"
+        ? "partly cloudy"
+        : row.condition === "freezing"
+          ? "Freezing precipitation"
+          : row.condition === "storm"
+            ? "Thunderstorm"
+            : row.condition) +
       " · " +
       row.probability +
       "% precipitation chance. Hour ending at this time · " +
@@ -139,7 +147,9 @@ export function Ask({
   const detail = card && lookup(data, query, card.key, inches);
   return (
     <details className="ask">
-      <summary>Ask Mausam · {data.place_id.toUpperCase()}</summary>
+      <summary>
+        {t("Ask Mausam")} · {data.place_id.toUpperCase()}
+      </summary>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -147,7 +157,7 @@ export function Ask({
         }}
       >
         <label>
-          Ask about this forecast
+          {t("Ask about this forecast")}
           <input
             maxLength={180}
             value={query}
@@ -155,13 +165,15 @@ export function Ask({
               set(e.target.value);
               select(undefined);
             }}
-            placeholder="Any dry gaps?"
+            placeholder={t("Any dry gaps?")}
           />
         </label>
-        <button type="submit">Ask</button>
+        <button type="submit">{t("Ask")}</button>
       </form>
       <div className="modes">
         {[
+          ["compare", "Compare departures"],
+          ["trip", "Trip layers"],
           ["timing", "Timing windows"],
           ["visibility", "Fog & visibility"],
           ["air", "Air quality"],
@@ -190,7 +202,9 @@ export function Ask({
                 </p>
               ) : (
                 <>
-                  <strong>{t(card.title)}</strong>
+                  <strong>
+                    {t(inches ? card.imperial_title : card.title)}
+                  </strong>
                   {(inches ? card.imperial : card.lines).map((line, i) => (
                     <p key={i}>{t(line)}</p>
                   ))}
@@ -200,16 +214,15 @@ export function Ask({
             </>
           ) : (
             <p>
-              Outside this forecast. Choose a topic for{" "}
-              {data.place_id.toUpperCase()}. Use official sources for travel
-              status or warnings.
+              {t("Outside this forecast")} ·{data.place_id.toUpperCase()}.{" "}
+              {t("Check official sources.")}
             </p>
           ))}
       </div>
       <small>
-        On-device topic matching ·{" "}
-        {data.demo ? "Fictional demo" : "Model estimate"} · Questions stay in
-        this tab.
+        {t("On-device topic matching")} ·{" "}
+        {t(data.demo ? "Fictional demo" : "Model estimate")} ·{" "}
+        {t("Questions stay in this tab.")}
       </small>
     </details>
   );

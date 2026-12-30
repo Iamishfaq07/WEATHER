@@ -33,6 +33,7 @@ struct Provider: TimelineProvider {
 
 struct HourBand: View {
     let hours: [ForecastCard.Hour]
+    let card: ForecastCard
     var body: some View {
         Canvas { context, size in
             let values = hours.map { CGFloat($0.degrees ?? 0) }
@@ -52,9 +53,16 @@ struct HourBand: View {
             }
             context.stroke(path, with: .foreground, lineWidth: 2)
         }
-        .accessibilityLabel("Temperature trend and precipitation bars. " + hours.map {
-            "\($0.time) \($0.temperature), \($0.amount.map { String($0) } ?? "unknown") mm"
-        }.joined(separator: ". "))
+        .accessibilityLabel(summary)
+    }
+
+    private var summary: String {
+        let heading = card.word("temperature") + " · " + (card.unit ?? "°C") + " · " + card.word("precipitation")
+        let values = hours.map { hour in
+            let amount = hour.amount.map { String(format: "%.2f", $0) } ?? "–"
+            return "\(hour.time) \(hour.temperature), \(amount) \(card.rainUnit)"
+        }
+        return ([heading] + values).joined(separator: ". ")
     }
 }
 
@@ -65,61 +73,69 @@ struct ForecastView: View {
     @ViewBuilder private var content: some View {
         if let c = entry.card, c.current(at: entry.date) {
             let stale = entry.date.timeIntervalSince1970 - (c.retrieved ?? c.start) >= 1800
-            let source = c.demo ? "Fictional" : (stale ? "Stale · Open-Meteo" : "Open-Meteo estimate")
+            let source = (stale && !c.demo ? c.word("Stale") + " · " : "") + c.attribution
             let temp = c.temperature + (c.unit?.last.map { String($0) } ?? "")
             let label = "\(source) · \(c.stamp)"
-            let air = c.aqi.map { "US AQI \($0) · \(c.airSource ?? "")" } ?? "Air unavailable"
-            switch family {
-            case .accessoryCircular:
-                ZStack {
-                    Circle().stroke(.secondary, lineWidth: 2)
-                    if let index = c.aqi {
-                        Circle().trim(from: 0, to: min(1, CGFloat(index)/300))
-                            .stroke(style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
+            let air = c.aqi.map { "US AQI \($0) · \(c.airSource ?? "")" } ?? c.word("Air unavailable")
+            if c.demo && (family == .accessoryInline || family == .accessoryCircular) {
+                Text(c.attribution).font(.headline)
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    if c.demo { Text(c.attribution).font(.headline.bold()) }
+                    if c.preview == true { Text(c.word("Review")).font(.caption) }
+                    switch family {
+                    case .accessoryCircular:
+                        ZStack {
+                            Circle().stroke(.secondary, lineWidth: 2)
+                            if let index = c.aqi {
+                                Circle().trim(from: 0, to: min(1, CGFloat(index)/300))
+                                    .stroke(style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                    .rotationEffect(.degrees(-90))
+                            }
+                            VStack(spacing: 0) {
+                                Image(systemName: c.icon).font(.caption2)
+                                Text(temp).font(.caption.bold())
+                                Text(c.aqi.map { "US \($0)" } ?? "–").font(.caption2)
+                            }
+                        }.accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(c.city) \(temp) \(c.condition). \(air). \(label)")
+                    case .accessoryInline:
+                        Text("\(source) · \(c.city) \(temp) · \(c.stamp)")
+                    case .accessoryRectangular:
+                        VStack(alignment: .leading, spacing: 1) {
+                            Label("\(c.city) \(temp)", systemImage: c.icon).bold()
+                            Text(c.window ?? c.condition).font(.caption2).lineLimit(1)
+                            HourBand(hours: Array(c.hours.prefix(12)),card:c).frame(height: 12)
+                            Text(label).font(.caption2).lineLimit(1)
+                        }
+                    #if os(iOS)
+                    case .systemLarge:
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label(c.city, systemImage: c.icon).font(.title2)
+                            Text("\(temp) · \(c.condition)").font(.title.bold())
+                            Text(c.window ?? c.summary)
+                            HourBand(hours: c.hours,card:c)
+                            Text("\(c.hours.count) h · \(c.word("temperature")) \(c.unit ?? "") / \(c.word("precipitation")) \(c.rainUnit)").font(.caption)
+                            Text(air).font(.caption)
+                            Text(label).font(.caption2)
+                        }
+                    case .systemSmall, .systemMedium:
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Label(c.city, systemImage: c.icon).bold()
+                                Text(temp).font(.largeTitle)
+                                Text(c.condition).font(.caption)
+                                Text(c.range).font(.caption)
+                                Text(label).font(.caption2)
+                            }
+                            if family == .systemMedium {
+                                HourBand(hours: Array(c.hours.prefix(12)),card:c)
+                            }
+                        }
+                    #endif
+                    default: Text(label)
                     }
-                    VStack(spacing: 0) {
-                        Image(systemName: c.icon).font(.caption2)
-                        Text(temp).font(.caption.bold())
-                        Text(c.demo ? "Demo" : c.aqi.map { "US \($0)" } ?? "–").font(.system(size: 9))
-                    }
-                }.accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(c.city) \(temp) \(c.condition). \(air). \(label)")
-            case .accessoryInline:
-                Text("\(source) · \(c.city) \(temp) · \(c.stamp)")
-            case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 1) {
-                    Label("\(c.city) \(temp)", systemImage: c.icon).bold()
-                    Text(c.window ?? c.condition).font(.caption2).lineLimit(1)
-                    HourBand(hours: Array(c.hours.prefix(12))).frame(height: 12)
-                    Text(label).font(.caption2).lineLimit(1)
                 }
-            #if os(iOS)
-            case .systemLarge:
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(c.city, systemImage: c.icon).font(.title2)
-                    Text("\(temp) · \(c.condition)").font(.title.bold())
-                    Text(c.window ?? c.summary)
-                    HourBand(hours: c.hours)
-                    Text("\(c.hours.count) h · temperature \(c.unit ?? "") / precipitation mm").font(.caption)
-                    Text(air).font(.caption)
-                    Text(label).font(.caption2)
-                }
-            case .systemSmall, .systemMedium:
-                HStack {
-                    VStack(alignment: .leading) {
-                        Label(c.city, systemImage: c.icon).bold()
-                        Text(temp).font(.system(size: 36, weight: .light))
-                        Text(c.condition).font(.caption)
-                        Text(c.range).font(.caption)
-                        Text(label).font(.caption2)
-                    }
-                    if family == .systemMedium {
-                        HourBand(hours: Array(c.hours.prefix(12)))
-                    }
-                }
-            #endif
-            default: Text(label)
             }
         } else {
             if let card = entry.card {
@@ -127,9 +143,9 @@ struct ForecastView: View {
                     Text(card.age(at: entry.date)).bold()
                     if family != .accessoryCircular && family != .accessoryInline {
                         Text(card.city + " · " + card.stamp).font(.caption2)
-                        Text("Open Mausam JK").font(.caption2)
+                        Text(card.staleWindow(at: entry.date) ?? card.word("Open Mausam JK")).font(.caption2)
                     }
-                }.accessibilityLabel(card.city + ". " + card.age(at: entry.date) + ". Open Mausam JK to refresh.")
+                }.accessibilityLabel(card.city + ". " + card.age(at: entry.date) + ". " + (card.staleWindow(at: entry.date) ?? card.word("Open Mausam JK")))
             } else {
                 Label("Open Mausam JK", systemImage: "cloud")
             }
@@ -138,9 +154,9 @@ struct ForecastView: View {
 
     var body: some View {
         if #available(iOS 17, watchOS 10, *) {
-            content.minimumScaleFactor(0.65).containerBackground(for: .widget) { background }
+            content.containerBackground(for: .widget) { background }
         } else {
-            content.minimumScaleFactor(0.65).padding(10).background(background)
+            content.padding(10).background(background)
         }
     }
 

@@ -437,6 +437,10 @@
             "type": "string",
             "title": "Title"
           },
+          "imperial_title": {
+            "type": "string",
+            "title": "Imperial Title"
+          },
           "lines": {
             "items": {
               "type": "string"
@@ -472,12 +476,35 @@
               }
             ],
             "title": "Level"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "light_alert_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Alert At"
           }
         },
         "type": "object",
         "required": [
           "key",
           "title",
+          "imperial_title",
           "lines",
           "imperial",
           "source",
@@ -616,6 +643,22 @@
       },
       "Coverage": {
         "properties": {
+          "healthy": {
+            "type": "boolean",
+            "title": "Healthy"
+          },
+          "heartbeat": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heartbeat"
+          },
           "checked_at": {
             "type": "string",
             "format": "date-time",
@@ -634,6 +677,8 @@
         },
         "type": "object",
         "required": [
+          "healthy",
+          "heartbeat",
           "checked_at",
           "places",
           "radar"
@@ -682,6 +727,18 @@
       },
       "Decisions": {
         "properties": {
+          "expected_places": {
+            "type": "integer",
+            "const": 8,
+            "title": "Expected Places",
+            "default": 8
+          },
+          "present_places": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Present Places"
+          },
           "windows": {
             "items": {
               "$ref": "#/components/schemas/Window"
@@ -764,6 +821,7 @@
         },
         "type": "object",
         "required": [
+          "present_places",
           "windows",
           "visibility_m",
           "air_episode",
@@ -1311,6 +1369,12 @@
             "minimum": 0.0,
             "title": "Cloud Cover"
           },
+          "humidity": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Humidity"
+          },
           "freezing_level_m": {
             "anyOf": [
               {
@@ -1362,6 +1426,7 @@
           "precipitation_mm",
           "snowfall_cm",
           "cloud_cover",
+          "humidity",
           "visibility_m",
           "wind_kmh",
           "time",
@@ -1375,6 +1440,19 @@
       },
       "PointHour": {
         "properties": {
+          "humidity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity"
+          },
           "time": {
             "type": "string",
             "format": "date-time",
@@ -1417,6 +1495,24 @@
       },
       "Radar": {
         "properties": {
+          "tiles_available": {
+            "type": "boolean",
+            "title": "Tiles Available",
+            "default": false
+          },
+          "tile_times": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Tile Times"
+          },
+          "latest_frame_age_seconds": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Latest Frame Age Seconds",
+            "default": 0
+          },
           "kind": {
             "type": "string",
             "const": "radar_observation",
@@ -1576,6 +1672,30 @@
               }
             ],
             "title": "Previous24"
+          },
+          "previous_onset": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Onset"
+          },
+          "previous_issue": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Issue"
           },
           "previous7": {
             "anyOf": [

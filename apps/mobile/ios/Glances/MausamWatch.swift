@@ -40,18 +40,20 @@ struct MausamWatch: App {
                 if let c = receiver.card, c.current(at: time.date) {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 5) {
+                            if c.demo { Text(c.attribution).font(.headline.bold()) }
+                            if c.preview == true { Text(c.word("Review")).font(.caption) }
                             Text(c.city).font(.headline).foregroundStyle(.primary)
                             HStack {
-                                Text(c.temperature + (c.unit?.last.map { String($0) } ?? "")).font(.system(size: 47, weight: .light))
+                                Text(c.temperature + (c.unit?.last.map { String($0) } ?? "")).font(.largeTitle)
                                 Spacer()
                                 Image(systemName: c.icon).font(.title).symbolRenderingMode(.monochrome)
                             }
                             Text(c.condition).bold()
                             Text(c.range).font(.caption)
-                            Text("\(c.demo ? "Fictional" : "Open-Meteo estimate") · \(c.stamp)")
+                            Text("\(c.attribution) · \(c.stamp)")
                                 .font(.caption2).foregroundStyle(.primary)
                             if !c.demo, let received = c.retrieved, time.date.timeIntervalSince1970 - received >= 1800 {
-                                Text("Stale · check phone").font(.caption2)
+                                Text(c.word("Stale") + " · " + c.word("Open Mausam JK")).font(.caption2)
                             }
                             if let index = c.aqi {
                                 Text("US AQI \(index) · \(c.airSource ?? "")").font(.caption2)
@@ -70,13 +72,15 @@ struct MausamWatch: App {
                                 }.font(.caption)
                             }
                         }
-                    }.background(LinearGradient(colors: [.blue.opacity(0.35), .black],
+                    }.background(LinearGradient(colors: [.white.opacity(0.07), .black],
                                                 startPoint: .top, endPoint: .bottom).ignoresSafeArea())
                 } else {
                     VStack {
                         Image(systemName: "iphone.and.arrow.forward").foregroundStyle(.primary)
-                        Text(receiver.card == nil ? "Waiting for forecast" : "Forecast expired").bold()
-                        Text("Open Mausam JK on your iPhone to sync.").font(.caption)
+                        if let c = receiver.card {
+                            Text(c.age(at: time.date)).bold()
+                            Text(c.staleWindow(at: time.date) ?? c.word("Open Mausam JK")).font(.caption)
+                        } else { Text("Waiting for forecast") }
                     }.multilineTextAlignment(.center)
                 }
             }

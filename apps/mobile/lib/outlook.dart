@@ -3,6 +3,8 @@ import 'language.dart';
 
 enum Topic {
   overview('The next 24 hours'),
+  compare('Compare departures'),
+  trip('Trip layers'),
   air('Air quality'),
   timing('Timing windows'),
   precipitation('Rain & snow'),
@@ -220,6 +222,43 @@ class Outlook {
   }
 
   String describe(Topic topic, {Hour? at}) {
+    if (language.value != 0) {
+      final review = tr('Review');
+      if (data.expired) return '${tr("Expired estimate")} · $review';
+      final name = switch (topic) {
+        Topic.precipitation || Topic.dryWindow => 'timing',
+        _ => topic.name,
+      };
+      final card = data.cards.where((e) => e['key'] == name).firstOrNull;
+      final us = temp(0) == '32°';
+      final source =
+          card?['source'] ??
+          '${data.city} · ${data.demo ? "Fictional demo" : "Open-Meteo estimate"} · ${date(data.asOf)} ${clock(data.asOf)} · valid to ${clock(data.expires)}';
+      String answer;
+      if (topic == Topic.unsupported) {
+        answer = 'Outside this forecast';
+      } else if (at != null) {
+        answer = topic == Topic.precipitation
+            ? _describe(Topic.timing, at: at)
+            : _describe(topic, at: at);
+      } else if (card != null) {
+        answer = [
+          card[us ? 'imperial_title' : 'title'],
+          ...card[us ? 'imperial' : 'lines'],
+        ].join('\n');
+      } else {
+        answer = switch (topic) {
+          Topic.sunlight => 'UV · ${data.uv}',
+          Topic.wind =>
+            'Wind · ${us ? '${(data.wind / 1.609344).toStringAsFixed(1)} mph' : '${data.wind} km/h'} · ${data.direction}',
+          Topic.changes => 'Model revisions · ${data.changes.length}',
+          Topic.temperature || Topic.overview =>
+            '${hours.first.sky.label} · ${temp(hours.first.temperature)} · ${temp(low.temperature)}–${temp(high.temperature)} °${us ? "F" : "C"}',
+          _ => 'Outside this forecast',
+        };
+      }
+      return '${tr(answer)}\n${tr(source)}\n$review';
+    }
     if (data.expired) {
       return 'This estimate has expired. Refresh the forecast to ask about the next 24 hours.';
     }
@@ -233,6 +272,8 @@ class Outlook {
 
   String _describe(Topic topic, {Hour? at}) {
     const cardTopics = {
+      Topic.compare,
+      Topic.trip,
       Topic.air,
       Topic.timing,
       Topic.visibility,
@@ -259,7 +300,7 @@ class Outlook {
           }
         }
         if (topic == Topic.visibility && at.visibilityM != null) {
-          return '$stamp · ${at.visibilityM} m visibility. Fog and travel status are unconfirmed. Check official updates.\n$citation';
+          return '$stamp · ${temp(0) == '32°' ? '${(at.visibilityM! / 1609.344).toStringAsFixed(2)} mi' : '${at.visibilityM} m'} visibility. Fog and travel status are unconfirmed. Check official updates.\n$citation';
         }
         if (topic == Topic.timing &&
             at.precipitation != null &&
@@ -286,6 +327,8 @@ class Outlook {
       return '${date(at.time)} at ${clock(at.time)} · ${at.sky.describe(at.night)}, ${temp(at.temperature)}. ${at.probability == null ? "Hourly precipitation probability is unavailable." : "Precipitation chance is ${at.probability}%."}';
     }
     switch (topic) {
+      case Topic.compare:
+      case Topic.trip:
       case Topic.visibility:
       case Topic.snow24:
       case Topic.orchard:

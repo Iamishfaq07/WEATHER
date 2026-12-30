@@ -74,6 +74,8 @@ void main() {
         findsOneWidget,
       );
       await tap('Weather');
+      await tester.dragFrom(const Offset(10, 620), const Offset(0, -180));
+      await tester.pumpAndSettle();
       await tap('Now');
       expect(find.textContaining('Hourly demo forecast'), findsOneWidget);
       await tap('Done');
@@ -166,6 +168,8 @@ void main() {
     await start(t);
     Sky? shown() => t.widget<WeatherSky>(find.byType(WeatherSky)).hour?.sky;
     expect(shown(), Sky.partly);
+    await t.dragFrom(const Offset(10, 620), const Offset(0, -180));
+    await t.pumpAndSettle();
     await t.tap(find.text('Now'));
     await t.pumpAndSettle();
     final chart = t.getRect(find.byKey(const ValueKey('hour-chart')));

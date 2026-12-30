@@ -17,6 +17,21 @@ struct ForecastCard: Decodable {
     let aqi: Int?
     let airSource, window, unit: String?
     let retrieved: TimeInterval?
+    struct Window: Decodable {
+        let end: TimeInterval
+        let label: String
+    }
+    let words: [String:String]?
+    let windows: [Window]?
+    let preview: Bool?
+    let retrieval: String?
+    func word(_ key: String) -> String { words?[key] ?? key }
+    var attribution: String { word(demo ? "Fictional demo" : "Open-Meteo estimate") }
+    var rainUnit: String { unit == "°F" ? "in" : "mm" }
+    func staleWindow(at date: Date) -> String? {
+        guard !demo, date >= expiry, let next = windows?.first(where: { $0.end > date.timeIntervalSince1970 }) else { return nil }
+        return word("Stale") + " · " + attribution + " · " + word("retrieved") + " " + (retrieval ?? stamp) + " · " + next.label
+    }
     let demo: Bool
     let start, end: TimeInterval
     let hours: [Hour]
@@ -43,10 +58,10 @@ struct ForecastCard: Decodable {
     }
 
     func age(at date: Date) -> String {
-        let elapsed = Int(date.timeIntervalSince(expiry) / 3600)
-        if elapsed < 1 { return "Expired" }
-        if elapsed >= hours.count - 1 { return "Expired · refresh needed" }
-        return "Expired · \(elapsed) h ago"
+        let elapsed = Int((date.timeIntervalSince1970 - (retrieved ?? start)) / 3600)
+        if elapsed < 1 { return word("Expired") }
+        if elapsed >= hours.count - 1 { return word("Expired") + " · " + word("refresh needed") }
+        return word("Expired") + " · \(elapsed) h " + word("ago")
     }
 
     static func read(_ data: Data?) -> ForecastCard? {

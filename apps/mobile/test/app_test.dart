@@ -168,6 +168,9 @@ void main() {
     await finger.up();
     expect(t.getRect(dial), rect);
     expect(t.widget<WeatherSky>(find.byType(WeatherSky)).hour?.time.hour, 18);
+    expect(find.text('1.6 mm · 40% chance'), findsOneWidget);
+    expect(find.text('92%'), findsWidgets);
+    expect(find.text('UV index'), findsNothing);
     await t.tap(find.text('Back to now'));
     await t.pumpAndSettle();
   });

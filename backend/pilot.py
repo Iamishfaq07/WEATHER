@@ -156,6 +156,17 @@ class Estimate(Amounts):
             )
             or self.valid_until != self.as_of + step
             or not self.as_of <= self.retrieved_at < self.valid_until
+            or any(
+                getattr(self, key) != getattr(self.hourly[0], key)
+                for key in (*Amounts.model_fields, "humidity", "visibility_m", "freezing_level_m")
+            )
+            or any(
+                day.start != self.as_of.astimezone(IST).replace(
+                    hour=0, minute=0, second=0, microsecond=0
+                ) + timedelta(days=i)
+                or day.low > day.high
+                for i, day in enumerate(self.daily)
+            )
             or self.hourly != self.travel_hours[:24]
             or any(
                 h.time != self.as_of + step * i for i, h in enumerate(self.travel_hours)
@@ -169,6 +180,10 @@ class Estimate(Amounts):
         air = self.air_quality
         if air and (
             air.valid_until != self.valid_until
+            or any(
+                getattr(air, key) != getattr(air.hourly[0], key)
+                for key in ("pm2_5", "pm10", "us_aqi", "european_aqi")
+            )
             or any(h.time != self.hourly[i].time for i, h in enumerate(air.hourly))
         ):
             raise ValueError("Air timeline differs from weather")

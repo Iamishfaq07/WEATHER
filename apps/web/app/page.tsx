@@ -29,7 +29,7 @@ import type { components } from "./api";
 import { labels, Sky } from "./Sky";
 import { Alerts } from "./Language";
 import { Atlas } from "./Atlas";
-import { Decisions, Pilot, Readings } from "./Decisions";
+import { Decisions, Pilot, Readings, WindowBand } from "./Decisions";
 import examples from "./demo.json";
 
 type Data = components["schemas"]["Snapshot"];
@@ -452,21 +452,12 @@ export default function Home() {
                   )}
                 </div>
               </div>
-              {step === 0 && (
-                <p className="timingHook">
-                  Fictional demo ·{" "}
-                  {
-                    data.cards?.find((c) => c.key === "timing")?.[
-                      fahrenheit ? "imperial_title" : "title"
-                    ]
-                  }
-                </p>
-              )}
               <div className="limits">
                 <ArrowUp />
                 {temp(today.high)} <ArrowDown />
                 {temp(today.low)}
               </div>
+              <WindowBand data={data} index={step} inches={fahrenheit} />
               {step > 0 ? (
                 <div className="metrics">
                   <button
@@ -531,7 +522,7 @@ export default function Home() {
                 selected={selected}
                 setSelected={setSelected}
               />
-              <Readings data={data} inches={fahrenheit} />
+              <Readings index={step} data={data} inches={fahrenheit} />
               <button className="pilotLink" onClick={() => setPilot(true)}>
                 Open private pilot · {cities[city]} →
               </button>

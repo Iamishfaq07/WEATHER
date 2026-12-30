@@ -221,6 +221,9 @@ def test_optional_air(sample, monkeypatch, problem):
             and aq["hourly"][-1]["pm10"] == 46
         )
         assert aq["label"] == "CAMS model estimate, not a CPCB station"
+        aq["pm2_5"] += 1
+        with pytest.raises(ValueError, match="Air timeline"):
+            pilot.Estimate.model_validate(result)
     else:
         assert aq is None
 
@@ -494,3 +497,23 @@ def test_air_and_tile_failures_are_negatively_cached(sample, monkeypatch):
             assert pilot.air_for(fake, model) is None
             assert pilot.cache_tiles(fake, pilot.STORE, manifest) == 0
     assert len(calls) == 2
+
+
+@pytest.mark.parametrize("field", ["rain_mm", "precipitation_mm", "cloud_cover", "snowfall_cm",
+                                    "humidity", "visibility_m", "freezing_level_m", "daily"])
+def test_reject_inconsistent_summary(sample, field):
+    raw = pilot.normalize("srinagar", sample, now).model_dump()
+    if field == "daily":
+        raw["daily"][1]["start"] += timedelta(hours=1)
+    else:
+        raw[field] = (raw[field] or 0) + 1
+    with pytest.raises(ValueError, match="timelines disagree"):
+        pilot.Estimate.model_validate(raw)
+
+
+def test_cloud_is_instantaneous_but_rain_is_hour_ending():
+    from backend.main import forecast
+
+    onset, following = forecast("srinagar", 2)[8:10]
+    assert onset.condition == "rain" and onset.cloud_cover == 92
+    assert onset.rain_mm == 0 and following.rain_mm == 1.6

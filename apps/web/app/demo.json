@@ -2602,13 +2602,13 @@
         "title": "Light outlook",
         "imperial_title": "Light outlook",
         "lines": [
-          "Sunrise \u00b7 Promising \u00b7 88/100 \u00b7 ~28 Mar 06:25 IST \u00b7 Golden 06:10\u201307:00 \u00b7 Blue 06:00\u201306:10",
-          "Sunset \u00b7 Poor \u00b7 34/100 \u00b7 ~27 Mar 18:45 IST \u00b7 Golden 18:15\u201319:00 \u00b7 Blue 19:00\u201319:10",
+          "Sunrise \u00b7 Promising \u00b7 96/100 \u00b7 ~28 Mar 06:25 IST \u00b7 Golden 06:10\u201307:00 \u00b7 Blue 06:00\u201306:10",
+          "Sunset \u00b7 Poor \u00b7 22/100 \u00b7 ~27 Mar 18:45 IST \u00b7 Golden 18:15\u201319:00 \u00b7 Blue 19:00\u201319:10",
           "Flat horizon \u00b7 approximate"
         ],
         "imperial": [
-          "Sunrise \u00b7 Promising \u00b7 88/100 \u00b7 ~28 Mar 06:25 IST \u00b7 Golden 06:10\u201307:00 \u00b7 Blue 06:00\u201306:10",
-          "Sunset \u00b7 Poor \u00b7 34/100 \u00b7 ~27 Mar 18:45 IST \u00b7 Golden 18:15\u201319:00 \u00b7 Blue 19:00\u201319:10",
+          "Sunrise \u00b7 Promising \u00b7 96/100 \u00b7 ~28 Mar 06:25 IST \u00b7 Golden 06:10\u201307:00 \u00b7 Blue 06:00\u201306:10",
+          "Sunset \u00b7 Poor \u00b7 22/100 \u00b7 ~27 Mar 18:45 IST \u00b7 Golden 18:15\u201319:00 \u00b7 Blue 19:00\u201319:10",
           "Flat horizon \u00b7 approximate"
         ],
         "source": "Srinagar \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
@@ -2769,35 +2769,35 @@
       },
       {
         "key": "sky",
-        "title": "Aasmaan \u00b7 27 Mar 21:00 IST",
-        "imperial_title": "Aasmaan \u00b7 27 Mar 21:00 IST",
+        "title": "Aasmaan \u00b7 28 Mar 00:00 IST",
+        "imperial_title": "Aasmaan \u00b7 28 Mar 00:00 IST",
         "lines": [
-          "74/100 \u00b7 Cloud 20% \u00b7 Moon ~67% \u00b7 10000 m visibility",
-          "27 Mar 19:00 IST \u00b7 35/100",
-          "27 Mar 20:00 IST \u00b7 35/100",
-          "27 Mar 21:00 IST \u00b7 74/100",
-          "27 Mar 22:00 IST \u00b7 74/100",
-          "27 Mar 23:00 IST \u00b7 74/100",
-          "28 Mar 00:00 IST \u00b7 73/100",
-          "28 Mar 01:00 IST \u00b7 73/100",
-          "28 Mar 02:00 IST \u00b7 73/100",
-          "28 Mar 03:00 IST \u00b7 73/100",
-          "28 Mar 04:00 IST \u00b7 73/100",
-          "28 Mar 05:00 IST \u00b7 73/100"
+          "81/100 \u00b7 Cloud 8% \u00b7 Moon ~68% \u00b7 10000 m visibility",
+          "27 Mar 19:00 IST \u00b7 27/100",
+          "27 Mar 20:00 IST \u00b7 36/100",
+          "27 Mar 21:00 IST \u00b7 36/100",
+          "27 Mar 22:00 IST \u00b7 66/100",
+          "27 Mar 23:00 IST \u00b7 66/100",
+          "28 Mar 00:00 IST \u00b7 81/100",
+          "28 Mar 01:00 IST \u00b7 81/100",
+          "28 Mar 02:00 IST \u00b7 81/100",
+          "28 Mar 03:00 IST \u00b7 81/100",
+          "28 Mar 04:00 IST \u00b7 81/100",
+          "28 Mar 05:00 IST \u00b7 81/100"
         ],
         "imperial": [
-          "74/100 \u00b7 Cloud 20% \u00b7 Moon ~67% \u00b7 32808 ft visibility",
-          "27 Mar 19:00 IST \u00b7 35/100",
-          "27 Mar 20:00 IST \u00b7 35/100",
-          "27 Mar 21:00 IST \u00b7 74/100",
-          "27 Mar 22:00 IST \u00b7 74/100",
-          "27 Mar 23:00 IST \u00b7 74/100",
-          "28 Mar 00:00 IST \u00b7 73/100",
-          "28 Mar 01:00 IST \u00b7 73/100",
-          "28 Mar 02:00 IST \u00b7 73/100",
-          "28 Mar 03:00 IST \u00b7 73/100",
-          "28 Mar 04:00 IST \u00b7 73/100",
-          "28 Mar 05:00 IST \u00b7 73/100"
+          "81/100 \u00b7 Cloud 8% \u00b7 Moon ~68% \u00b7 32808 ft visibility",
+          "27 Mar 19:00 IST \u00b7 27/100",
+          "27 Mar 20:00 IST \u00b7 36/100",
+          "27 Mar 21:00 IST \u00b7 36/100",
+          "27 Mar 22:00 IST \u00b7 66/100",
+          "27 Mar 23:00 IST \u00b7 66/100",
+          "28 Mar 00:00 IST \u00b7 81/100",
+          "28 Mar 01:00 IST \u00b7 81/100",
+          "28 Mar 02:00 IST \u00b7 81/100",
+          "28 Mar 03:00 IST \u00b7 81/100",
+          "28 Mar 04:00 IST \u00b7 81/100",
+          "28 Mar 05:00 IST \u00b7 81/100"
         ],
         "source": "Srinagar \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
         "audience": [
@@ -3071,7 +3071,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T04:30:00Z",
         "temperature": 18,
         "condition": "partly"
@@ -3082,7 +3082,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T05:30:00Z",
         "temperature": 19,
         "condition": "partly"
@@ -3093,7 +3093,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T06:30:00Z",
         "temperature": 20,
         "condition": "sunny"
@@ -3104,7 +3104,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T07:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -3115,7 +3115,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 350,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T08:30:00Z",
         "temperature": 22,
         "condition": "partly"
@@ -3126,7 +3126,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 350,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T09:30:00Z",
         "temperature": 21,
         "condition": "partly"
@@ -3137,7 +3137,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-27T10:30:00Z",
         "temperature": 20,
         "condition": "cloudy"
@@ -3148,7 +3148,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-27T11:30:00Z",
         "temperature": 18,
         "condition": "cloudy"
@@ -3159,7 +3159,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 92,
         "time": "2026-03-27T12:30:00Z",
         "temperature": 16,
         "condition": "rain"
@@ -3170,7 +3170,7 @@
         "precipitation_mm": 1.6,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 80,
+        "cloud_cover": 92,
         "time": "2026-03-27T13:30:00Z",
         "temperature": 15,
         "condition": "rain"
@@ -3181,7 +3181,7 @@
         "precipitation_mm": 1.6,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 80,
+        "cloud_cover": 78,
         "time": "2026-03-27T14:30:00Z",
         "temperature": 14,
         "condition": "cloudy"
@@ -3192,7 +3192,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-27T15:30:00Z",
         "temperature": 13,
         "condition": "cloudy"
@@ -3203,7 +3203,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T16:30:00Z",
         "temperature": 13,
         "condition": "partly"
@@ -3214,7 +3214,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T17:30:00Z",
         "temperature": 12,
         "condition": "partly"
@@ -3225,7 +3225,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T18:30:00Z",
         "temperature": 11,
         "condition": "sunny"
@@ -3236,7 +3236,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T19:30:00Z",
         "temperature": 11,
         "condition": "sunny"
@@ -3247,7 +3247,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T20:30:00Z",
         "temperature": 10,
         "condition": "sunny"
@@ -3258,7 +3258,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T21:30:00Z",
         "temperature": 10,
         "condition": "sunny"
@@ -3269,7 +3269,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T22:30:00Z",
         "temperature": 9,
         "condition": "sunny"
@@ -3280,7 +3280,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T23:30:00Z",
         "temperature": 9,
         "condition": "sunny"
@@ -3291,7 +3291,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T00:30:00Z",
         "temperature": 11,
         "condition": "partly"
@@ -3302,7 +3302,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T01:30:00Z",
         "temperature": 13,
         "condition": "partly"
@@ -3313,7 +3313,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T02:30:00Z",
         "temperature": 15,
         "condition": "partly"
@@ -3324,7 +3324,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T03:30:00Z",
         "temperature": 17,
         "condition": "partly"
@@ -3335,7 +3335,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T04:30:00Z",
         "temperature": 18,
         "condition": "partly"
@@ -3346,7 +3346,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T05:30:00Z",
         "temperature": 19,
         "condition": "partly"
@@ -3357,7 +3357,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T06:30:00Z",
         "temperature": 20,
         "condition": "sunny"
@@ -3368,7 +3368,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T07:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -3379,7 +3379,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 350,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T08:30:00Z",
         "temperature": 22,
         "condition": "partly"
@@ -3390,7 +3390,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 350,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T09:30:00Z",
         "temperature": 21,
         "condition": "partly"
@@ -3401,7 +3401,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-28T10:30:00Z",
         "temperature": 20,
         "condition": "cloudy"
@@ -3412,7 +3412,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-28T11:30:00Z",
         "temperature": 18,
         "condition": "cloudy"
@@ -3423,7 +3423,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 92,
         "time": "2026-03-28T12:30:00Z",
         "temperature": 16,
         "condition": "rain"
@@ -3434,7 +3434,7 @@
         "precipitation_mm": 1.6,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 80,
+        "cloud_cover": 92,
         "time": "2026-03-28T13:30:00Z",
         "temperature": 15,
         "condition": "rain"
@@ -3445,7 +3445,7 @@
         "precipitation_mm": 1.6,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 80,
+        "cloud_cover": 78,
         "time": "2026-03-28T14:30:00Z",
         "temperature": 14,
         "condition": "cloudy"
@@ -3456,7 +3456,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-28T15:30:00Z",
         "temperature": 13,
         "condition": "cloudy"
@@ -3467,7 +3467,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T16:30:00Z",
         "temperature": 13,
         "condition": "partly"
@@ -3478,7 +3478,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T17:30:00Z",
         "temperature": 12,
         "condition": "partly"
@@ -3489,7 +3489,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T18:30:00Z",
         "temperature": 11,
         "condition": "sunny"
@@ -3500,7 +3500,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T19:30:00Z",
         "temperature": 11,
         "condition": "sunny"
@@ -3511,7 +3511,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T20:30:00Z",
         "temperature": 10,
         "condition": "sunny"
@@ -3522,7 +3522,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T21:30:00Z",
         "temperature": 10,
         "condition": "sunny"
@@ -3533,7 +3533,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T22:30:00Z",
         "temperature": 9,
         "condition": "sunny"
@@ -3544,7 +3544,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T23:30:00Z",
         "temperature": 9,
         "condition": "sunny"
@@ -3555,7 +3555,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-29T00:30:00Z",
         "temperature": 11,
         "condition": "partly"
@@ -3566,7 +3566,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-29T01:30:00Z",
         "temperature": 13,
         "condition": "partly"
@@ -3577,7 +3577,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-29T02:30:00Z",
         "temperature": 15,
         "condition": "partly"
@@ -3588,7 +3588,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-29T03:30:00Z",
         "temperature": 17,
         "condition": "partly"
@@ -3609,7 +3609,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T04:30:00Z",
         "temperature": 18,
         "condition": "partly"
@@ -3620,7 +3620,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T05:30:00Z",
         "temperature": 19,
         "condition": "partly"
@@ -3631,7 +3631,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T06:30:00Z",
         "temperature": 20,
         "condition": "sunny"
@@ -3642,7 +3642,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T07:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -3653,7 +3653,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 350,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T08:30:00Z",
         "temperature": 22,
         "condition": "partly"
@@ -3664,7 +3664,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 350,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T09:30:00Z",
         "temperature": 21,
         "condition": "partly"
@@ -3675,7 +3675,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-27T10:30:00Z",
         "temperature": 20,
         "condition": "cloudy"
@@ -3686,7 +3686,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-27T11:30:00Z",
         "temperature": 18,
         "condition": "cloudy"
@@ -3697,7 +3697,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 92,
         "time": "2026-03-27T12:30:00Z",
         "temperature": 16,
         "condition": "rain"
@@ -3708,7 +3708,7 @@
         "precipitation_mm": 1.6,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 80,
+        "cloud_cover": 92,
         "time": "2026-03-27T13:30:00Z",
         "temperature": 15,
         "condition": "rain"
@@ -3719,7 +3719,7 @@
         "precipitation_mm": 1.6,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 80,
+        "cloud_cover": 78,
         "time": "2026-03-27T14:30:00Z",
         "temperature": 14,
         "condition": "cloudy"
@@ -3730,7 +3730,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-27T15:30:00Z",
         "temperature": 13,
         "condition": "cloudy"
@@ -3741,7 +3741,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T16:30:00Z",
         "temperature": 13,
         "condition": "partly"
@@ -3752,7 +3752,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T17:30:00Z",
         "temperature": 12,
         "condition": "partly"
@@ -3763,7 +3763,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T18:30:00Z",
         "temperature": 11,
         "condition": "sunny"
@@ -3774,7 +3774,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T19:30:00Z",
         "temperature": 11,
         "condition": "sunny"
@@ -3785,7 +3785,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T20:30:00Z",
         "temperature": 10,
         "condition": "sunny"
@@ -3796,7 +3796,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T21:30:00Z",
         "temperature": 10,
         "condition": "sunny"
@@ -3807,7 +3807,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T22:30:00Z",
         "temperature": 9,
         "condition": "sunny"
@@ -3818,7 +3818,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T23:30:00Z",
         "temperature": 9,
         "condition": "sunny"
@@ -3829,7 +3829,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T00:30:00Z",
         "temperature": 11,
         "condition": "partly"
@@ -3840,7 +3840,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T01:30:00Z",
         "temperature": 13,
         "condition": "partly"
@@ -3851,7 +3851,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T02:30:00Z",
         "temperature": 15,
         "condition": "partly"
@@ -3862,7 +3862,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 10000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T03:30:00Z",
         "temperature": 17,
         "condition": "partly"
@@ -6546,13 +6546,13 @@
         "title": "Light outlook",
         "imperial_title": "Light outlook",
         "lines": [
-          "Sunrise \u00b7 Promising \u00b7 88/100 \u00b7 ~28 Mar 06:25 IST \u00b7 Golden 06:10\u201307:00 \u00b7 Blue 06:00\u201306:10",
-          "Sunset \u00b7 Promising \u00b7 88/100 \u00b7 ~27 Mar 18:45 IST \u00b7 Golden 18:15\u201319:00 \u00b7 Blue 19:00\u201319:10",
+          "Sunrise \u00b7 Mixed \u00b7 76/100 \u00b7 ~28 Mar 06:25 IST \u00b7 Golden 06:10\u201307:00 \u00b7 Blue 06:00\u201306:10",
+          "Sunset \u00b7 Mixed \u00b7 50/100 \u00b7 ~27 Mar 18:45 IST \u00b7 Golden 18:15\u201319:00 \u00b7 Blue 19:00\u201319:10",
           "Flat horizon \u00b7 approximate"
         ],
         "imperial": [
-          "Sunrise \u00b7 Promising \u00b7 88/100 \u00b7 ~28 Mar 06:25 IST \u00b7 Golden 06:10\u201307:00 \u00b7 Blue 06:00\u201306:10",
-          "Sunset \u00b7 Promising \u00b7 88/100 \u00b7 ~27 Mar 18:45 IST \u00b7 Golden 18:15\u201319:00 \u00b7 Blue 19:00\u201319:10",
+          "Sunrise \u00b7 Mixed \u00b7 76/100 \u00b7 ~28 Mar 06:25 IST \u00b7 Golden 06:10\u201307:00 \u00b7 Blue 06:00\u201306:10",
+          "Sunset \u00b7 Mixed \u00b7 50/100 \u00b7 ~27 Mar 18:45 IST \u00b7 Golden 18:15\u201319:00 \u00b7 Blue 19:00\u201319:10",
           "Flat horizon \u00b7 approximate"
         ],
         "source": "Jammu \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
@@ -6561,7 +6561,7 @@
         ],
         "level": null,
         "answer": null,
-        "light_alert_at": "2026-03-27T18:45:00+05:30"
+        "light_alert_at": null
       },
       {
         "key": "school",
@@ -6733,35 +6733,35 @@
       },
       {
         "key": "sky",
-        "title": "Aasmaan \u00b7 27 Mar 19:00 IST",
-        "imperial_title": "Aasmaan \u00b7 27 Mar 19:00 IST",
+        "title": "Aasmaan \u00b7 27 Mar 22:00 IST",
+        "imperial_title": "Aasmaan \u00b7 27 Mar 22:00 IST",
         "lines": [
-          "74/100 \u00b7 Cloud 20% \u00b7 Moon ~66% \u00b7 12000 m visibility",
-          "27 Mar 19:00 IST \u00b7 74/100",
-          "27 Mar 20:00 IST \u00b7 74/100",
-          "27 Mar 21:00 IST \u00b7 74/100",
-          "27 Mar 22:00 IST \u00b7 74/100",
-          "27 Mar 23:00 IST \u00b7 74/100",
-          "28 Mar 00:00 IST \u00b7 73/100",
-          "28 Mar 01:00 IST \u00b7 73/100",
-          "28 Mar 02:00 IST \u00b7 73/100",
-          "28 Mar 03:00 IST \u00b7 73/100",
-          "28 Mar 04:00 IST \u00b7 73/100",
-          "28 Mar 05:00 IST \u00b7 73/100"
+          "81/100 \u00b7 Cloud 8% \u00b7 Moon ~67% \u00b7 12000 m visibility",
+          "27 Mar 19:00 IST \u00b7 36/100",
+          "27 Mar 20:00 IST \u00b7 66/100",
+          "27 Mar 21:00 IST \u00b7 66/100",
+          "27 Mar 22:00 IST \u00b7 81/100",
+          "27 Mar 23:00 IST \u00b7 81/100",
+          "28 Mar 00:00 IST \u00b7 81/100",
+          "28 Mar 01:00 IST \u00b7 81/100",
+          "28 Mar 02:00 IST \u00b7 81/100",
+          "28 Mar 03:00 IST \u00b7 81/100",
+          "28 Mar 04:00 IST \u00b7 81/100",
+          "28 Mar 05:00 IST \u00b7 81/100"
         ],
         "imperial": [
-          "74/100 \u00b7 Cloud 20% \u00b7 Moon ~66% \u00b7 39370 ft visibility",
-          "27 Mar 19:00 IST \u00b7 74/100",
-          "27 Mar 20:00 IST \u00b7 74/100",
-          "27 Mar 21:00 IST \u00b7 74/100",
-          "27 Mar 22:00 IST \u00b7 74/100",
-          "27 Mar 23:00 IST \u00b7 74/100",
-          "28 Mar 00:00 IST \u00b7 73/100",
-          "28 Mar 01:00 IST \u00b7 73/100",
-          "28 Mar 02:00 IST \u00b7 73/100",
-          "28 Mar 03:00 IST \u00b7 73/100",
-          "28 Mar 04:00 IST \u00b7 73/100",
-          "28 Mar 05:00 IST \u00b7 73/100"
+          "81/100 \u00b7 Cloud 8% \u00b7 Moon ~67% \u00b7 39370 ft visibility",
+          "27 Mar 19:00 IST \u00b7 36/100",
+          "27 Mar 20:00 IST \u00b7 66/100",
+          "27 Mar 21:00 IST \u00b7 66/100",
+          "27 Mar 22:00 IST \u00b7 81/100",
+          "27 Mar 23:00 IST \u00b7 81/100",
+          "28 Mar 00:00 IST \u00b7 81/100",
+          "28 Mar 01:00 IST \u00b7 81/100",
+          "28 Mar 02:00 IST \u00b7 81/100",
+          "28 Mar 03:00 IST \u00b7 81/100",
+          "28 Mar 04:00 IST \u00b7 81/100",
+          "28 Mar 05:00 IST \u00b7 81/100"
         ],
         "source": "Jammu \u00b7 Fictional demo \u00b7 27 Mar 10:00 IST \u00b7 valid to 27 Mar 11:00 IST",
         "audience": [
@@ -7035,7 +7035,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T04:30:00Z",
         "temperature": 27,
         "condition": "sunny"
@@ -7046,7 +7046,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T05:30:00Z",
         "temperature": 29,
         "condition": "sunny"
@@ -7057,7 +7057,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T06:30:00Z",
         "temperature": 30,
         "condition": "sunny"
@@ -7068,7 +7068,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T07:30:00Z",
         "temperature": 31,
         "condition": "sunny"
@@ -7079,7 +7079,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T08:30:00Z",
         "temperature": 32,
         "condition": "partly"
@@ -7090,7 +7090,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T09:30:00Z",
         "temperature": 32,
         "condition": "partly"
@@ -7101,7 +7101,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T10:30:00Z",
         "temperature": 31,
         "condition": "partly"
@@ -7112,7 +7112,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T11:30:00Z",
         "temperature": 29,
         "condition": "partly"
@@ -7123,7 +7123,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-27T12:30:00Z",
         "temperature": 27,
         "condition": "cloudy"
@@ -7134,7 +7134,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-27T13:30:00Z",
         "temperature": 26,
         "condition": "cloudy"
@@ -7145,7 +7145,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T14:30:00Z",
         "temperature": 25,
         "condition": "partly"
@@ -7156,7 +7156,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T15:30:00Z",
         "temperature": 24,
         "condition": "partly"
@@ -7167,7 +7167,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T16:30:00Z",
         "temperature": 23,
         "condition": "sunny"
@@ -7178,7 +7178,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T17:30:00Z",
         "temperature": 22,
         "condition": "sunny"
@@ -7189,7 +7189,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T18:30:00Z",
         "temperature": 22,
         "condition": "sunny"
@@ -7200,7 +7200,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T19:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -7211,7 +7211,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T20:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -7222,7 +7222,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T21:30:00Z",
         "temperature": 20,
         "condition": "sunny"
@@ -7233,7 +7233,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T22:30:00Z",
         "temperature": 19,
         "condition": "sunny"
@@ -7244,7 +7244,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T23:30:00Z",
         "temperature": 19,
         "condition": "sunny"
@@ -7255,7 +7255,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T00:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -7266,7 +7266,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T01:30:00Z",
         "temperature": 23,
         "condition": "sunny"
@@ -7277,7 +7277,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T02:30:00Z",
         "temperature": 25,
         "condition": "partly"
@@ -7288,7 +7288,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T03:30:00Z",
         "temperature": 27,
         "condition": "partly"
@@ -7299,7 +7299,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T04:30:00Z",
         "temperature": 27,
         "condition": "sunny"
@@ -7310,7 +7310,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T05:30:00Z",
         "temperature": 29,
         "condition": "sunny"
@@ -7321,7 +7321,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T06:30:00Z",
         "temperature": 30,
         "condition": "sunny"
@@ -7332,7 +7332,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T07:30:00Z",
         "temperature": 31,
         "condition": "sunny"
@@ -7343,7 +7343,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T08:30:00Z",
         "temperature": 32,
         "condition": "partly"
@@ -7354,7 +7354,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T09:30:00Z",
         "temperature": 32,
         "condition": "partly"
@@ -7365,7 +7365,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T10:30:00Z",
         "temperature": 31,
         "condition": "partly"
@@ -7376,7 +7376,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T11:30:00Z",
         "temperature": 29,
         "condition": "partly"
@@ -7387,7 +7387,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-28T12:30:00Z",
         "temperature": 27,
         "condition": "cloudy"
@@ -7398,7 +7398,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-28T13:30:00Z",
         "temperature": 26,
         "condition": "cloudy"
@@ -7409,7 +7409,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T14:30:00Z",
         "temperature": 25,
         "condition": "partly"
@@ -7420,7 +7420,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T15:30:00Z",
         "temperature": 24,
         "condition": "partly"
@@ -7431,7 +7431,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T16:30:00Z",
         "temperature": 23,
         "condition": "sunny"
@@ -7442,7 +7442,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T17:30:00Z",
         "temperature": 22,
         "condition": "sunny"
@@ -7453,7 +7453,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T18:30:00Z",
         "temperature": 22,
         "condition": "sunny"
@@ -7464,7 +7464,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T19:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -7475,7 +7475,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T20:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -7486,7 +7486,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T21:30:00Z",
         "temperature": 20,
         "condition": "sunny"
@@ -7497,7 +7497,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T22:30:00Z",
         "temperature": 19,
         "condition": "sunny"
@@ -7508,7 +7508,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T23:30:00Z",
         "temperature": 19,
         "condition": "sunny"
@@ -7519,7 +7519,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-29T00:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -7530,7 +7530,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-29T01:30:00Z",
         "temperature": 23,
         "condition": "sunny"
@@ -7541,7 +7541,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-29T02:30:00Z",
         "temperature": 25,
         "condition": "partly"
@@ -7552,7 +7552,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-29T03:30:00Z",
         "temperature": 27,
         "condition": "partly"
@@ -7573,7 +7573,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T04:30:00Z",
         "temperature": 27,
         "condition": "sunny"
@@ -7584,7 +7584,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T05:30:00Z",
         "temperature": 29,
         "condition": "sunny"
@@ -7595,7 +7595,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T06:30:00Z",
         "temperature": 30,
         "condition": "sunny"
@@ -7606,7 +7606,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T07:30:00Z",
         "temperature": 31,
         "condition": "sunny"
@@ -7617,7 +7617,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T08:30:00Z",
         "temperature": 32,
         "condition": "partly"
@@ -7628,7 +7628,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T09:30:00Z",
         "temperature": 32,
         "condition": "partly"
@@ -7639,7 +7639,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T10:30:00Z",
         "temperature": 31,
         "condition": "partly"
@@ -7650,7 +7650,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T11:30:00Z",
         "temperature": 29,
         "condition": "partly"
@@ -7661,7 +7661,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-27T12:30:00Z",
         "temperature": 27,
         "condition": "cloudy"
@@ -7672,7 +7672,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 78,
         "time": "2026-03-27T13:30:00Z",
         "temperature": 26,
         "condition": "cloudy"
@@ -7683,7 +7683,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T14:30:00Z",
         "temperature": 25,
         "condition": "partly"
@@ -7694,7 +7694,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-27T15:30:00Z",
         "temperature": 24,
         "condition": "partly"
@@ -7705,7 +7705,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T16:30:00Z",
         "temperature": 23,
         "condition": "sunny"
@@ -7716,7 +7716,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T17:30:00Z",
         "temperature": 22,
         "condition": "sunny"
@@ -7727,7 +7727,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T18:30:00Z",
         "temperature": 22,
         "condition": "sunny"
@@ -7738,7 +7738,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T19:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -7749,7 +7749,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T20:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -7760,7 +7760,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T21:30:00Z",
         "temperature": 20,
         "condition": "sunny"
@@ -7771,7 +7771,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T22:30:00Z",
         "temperature": 19,
         "condition": "sunny"
@@ -7782,7 +7782,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-27T23:30:00Z",
         "temperature": 19,
         "condition": "sunny"
@@ -7793,7 +7793,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T00:30:00Z",
         "temperature": 21,
         "condition": "sunny"
@@ -7804,7 +7804,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 8,
         "time": "2026-03-28T01:30:00Z",
         "temperature": 23,
         "condition": "sunny"
@@ -7815,7 +7815,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T02:30:00Z",
         "temperature": 25,
         "condition": "partly"
@@ -7826,7 +7826,7 @@
         "precipitation_mm": 0.0,
         "snowfall_cm": 0.0,
         "visibility_m": 12000,
-        "cloud_cover": 20,
+        "cloud_cover": 32,
         "time": "2026-03-28T03:30:00Z",
         "temperature": 27,
         "condition": "partly"

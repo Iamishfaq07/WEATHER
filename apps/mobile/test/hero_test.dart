@@ -43,7 +43,7 @@ void main() {
                 key: boundary,
                 child: SizedBox(
                   width: 390,
-                  height: 470,
+                  height: 540,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [

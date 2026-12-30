@@ -34,8 +34,140 @@ function brief(c: Card, data: Data, inches: boolean) {
   if (["cold", "wear", "snow24", "snow7", "freezing", "school"].includes(c.key))
     return (inches ? c.imperial : c.lines)[0];
 }
-export function Readings({ data, inches }: { data: Data; inches: boolean }) {
-  const h = data.travel_hours[0];
+export function WindowBand({
+  data,
+  index = 0,
+  inches,
+}: {
+  data: Data;
+  index?: number;
+  inches: boolean;
+}) {
+  const intervals = data.travel_hours.slice(1, 25);
+  if (intervals.length !== 24) return null;
+  const current = data.travel_hours[index],
+    next = intervals[index];
+  if (!current || !next) return null;
+  const wet = data.decisions.windows.find((w) => w.kind !== "dry");
+  const range = (start: string, end: string) => {
+    const timeZone = "Asia/Kolkata";
+    const weekday = (t: string) =>
+      new Date(t).toLocaleString("en-US", { timeZone, weekday: "short" });
+    // Node and WebKit/Chromium may emit different spaces in formatRange.
+    // Build one deterministic English label from the same IST hour parts.
+    const hour = (t: string) =>
+      Number(
+        new Date(t).toLocaleString("en-US", {
+          timeZone,
+          hour: "2-digit",
+          hourCycle: "h23",
+        }),
+      );
+    const a = hour(start),
+      b = hour(end);
+    const period = (h: number) => (h < 12 ? "AM" : "PM");
+    const sameDay = weekday(start) === weekday(end);
+    const prefix =
+      sameDay && weekday(start) === weekday(data.as_of)
+        ? ""
+        : weekday(start) + " ";
+    return (
+      prefix +
+      (a % 12 || 12) +
+      (sameDay && period(a) === period(b) ? "" : " " + period(a)) +
+      "–" +
+      (sameDay ? "" : weekday(end) + " ") +
+      (b % 12 || 12) +
+      " " +
+      period(b)
+    );
+  };
+  const quantity = (n: number, snow: boolean) =>
+    inches
+      ? (n / (snow ? 2.54 : 25.4)).toFixed(2) + " in"
+      : n + (snow ? " cm" : " mm");
+  let headline =
+    data.cards?.find((c) => c.key === "timing")?.[
+      inches ? "imperial_title" : "title"
+    ] ?? "Precipitation outlook";
+  let detail = "";
+  if (index) {
+    const snow = next.snowfall_cm > 0;
+    headline =
+      (snow
+        ? "Snow"
+        : next.rain_mm > 0 && next.precipitation_mm === next.rain_mm
+          ? "Rain"
+          : "Precipitation") +
+      " · " +
+      range(current.time, next.time);
+    detail =
+      quantity(snow ? next.snowfall_cm : next.precipitation_mm, snow) +
+      " · " +
+      next.probability +
+      "% chance";
+  } else if (
+    wet &&
+    !current.precipitation_mm &&
+    !current.snowfall_cm &&
+    !current.rain_mm &&
+    current.probability < 30 &&
+    !["rain", "drizzle", "storm", "freezing", "snow"].includes(
+      current.condition,
+    )
+  ) {
+    headline =
+      wet.kind[0].toUpperCase() +
+      wet.kind.slice(1) +
+      " expected · " +
+      range(wet.start, wet.end) +
+      (wet.continues ? " or later" : "");
+    detail =
+      quantity(wet.amount, wet.unit === "cm") +
+      " total · " +
+      wet.probability +
+      "% peak chance";
+  }
+  return (
+    <div className="timingHook" aria-live="polite">
+      <strong>{headline}</strong>
+      {detail && <span>{detail}</span>}
+      <div className="rainTrack" aria-hidden="true">
+        {intervals.map((h, i) => (
+          <i
+            key={h.time}
+            className={
+              index > 0 && i === index
+                ? "cursor"
+                : h.snowfall_cm
+                  ? "snow"
+                  : h.precipitation_mm
+                    ? "rain"
+                    : h.probability >= 30
+                      ? "possible"
+                      : ""
+            }
+          />
+        ))}
+      </div>
+      <small>
+        {data.demo ? "Fictional demo" : "Open-Meteo estimate"} · 24 h from{" "}
+        {ist(data.as_of)}
+      </small>
+    </div>
+  );
+}
+
+export function Readings({
+  data,
+  inches,
+  index = 0,
+}: {
+  data: Data;
+  inches: boolean;
+  index?: number;
+}) {
+  const h = data.travel_hours[index];
   if (!h) return null;
   const amount = (n: number, scale: number, unit: string) =>
     inches ? (n / scale).toFixed(2) + " in" : n + " " + unit;
@@ -45,12 +177,14 @@ export function Readings({ data, inches }: { data: Data; inches: boolean }) {
       "Visibility",
       inches
         ? (h.visibility_m / 1609.344).toFixed(2) + " mi"
-        : h.visibility_m / 1000 + " km",
+        : h.visibility_m < 1000
+          ? h.visibility_m + " m"
+          : h.visibility_m / 1000 + " km",
     ],
     ["Rain", amount(h.rain_mm, 25.4, "mm")],
     ["Snow", amount(h.snowfall_cm, 2.54, "cm")],
   ];
-  if (!data.demo)
+  if (!data.demo && index === 0)
     values.push(
       ["Humidity", data.humidity + "%"],
       [
@@ -566,14 +700,7 @@ function PilotCity({
       {model && now < Date.parse(model.valid_until) && (
         <section className="pilotHero">
           <strong>{temperature(model.hourly[0].temperature)}</strong>
-          <h2>
-            Open-Meteo · {ist(model.as_of)} ·{" "}
-            {
-              model.cards?.find((c) => c.key === "timing")?.[
-                inches ? "imperial_title" : "title"
-              ]
-            }
-          </h2>
+          <WindowBand data={model} inches={inches} />
           <p>
             Hour ending {ist(model.as_of)} · rain {amount(model.rain_mm)} · snow{" "}
             {amount(model.snowfall_cm, true)}

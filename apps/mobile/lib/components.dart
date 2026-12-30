@@ -140,11 +140,11 @@ class Panel extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors:
                     MediaQuery.platformBrightnessOf(context) == Brightness.light
-                    ? const [Color(0xee324763), Color(0xf121344f)]
+                    ? const [Color(0xf42b4660), Color(0xf11b314b)]
                     : const [
-                        Color(0xe5262c43),
-                        Color(0xe320273f),
-                        Color(0xeb171e32),
+                        Color(0xf125364f),
+                        Color(0xf01a2a43),
+                        Color(0xf1121c33),
                       ],
               ),
         border: Border.all(color: const Color(0x48ffffff), width: .75),

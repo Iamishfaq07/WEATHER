@@ -21,7 +21,7 @@ Find a dry gap in Srinagar, compare snow across the mountains or check the air i
 
 ## Will it rain before you get home?
 
-In the Srinagar demo, the previous forecast put rain at **8 PM**. The update brings it forward to **6 PM**. [Turn the dial](docs/ios/dial.gif) clockwise to **6 PM**. The sky fills with rain, the temperature falls to 16° and the point on the curve moves with you. Tap the temperature to open the detailed chart, or tap **Back to now** to return to the morning.
+In the Srinagar demo, the previous forecast put rain at **8 PM**. The update brings it forward to **6 PM**. [Turn the dial](docs/ios/dial.gif) clockwise to **6 PM**. The sky fills with rain and the temperature falls to 16°C. The strip shows **1.6 mm for 6–7 PM** and a **40% chance**. Conditions show the preceding hour, ending at 6 PM. Tap the temperature to open the detailed chart, or tap **Back to now** to return to the morning.
 
 <details><summary>Earlier design studies and <a href="docs/ios/sky.gif">weather motion preview</a></summary>
 <p align="center">

@@ -6,8 +6,7 @@ import 'package:flutter/gestures.dart';
 
 import 'components.dart';
 import 'weather.dart';
-import 'valley.dart';
-import 'language.dart';
+import 'window_strip.dart';
 
 // The first and last hours sit on either side of the opening at the bottom.
 const _start = 138 * math.pi / 180;
@@ -50,7 +49,9 @@ class SkyDial extends StatelessWidget {
     final index = preview == null ? 0 : math.max(0, hours.indexOf(preview!));
     final h = hours[index];
     final condition = h.sky.describe(h.night);
-    final day = data.days.first;
+    final day =
+        data.days.where((d) => d.date.day == h.time.day).firstOrNull ??
+        data.days.first;
     final selected = index != 0;
     final scale = MediaQuery.textScalerOf(context);
     final large = scale.scale(16) > 21;
@@ -326,27 +327,7 @@ class SkyDial extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (!selected && !data.expired && data.cards.isNotEmpty)
-                  LocalCards((context) {
-                    final card = data.cards.firstWhere(
-                      (c) => c['key'] == 'timing',
-                      orElse: () => data.cards.first,
-                    );
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
-                      child: Text(
-                        tr(
-                          temp(0) == '32°'
-                              ? card['imperial_title'] ?? card['title']
-                              : card['title'],
-                        ),
-                        textAlign: TextAlign.center,
-                        style: display.copyWith(fontSize: 17, height: 1.35),
-                      ),
-                    );
-                  }),
-                if (selected && [5, 6, 18, 19].contains(h.time.hour))
-                  Text(moment(h), style: const TextStyle(color: paper)),
+                WindowStrip(data, index, temp(0) == '32°', open),
                 if (large)
                   Padding(
                     padding: const EdgeInsets.only(top: 14),
@@ -384,7 +365,7 @@ class _DialPainter extends CustomPainter {
       bounds,
       Paint()
         ..shader = const RadialGradient(
-          colors: [Color(0x81101834), Color(0x86101834), Color(0x00101834)],
+          colors: [Color(0x98112845), Color(0xb0102038), Color(0x00101834)],
           stops: [0, .64, 1],
         ).createShader(bounds),
     );
@@ -397,7 +378,7 @@ class _DialPainter extends CustomPainter {
       _step * 23.8,
       false,
       pen
-        ..strokeWidth = .8
+        ..strokeWidth = 1.2
         ..color = const Color(0x58fff6e8),
     );
     for (final (i, h) in hours.indexed) {
@@ -423,6 +404,22 @@ class _DialPainter extends CustomPainter {
             ..strokeWidth = j == 0 ? 2.25 : 1.25,
         );
       }
+    }
+    // Each luminous segment spans the actual interval ending at its tick.
+    for (var i = 1; i < hours.length; i++) {
+      final h = hours[i];
+      if ((h.precipitation ?? 0) <= 0 && (h.snow ?? 0) <= 0) continue;
+      final track = Rect.fromCircle(center: Offset.zero, radius: radius - 9);
+      final color = (h.snow ?? 0) > 0 ? white : aqua;
+      canvas.drawArc(
+        track,
+        _start + (i - 1) * _step,
+        _step,
+        false,
+        pen
+          ..strokeWidth = 4
+          ..color = color,
+      );
     }
     final cursor = _at(index.toDouble(), radius + 2);
     canvas.drawCircle(

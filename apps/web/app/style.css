@@ -676,7 +676,7 @@ dialog .heading {
     box-shadow: inset 0 -86px 54px -38px #042143e8;
   }
   .hero .metrics {
-    margin-top: 100px;
+    margin-top: 16px;
   }
   .hero .estimate {
     background: #ffffffdb;
@@ -961,16 +961,36 @@ dialog .heading {
   margin-block: 8px;
 }
 .timingHook {
-  display: inline-block;
-  background: #122139e6;
+  display: grid;
+  gap: 5px;
+  max-width: 420px;
+  padding: 15px 18px;
+  border-radius: 20px;
+  margin: 16px 0;
   color: #fff5df;
-  font:
-    500 18px/1.35 Georgia,
-    serif;
-  padding: 8px 16px;
-  border-radius: 18px;
-  margin: 8px 0;
+  background: linear-gradient(115deg, #193951f7, #15223cf5);
+  border: 1px solid #87d9e447;
+  font: 14px/1.4 system-ui, sans-serif;
 }
+.timingHook strong, .pilotHero .timingHook strong {
+  font: 500 22px/1.2 Georgia, serif;
+  color: inherit;
+}
+.timingHook span { color: #9df6f5; }
+.timingHook small { color: #d4e6f5; font-size: 12px; }
+.rainTrack {
+  height: 20px;
+  display: flex;
+  align-items: end;
+  gap: 3px;
+}
+.rainTrack i { flex: 1; background: #8298b2; border-radius: 3px; height: 3px; }
+.rainTrack .possible { height: 7px; }
+.rainTrack .rain { height: 12px; background: #9df6f5; }
+.rainTrack .snow { height: 16px; background: white; }
+.rainTrack .cursor { height: 20px; background: #ffc079; }
+.hero:not(.compact) { box-shadow: inset 0 -120px 100px -55px #07182de0; }
+.hero .metrics { margin-top: 16px; }
 
 .pilotHero {
   background:

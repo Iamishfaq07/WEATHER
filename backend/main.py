@@ -137,7 +137,7 @@ def forecast(place: str, revision: int):
                 rain_mm=rain,
                 precipitation_mm=rain,
                 snowfall_cm=0,
-                cloud_cover=80 if rain else 20,
+                cloud_cover={"sunny": 8, "partly": 32, "cloudy": 78, "rain": 92}[condition],
                 visibility_m=350 if place == "srinagar" and i in (4, 5) else data["visibility"] * 1000,
                 time=NOW + timedelta(hours=i),
                 temperature=temp,

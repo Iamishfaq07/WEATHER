@@ -310,7 +310,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
 
   String get status {
     if (!pilot) {
-      return 'Fictional demo · ${date(data.asOf)} · ${hour(data.asOf)}';
+      return 'Fictional demo · ${date(data.asOf)} · ${hour(data.asOf)} IST';
     }
     if (pending.contains(id)) return 'Refreshing…';
     if (missing) return 'Open-Meteo estimate';
@@ -320,7 +320,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       'Open-Meteo estimate',
       data.expired
           ? '${date(data.asOf)}, ${hour(data.asOf)}'
-          : '${hour(data.asOf)} · ${data.age}',
+          : '${hour(data.asOf)} IST · ${data.age}',
     ].join(' · ');
   }
 
@@ -423,7 +423,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                           open: (i) =>
                               showHours(context, data, temp, i, choose),
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 12),
                         Dashboard(
                           key: ValueKey(data.id),
                           preview: preview,

@@ -18,80 +18,88 @@ class ForecastHeader extends StatelessWidget {
   final VoidCallback city, onStatus, more;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Row(
-        children: [
-          const SizedBox(width: 44),
-          Expanded(
-            child: Tap(
-              onTap: city,
-              label: 'Change location, $place',
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 4, bottom: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Tap(
+                onTap: city,
+                label: 'Change location, $place',
+                child: Row(
+                  children: [
+                    Flexible(
                       child: Text(
                         place,
                         style: display.copyWith(
-                          fontSize: 33,
+                          fontSize: 34,
                           letterSpacing: -.8,
-                          height: 1.12,
+                          height: 1.18,
                           shadows: shadow,
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    CupertinoIcons.chevron_down,
-                    size: 15,
-                    color: paper,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Tap(
-            label: 'More',
-            onTap: more,
-            child: const Icon(
-              CupertinoIcons.ellipsis_circle,
-              size: 25,
-              color: paper,
-            ),
-          ),
-        ],
-      ),
-      Tap(
-        onTap: onStatus,
-        label: refreshable
-            ? '$status. Refresh'
-            : '$status. About this forecast',
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                status,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  letterSpacing: .2,
-                  fontWeight: FontWeight.w500,
-                  shadows: shadow,
+                    const SizedBox(width: 10),
+                    const Icon(
+                      CupertinoIcons.chevron_down,
+                      size: 16,
+                      color: paper,
+                    ),
+                  ],
                 ),
               ),
             ),
-            if (refreshable) ...[
-              const SizedBox(width: 6),
-              const Icon(CupertinoIcons.refresh, size: 14, color: paper),
-            ],
+            Tap(
+              label: 'More',
+              onTap: more,
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0x50121c36),
+                  border: Border.all(color: const Color(0x66ffffff)),
+                ),
+                child: const Icon(
+                  CupertinoIcons.ellipsis,
+                  size: 23,
+                  color: paper,
+                ),
+              ),
+            ),
           ],
         ),
-      ),
-    ],
+        Tap(
+          onTap: onStatus,
+          label: refreshable
+              ? '$status. Refresh'
+              : '$status. About this forecast',
+          child: Row(
+            children: [
+              const Icon(CupertinoIcons.clock, size: 15, color: aqua),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  status,
+                  style: const TextStyle(
+                    color: white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    shadows: shadow,
+                  ),
+                ),
+              ),
+              if (refreshable) ...[
+                const SizedBox(width: 6),
+                const Icon(CupertinoIcons.refresh, size: 14, color: paper),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
   );
 }

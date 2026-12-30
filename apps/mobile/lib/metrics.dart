@@ -3,15 +3,20 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'components.dart';
 import 'weather.dart';
 
-/// Six readings in one panel. Temperature and feels-like stay on the dial.
+/// Never carry current-only readings forward into a preview.
 class Conditions extends StatelessWidget {
-  const Conditions(this.data, this.temp, {super.key});
+  const Conditions(this.data, this.temp, {super.key, this.preview});
   final Forecast data;
+  final Hour? preview;
   final String Function(int) temp;
   @override
   Widget build(BuildContext context) {
     final us = temp(0) == "32°";
-    final current = data.travel.firstOrNull ?? data.hours.first;
+    final current = preview ?? data.travel.firstOrNull ?? data.hours.first;
+    final liveHour = current.time == data.asOf;
+    final metres =
+        current.visibilityM ??
+        (liveHour ? (data.visibility * 1000).round() : null);
     final level = switch (data.uv) {
       <= 2 => 'Low',
       <= 5 => 'Moderate',
@@ -20,20 +25,30 @@ class Conditions extends StatelessWidget {
       _ => 'Extreme',
     };
     final cells = <(IconData, String, String)>[
-      (
-        CupertinoIcons.wind,
-        'Wind',
-        '${us ? '${(data.wind / 1.609344).toStringAsFixed(1)} mph' : '${data.wind} km/h'} from ${data.direction}',
-      ),
-      (CupertinoIcons.drop, 'Humidity', '${data.humidity}%'),
-      (CupertinoIcons.sun_max, 'UV index', '${data.uv} · $level'),
-      (
-        CupertinoIcons.eye,
-        'Visibility',
-        us
-            ? '${(data.visibility / 1.609344).toStringAsFixed(2)} mi'
-            : '${data.visibility} km',
-      ),
+      if (liveHour) ...[
+        (
+          CupertinoIcons.wind,
+          'Wind',
+          '${us ? '${(data.wind / 1.609344).toStringAsFixed(1)} mph' : '${data.wind} km/h'} from ${data.direction}',
+        ),
+        (CupertinoIcons.drop, 'Humidity', '${data.humidity}%'),
+        (CupertinoIcons.sun_max, 'UV index', '${data.uv} · $level'),
+      ] else if (current.probability != null)
+        (
+          CupertinoIcons.drop,
+          'Precipitation chance',
+          '${current.probability}%',
+        ),
+      if (metres != null)
+        (
+          CupertinoIcons.eye,
+          'Visibility',
+          us
+              ? '${(metres / 1609.344).toStringAsFixed(2)} mi'
+              : metres < 1000
+              ? "$metres m"
+              : "${metres / 1000} km",
+        ),
       if (current.clouds != null)
         (CupertinoIcons.cloud, 'Cloud cover', '${current.clouds}%'),
       if (current.rain != null && current.snow != null)
@@ -51,14 +66,22 @@ class Conditions extends StatelessWidget {
         builder: (context, c) {
           final wide =
               c.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 290;
-          final columns = wide ? 2 : 1;
+          final columns = wide && c.maxWidth >= 310 ? 2 : 1;
           Widget cell((IconData, String, String) item) => MergeSemantics(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Row(
                 children: [
-                  Icon(item.$1, size: 20, color: aqua),
-                  const SizedBox(width: 10),
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0x184fceea),
+                    ),
+                    child: Icon(item.$1, size: 17, color: aqua),
+                  ),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

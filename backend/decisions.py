@@ -37,7 +37,14 @@ class Window(BaseModel):
     continues: bool
 
 
+def exact(h):
+    c = getattr(h, 'temperature_c', None)
+    return h.temperature if c is None else c
+
+
 class PointHour(BaseModel):
+    temperature_c: float | None = None
+    wind_kmh: float | None = None
     humidity: int | None = Field(default=None, ge=0, le=100)
     time: datetime
     temperature: int = Field(ge=-90, le=65)
@@ -49,6 +56,8 @@ class PointHour(BaseModel):
 def point_hours(rows):
     return [
         PointHour(
+            temperature_c=getattr(h, "temperature_c", None),
+            wind_kmh=getattr(h, "wind_kmh", None),
             humidity=getattr(h, "humidity", None),
             time=h.time,
             temperature=h.temperature,
@@ -61,6 +70,7 @@ def point_hours(rows):
 
 
 class Site(BaseModel):
+    grid_point: tuple[float,float] | None = None
     # Include the endpoint so the final accumulation has a full 24-hour span.
     series: list[PointHour] | None = Field(default=None, min_length=25, max_length=25)
     latitude: float | None = None
@@ -204,8 +214,8 @@ def decisions(hours, sites, air=None, comparison=None):
         present_places=len({s.place for s in sites} - set(LEVELS[1:])),
         windows=timing(hours[1:25]),
         visibility_m=vis,
-        frost=any(h.temperature <= 0 for h in hours[:24]),
-        chill_hours=sum(h.temperature < 7 for h in hours[:24]),
+        frost=any(exact(h) <= 0 for h in hours[:24]),
+        chill_hours=sum(exact(h) < 7 for h in hours[:24]),
         storm_proxy=any(h.condition == "storm" for h in hours[:24]),
         winter=month_day >= "1221" or month_day <= "0129",
         air_episode=air.pm2_5 >= 35 if air else None,

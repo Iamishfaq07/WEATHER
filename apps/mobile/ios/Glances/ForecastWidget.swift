@@ -112,7 +112,7 @@ struct ForecastView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Label(c.city, systemImage: c.icon).font(.title2)
                             Text("\(temp) · \(c.condition)").font(.title.bold())
-                            Text(c.window ?? c.summary)
+                            Text(c.returnPlan ?? c.window ?? c.summary)
                             HourBand(hours: c.hours,card:c)
                             Text("\(c.hours.count) h · \(c.word("temperature")) \(c.unit ?? "") / \(c.word("precipitation")) \(c.rainUnit)").font(.caption)
                             Text(air).font(.caption)

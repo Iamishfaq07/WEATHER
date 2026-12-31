@@ -5,6 +5,42 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/pilot/snow/{day}.png": {
+      "get": {
+        "summary": "Snow Image",
+        "operationId": "snow_image_pilot_snow__day__png_get",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pilot/radar": {
       "get": {
         "summary": "Read Radar",
@@ -416,6 +452,60 @@
           "hourly"
         ],
         "title": "AirQuality"
+      },
+      "AirportReading": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "NOAA Aviation Weather Center \u00b7 METAR",
+            "title": "Source",
+            "default": "NOAA Aviation Weather Center \u00b7 METAR"
+          },
+          "kind": {
+            "type": "string",
+            "const": "observed",
+            "title": "Kind",
+            "default": "observed"
+          },
+          "station": {
+            "type": "string",
+            "enum": [
+              "VISR",
+              "VIJU"
+            ],
+            "title": "Station"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid Until"
+          },
+          "temperature_c": {
+            "type": "number",
+            "maximum": 60.0,
+            "minimum": -70.0,
+            "title": "Temperature C"
+          }
+        },
+        "type": "object",
+        "required": [
+          "station",
+          "recorded_at",
+          "retrieved_at",
+          "valid_until",
+          "temperature_c"
+        ],
+        "title": "AirportReading"
       },
       "Answer": {
         "properties": {
@@ -997,6 +1087,34 @@
         ],
         "title": "DemoAir"
       },
+      "Departure": {
+        "properties": {
+          "delay": {
+            "type": "integer",
+            "enum": [
+              2,
+              4,
+              6
+            ],
+            "title": "Delay"
+          },
+          "suggested": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "minItems": 24,
+            "title": "Suggested"
+          }
+        },
+        "type": "object",
+        "required": [
+          "delay",
+          "suggested"
+        ],
+        "title": "Departure"
+      },
       "Estimate": {
         "properties": {
           "rain_mm": {
@@ -1019,6 +1137,54 @@
             "maximum": 100.0,
             "minimum": 0.0,
             "title": "Cloud Cover"
+          },
+          "airport": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AirportReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snow_images": {
+            "items": {
+              "$ref": "#/components/schemas/SnowImage"
+            },
+            "type": "array",
+            "maxItems": 14,
+            "title": "Snow Images"
+          },
+          "field_guide": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldGuide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snow_scenarios": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SnowScenarios"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "freezing_level_m": {
             "anyOf": [
@@ -1230,6 +1396,61 @@
         ],
         "title": "Estimate"
       },
+      "FieldGuide": {
+        "properties": {
+          "departures": {
+            "items": {
+              "$ref": "#/components/schemas/Departure"
+            },
+            "type": "array",
+            "title": "Departures"
+          },
+          "morning": {
+            "items": {
+              "$ref": "#/components/schemas/Morning"
+            },
+            "type": "array",
+            "title": "Morning"
+          },
+          "freeze_hours": {
+            "type": "integer",
+            "title": "Freeze Hours"
+          },
+          "chill_hours": {
+            "type": "integer",
+            "title": "Chill Hours"
+          },
+          "coldest_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Coldest At"
+          },
+          "low_c": {
+            "type": "number",
+            "title": "Low C"
+          },
+          "stability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Stability"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "departures",
+          "morning",
+          "freeze_hours",
+          "chill_hours",
+          "coldest_at",
+          "low_c"
+        ],
+        "title": "FieldGuide"
+      },
       "Frame": {
         "properties": {
           "time": {
@@ -1322,6 +1543,25 @@
           "condition"
         ],
         "title": "Hour"
+      },
+      "Morning": {
+        "properties": {
+          "ridge_degrees": {
+            "type": "integer",
+            "title": "Ridge Degrees"
+          },
+          "light_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Light At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ridge_degrees",
+          "light_at"
+        ],
+        "title": "Morning"
       },
       "Notice": {
         "properties": {
@@ -1458,6 +1698,45 @@
             "minimum": 0.0,
             "title": "Cloud Cover"
           },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 65.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          },
+          "wind_from_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind From Deg"
+          },
+          "apparent_c": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": -120.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apparent C"
+          },
           "humidity": {
             "type": "integer",
             "maximum": 100.0,
@@ -1529,6 +1808,28 @@
       },
       "PointHour": {
         "properties": {
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          },
+          "wind_kmh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Kmh"
+          },
           "humidity": {
             "anyOf": [
               {
@@ -1699,6 +2000,40 @@
         ],
         "title": "Radar"
       },
+      "Recent": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "temperature_c": {
+            "type": "number",
+            "maximum": 65.0,
+            "minimum": -90.0,
+            "title": "Temperature C"
+          },
+          "apparent_c": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": -120.0,
+            "title": "Apparent C"
+          },
+          "interval_seconds": {
+            "type": "integer",
+            "const": 900,
+            "title": "Interval Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time",
+          "temperature_c",
+          "apparent_c",
+          "interval_seconds"
+        ],
+        "title": "Recent"
+      },
       "Report": {
         "properties": {
           "id": {
@@ -1730,6 +2065,27 @@
       },
       "Site": {
         "properties": {
+          "grid_point": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grid Point"
+          },
           "series": {
             "anyOf": [
               {
@@ -1877,6 +2233,16 @@
       },
       "Snapshot": {
         "properties": {
+          "field_guide": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldGuide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "demo": {
             "type": "boolean",
             "const": true,
@@ -2054,6 +2420,150 @@
           "reports"
         ],
         "title": "Snapshot"
+      },
+      "SnowImage": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "NASA GIBS \u00b7 MODIS Terra daily NDSI",
+            "title": "Source",
+            "default": "NASA GIBS \u00b7 MODIS Terra daily NDSI"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "retrieved_at"
+        ],
+        "title": "SnowImage"
+      },
+      "SnowScenarios": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "ECMWF IFS 0.25\u00b0 via Open-Meteo \u00b7 CC BY 4.0",
+            "title": "Source",
+            "default": "ECMWF IFS 0.25\u00b0 via Open-Meteo \u00b7 CC BY 4.0"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "complete": {
+            "type": "integer",
+            "maximum": 51.0,
+            "minimum": 46.0,
+            "title": "Complete"
+          },
+          "above_one_cm": {
+            "type": "integer",
+            "maximum": 51.0,
+            "minimum": 0.0,
+            "title": "Above One Cm"
+          },
+          "p10_cm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "P10 Cm"
+          },
+          "median_cm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Median Cm"
+          },
+          "p90_cm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "P90 Cm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "retrieved_at",
+          "start",
+          "end",
+          "complete",
+          "above_one_cm",
+          "p10_cm",
+          "median_cm",
+          "p90_cm"
+        ],
+        "title": "SnowScenarios"
+      },
+      "Stability": {
+        "properties": {
+          "first_issue": {
+            "type": "string",
+            "format": "date-time",
+            "title": "First Issue"
+          },
+          "last_issue": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Issue"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 2.0,
+            "title": "Count"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "minimum_mm": {
+            "type": "number",
+            "title": "Minimum Mm"
+          },
+          "maximum_mm": {
+            "type": "number",
+            "title": "Maximum Mm"
+          },
+          "wet_updates": {
+            "type": "integer",
+            "title": "Wet Updates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_issue",
+          "last_issue",
+          "count",
+          "start",
+          "end",
+          "minimum_mm",
+          "maximum_mm",
+          "wet_updates"
+        ],
+        "title": "Stability"
       },
       "ValidationError": {
         "properties": {

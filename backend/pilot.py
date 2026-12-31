@@ -9,7 +9,7 @@ import os
 import tempfile
 import time
 from contextlib import contextmanager
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -19,6 +19,23 @@ from pydantic import BaseModel, Field, model_validator
 
 from backend.cards import Card, cards
 from backend.decisions import PLACES, Decisions, decisions, score, site_summary
+from backend.evidence import (
+    AIRPORTS,
+    AirportReading,
+    SnowImage,
+    airport_refresh,
+    checked_image,
+    snow_images,
+)
+from backend.field import (
+    FieldGuide,
+    Recent,
+    SnowScenarios,
+    guide,
+    recent,
+    snow_scenarios,
+    track_updates,
+)
 from backend.products import (
     AIR,
     AIR_URL,
@@ -86,6 +103,9 @@ class Amounts(BaseModel):
 
 
 class PilotHour(Amounts):
+    temperature_c: float | None = Field(default=None, ge=-90, le=65)
+    wind_from_deg: float | None = Field(default=None, ge=0, le=360)
+    apparent_c: float | None = Field(default=None, ge=-120, le=100)
     humidity: int = Field(ge=0, le=100)
     freezing_level_m: int | None = None
     visibility_m: int
@@ -107,6 +127,11 @@ class PilotDay(Amounts):
 
 
 class Estimate(Amounts):
+    airport: AirportReading | None = None
+    snow_images: list[SnowImage] = Field(default_factory=list, max_length=14)
+    field_guide: FieldGuide | None = None
+    recent: Recent | None = None
+    snow_scenarios: SnowScenarios | None = None
     freezing_level_m: int | None = None
     air_quality: AirQuality | None = None
     visibility_m: int
@@ -158,12 +183,19 @@ class Estimate(Amounts):
             or not self.as_of <= self.retrieved_at < self.valid_until
             or any(
                 getattr(self, key) != getattr(self.hourly[0], key)
-                for key in (*Amounts.model_fields, "humidity", "visibility_m", "freezing_level_m")
+                for key in (
+                    *Amounts.model_fields,
+                    "humidity",
+                    "visibility_m",
+                    "freezing_level_m",
+                )
             )
             or any(
-                day.start != self.as_of.astimezone(IST).replace(
+                day.start
+                != self.as_of.astimezone(IST).replace(
                     hour=0, minute=0, second=0, microsecond=0
-                ) + timedelta(days=i)
+                )
+                + timedelta(days=i)
                 or day.low > day.high
                 for i, day in enumerate(self.daily)
             )
@@ -177,6 +209,41 @@ class Estimate(Amounts):
             )
         ):
             raise ValueError("Forecast timelines disagree")
+        if (
+            self.requested_point != POINTS[self.place_id]
+            or self.as_of.astimezone(IST).minute
+            or self.as_of.second
+            or self.as_of.microsecond
+            or any(
+                h.temperature_c is not None and h.temperature != round(h.temperature_c)
+                for h in self.travel_hours
+            )
+            or any(
+                h.condition != SKY.get(h.code) or not 0 <= h.probability <= 100
+                for h in self.travel_hours
+            )
+        ):
+            raise ValueError("Inconsistent hourly weather")
+        if (
+            self.airport
+            and self.airport.station != AIRPORTS.get(self.place_id, (None,))[0]
+        ):
+            raise ValueError("Wrong airport")
+        if (
+            self.recent
+            and not self.as_of
+            <= self.recent.time
+            <= self.retrieved_at
+            < self.recent.time + timedelta(minutes=15)
+        ):
+            raise ValueError("Unmatched recent sample")
+        if self.snow_scenarios and (
+            self.snow_scenarios.start != self.as_of
+            or not self.as_of - 6 * step
+            < self.snow_scenarios.retrieved_at
+            < self.valid_until
+        ):
+            raise ValueError("Unmatched ensemble")
         air = self.air_quality
         if air and (
             air.valid_until != self.valid_until
@@ -191,16 +258,16 @@ class Estimate(Amounts):
 
 
 def amounts(h, i):
-    return dict(
-        rain_mm=round(h["rain"][i], 1),
-        precipitation_mm=round(h["precipitation"][i], 1),
-        snowfall_cm=round(h["snowfall"][i], 1),
-        cloud_cover=round(h["cloud_cover"][i]),
-        visibility_m=round(h["visibility"][i]),
-        freezing_level_m=round(h["freezing_level_height"][i])
+    return {
+        "rain_mm": round(h["rain"][i], 1),
+        "precipitation_mm": round(h["precipitation"][i], 1),
+        "snowfall_cm": round(h["snowfall"][i], 1),
+        "cloud_cover": round(h["cloud_cover"][i]),
+        "visibility_m": round(h["visibility"][i]),
+        "freezing_level_m": round(h["freezing_level_height"][i])
         if "freezing_level_height" in h
         else None,
-    )
+    }
 
 
 def normalize(place: str, raw: dict, received: datetime) -> Estimate:
@@ -233,6 +300,9 @@ def decode(place, raw, received):
             wind_kmh=round(h["wind_speed_10m"][i], 1),
             time=(midnight + timedelta(hours=i)).astimezone(UTC),
             temperature=round(h["temperature_2m"][i]),
+            temperature_c=h["temperature_2m"][i],
+            apparent_c=h["apparent_temperature"][i],
+            wind_from_deg=h["wind_direction_10m"][i],
             code=h["weather_code"][i],
             condition=SKY[h["weather_code"][i]],
             night=not h["is_day"][i],
@@ -276,7 +346,7 @@ def decode(place, raw, received):
         humidity=round(h["relative_humidity_2m"][i]),
         feels=round(h["apparent_temperature"][i]),
         wind=round(h["wind_speed_10m"][i]),
-        direction="N NE E SE S SW W NW".split()[
+        direction=["N", "NE", "E", "SE", "S", "SW", "W", "NW"][
             int((h["wind_direction_10m"][i] + 22.5) // 45) % 8
         ],
         uv=round(h["uv_index"][i]),
@@ -284,6 +354,11 @@ def decode(place, raw, received):
     )
 
     model.cards = cards(model)
+    model.field_guide = guide(model)
+    try:
+        model.recent = recent(raw, received)
+    except ERRORS:
+        log("recent_unavailable", place=place)
     return model, hours
 
 
@@ -298,6 +373,21 @@ def save(key, text):
     with tempfile.NamedTemporaryFile("w", dir=STORE, delete=False) as f:
         f.write(text)
     os.replace(f.name, STORE / f"{key}.json")
+
+
+@router.get(
+    "/pilot/snow/{day}.png",
+    response_class=Response,
+    responses={200: {"content": {"image/png": {}}}},
+)
+def snow_image(day: date):
+    if not 1 <= (datetime.now(UTC).date() - day).days <= 90:
+        raise HTTPException(404, "Outside archive")
+    try:
+        image = checked_image((STORE / f"ndsi-{day}.png").read_bytes())
+    except (ValueError, OSError) as exc:
+        raise HTTPException(404, "Snow image unavailable") from exc
+    return Response(content=image, media_type="image/png")
 
 
 @router.get("/pilot/radar")
@@ -356,6 +446,10 @@ def read_weather(place: str, response: Response) -> Estimate:
             result.air_quality,
             result.decisions.comparison,
         )
+        if result.field_guide and result.field_guide != guide(
+            result, result.field_guide.stability
+        ):
+            raise ValueError("Planning contract mismatch")
         if result.decisions != derived or result.cards != cards(result):
             raise ValueError("Decision contract mismatch")
         response.headers["X-Forecast-Expired"] = str(
@@ -501,17 +595,17 @@ def air_for(client, estimate):
         raw = fetch(
             client,
             AIR_URL,
-            dict(
-                latitude=point[0],
-                longitude=point[1],
-                timezone="Asia/Kolkata",
-                hourly=",".join(AIR),
-                forecast_days=3,
-            ),
+            {
+                "latitude": point[0],
+                "longitude": point[1],
+                "timezone": "Asia/Kolkata",
+                "hourly": ",".join(AIR),
+                "forecast_days": 3,
+            },
         )
         received = datetime.now(UTC)
         product = air_quality(raw, received, point, estimate.as_of)
-        save(key, json.dumps(dict(received=received.isoformat(), data=raw)))
+        save(key, json.dumps({"received": received.isoformat(), "data": raw}))
         return product
     except ERRORS as exc:
         if STORE.exists():
@@ -535,31 +629,38 @@ def archive(m, rows):
             raise ValueError("Grid changed")
         past = [PilotHour.model_validate(h) for h in old["hours"]]
         leads, pairs = old["leads"], old["pairs"]
+        updates = old.get("updates", [])
     except ERRORS:
-        past, leads, pairs = [], {}, []
+        past, leads, pairs, updates = [], {}, [], []
+    try:
+        updates, stability = track_updates(m, rows, updates)
+    except ERRORS:
+        updates, stability = track_updates(m, rows, [])
+    m.field_guide = guide(m, stability)
     before = (
         [h for h in past if h.time > m.as_of] if past and past[0].time < m.as_of else []
     )
     prior = leads.pop(m.as_of.isoformat(), None)
     if prior:
         pairs.append(
-            dict(
-                error=abs(prior[0] - rows[0].temperature),
-                match=(prior[1] > 0) == (rows[0].snowfall_cm > 0),
-            )
+            {
+                "error": abs(prior[0] - rows[0].temperature),
+                "match": (prior[1] > 0) == (rows[0].snowfall_cm > 0),
+            }
         )
     leads[rows[6].time.isoformat()] = [rows[6].temperature, rows[6].snowfall_cm]
     leads = {k: v for k, v in leads.items() if datetime.fromisoformat(k) > m.as_of}
     save(
         key,
         json.dumps(
-            dict(
-                grid=m.grid_point,
-                height=m.elevation_m,
-                hours=[r.model_dump(mode="json") for r in rows],
-                leads=leads,
-                pairs=pairs[-168:],
-            )
+            {
+                "grid": m.grid_point,
+                "updates": updates,
+                "height": m.elevation_m,
+                "hours": [r.model_dump(mode="json") for r in rows],
+                "leads": leads,
+                "pairs": pairs[-168:],
+            }
         ),
     )
     result = score(pairs[-168:])
@@ -567,9 +668,51 @@ def archive(m, rows):
         result.earlier_snow_cm = prior[1]
         result.revised_snow_cm = rows[0].snowfall_cm
     site = site_summary(m.place_id, rows, m.retrieved_at, before)
-    if len(before)>=24 and all(a.time==b.time for a,b in zip(before[:24],rows[1:25])):
-        site.previous_issue=past[0].time
+    site.grid_point = m.grid_point
+    if len(before) >= 24 and all(
+        a.time == b.time for a, b in zip(before[:24], rows[1:25])
+    ):
+        site.previous_issue = past[0].time
     return site, result
+
+
+def ensemble_for(client, m):
+    if not enabled("ENSEMBLE", "0"):
+        return None
+    key = "ensemble-" + m.place_id
+    try:
+        existing = json.loads((STORE / (key + ".json")).read_text())
+        received = datetime.fromisoformat(existing["received"])
+        if timedelta() <= m.retrieved_at - received < timedelta(hours=6):
+            return snow_scenarios(
+                existing["data"], m.requested_point, m.as_of, received
+            )
+    except ERRORS:
+        pass
+    try:
+        lat, lon = m.requested_point
+        raw = fetch(
+            client,
+            "https://ensemble-api.open-meteo.com/v1/ensemble",
+            {
+                "latitude": lat,
+                "longitude": lon,
+                "elevation": m.elevation_m,
+                "timezone": "Asia/Kolkata",
+                "forecast_days": 3,
+                "hourly": "snowfall",
+                "models": "ecmwf_ifs025",
+            },
+        )
+        received = datetime.now(UTC)
+        if received >= m.valid_until:
+            return None
+        product = snow_scenarios(raw, m.requested_point, m.as_of, received)
+        save(key, json.dumps({"received": received.isoformat(), "data": raw}))
+        return product
+    except ERRORS as exc:
+        log("ensemble_unavailable", place=m.place_id, error=type(exc).__name__)
+        return None
 
 
 def refresh(*, radar_only=False):
@@ -587,15 +730,16 @@ def refresh(*, radar_only=False):
                 if not regional and place not in ("jammu", "srinagar"):
                     continue
                 today = datetime.now(IST).date()
-                params = dict(
-                    latitude=lat,
-                    longitude=lon,
-                    timezone="Asia/Kolkata",
-                    hourly=",".join(HOURLY | FREEZING),
-                    daily=",".join(DAILY),
-                    start_date=today.isoformat(),
-                    end_date=(today + timedelta(days=7)).isoformat(),
-                )
+                params = {
+                    "latitude": lat,
+                    "longitude": lon,
+                    "timezone": "Asia/Kolkata",
+                    "hourly": ",".join(HOURLY | FREEZING),
+                    "current": "temperature_2m,apparent_temperature",
+                    "daily": ",".join(DAILY),
+                    "start_date": today.isoformat(),
+                    "end_date": (today + timedelta(days=7)).isoformat(),
+                }
                 if place in ("gulmarg", "kongdoori", "apharwat"):
                     params["elevation"] = PLACES[place][2]
                 try:
@@ -603,6 +747,7 @@ def refresh(*, radar_only=False):
                 except httpx.HTTPStatusError as exc:
                     if exc.response.status_code != 400:
                         raise
+                    params.pop("current")
                     raw = fetch(client, URL, {**params, "hourly": ",".join(HOURLY)})
                 now = datetime.now(UTC)
                 if isinstance(raw, dict) and "freezing_level_height" in raw["hourly"]:
@@ -619,12 +764,18 @@ def refresh(*, radar_only=False):
                         log("freezing_unavailable", place=place)
                 model, rows = decode(place, raw, now)
                 model.air_quality = air_for(client, model)
+                model.snow_scenarios = ensemble_for(client, model)
                 site, comparison = archive(model, rows)
                 batch.append((model, rows, site, comparison))
                 log(
                     "weather",
                     place=place,
                     as_of=str(model.as_of),
+                    temperature_c=model.hourly[0].temperature_c,
+                    elevation_m=model.elevation_m,
+                    grid_point=model.grid_point,
+                    recent_c=model.recent.temperature_c if model.recent else None,
+                    freezing_level_m=model.freezing_level_m,
                     rain_mm=model.rain_mm,
                     snowfall_cm=model.snowfall_cm,
                     pm2_5=model.air_quality.pm2_5 if model.air_quality else None,
@@ -637,7 +788,25 @@ def refresh(*, radar_only=False):
                     error=type(exc).__name__,
                     reason=str(exc)[:180],
                 )
+        airports, images = {}, []
+        if batch and enabled("METAR", "0"):
+            try:
+                client.headers["User-Agent"] = (
+                    "MausamJK/1.0 (github.com/Iamishfaq07/WEATHER)"
+                )
+                airports = airport_refresh(client)
+                log("airport_comparison", places=list(airports))
+            except ERRORS as exc:
+                log("airport_unavailable", error=type(exc).__name__)
+        if batch and enabled("GIBS", "0"):
+            try:
+                images = snow_images(client, STORE, datetime.now(UTC).date())
+                log("satellite", days=len(images))
+            except ERRORS as exc:
+                log("satellite_unavailable", error=type(exc).__name__)
         for model, rows, _, comparison in batch:
+            model.airport = airports.get(model.place_id)
+            model.snow_images = images
             sites = [
                 site
                 for other, _, site, _ in batch
@@ -655,12 +824,18 @@ def refresh(*, radar_only=False):
                 save("radar", manifest.model_dump_json())
                 if enabled("TILES", "0") and not count:
                     failures += 1
-                log("radar", frames=len(manifest.frames), cached_tiles=count, tiles_available=manifest.tiles_available)
+                log(
+                    "radar",
+                    frames=len(manifest.frames),
+                    cached_tiles=count,
+                    tiles_available=manifest.tiles_available,
+                )
             except ERRORS as exc:
                 failures += 1
                 log("radar_retained", error=type(exc).__name__, reason=str(exc)[:180])
     save(
-        "health", json.dumps(dict(at=datetime.now(UTC).isoformat(), failures=failures))
+        "health",
+        json.dumps({"at": datetime.now(UTC).isoformat(), "failures": failures}),
     )
     return int(failures > 0)
 

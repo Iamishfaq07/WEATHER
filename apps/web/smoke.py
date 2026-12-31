@@ -12,6 +12,18 @@ with sync_playwright() as p:
     for width in [320, 390, 768, 1024, 1440]:
         page.set_viewport_size({'width': width, 'height': 840})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    guide = page.locator('.field')
+    guide.locator('summary').click()
+    expect(guide).to_contain_text('Wet on the way home')
+    expect(guide).to_contain_text('1.6 mm')
+    guide.get_by_role('button', name='By elevation').click()
+    expect(guide).to_contain_text('Apharwat')
+    expect(guide).to_contain_text('3.5 cm')
+    guide.get_by_role('button', name='Home').click()
+    expect(guide).to_contain_text('First sunlight')
+    guide.get_by_role('button',name='Readings').click()
+    expect(guide).to_contain_text('Fixed fictional example')
+    guide.locator('summary').click()
     planner = page.locator('.decisions')
     expect(page.locator(".readings")).to_contain_text("Cloud cover")
     expect(page.locator(".timingHook")).to_contain_text("3.2 mm total")
@@ -37,6 +49,7 @@ with sync_playwright() as p:
     expect(planner.locator('.ask')).to_contain_text('350')
     for question, answer in [
         ('PM2.5 at 2 PM?', 'PM₂.₅ 16 µg/m³'),
+        ('Leave at noon and return after 6 hours', '1.6 mm'),
         ('Rain at 6 PM?', 'rain · 40% precipitation chance'),
         ('Rain at 7 PM?', '1.6 mm total precipitation'),
         ('Is NH-44 closed?', 'Outside this forecast'),

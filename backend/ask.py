@@ -152,7 +152,7 @@ def facts(m: Estimate, imperial=False) -> str:
         f"Issued for {clock(m.as_of)} IST. Source: {m.attribution}",
         f"Now: {t(m.hourly[0].temperature)}{degrees}, feels like {t(m.feels)}{degrees}, "
         f"{m.hourly[0].condition}, humidity {m.humidity}%, wind {w(m.wind)} {speed} from {m.direction}, "
-        f"visibility {v(m.visibility * 1000) if imperial else m.visibility} {'mi' if imperial else 'km'}, "
+        f"visibility {v(m.visibility_m) if imperial else m.visibility_m/1000} {'mi' if imperial else 'km'}, "
         f"UV index {m.uv}"
         + (f", freezing level {m.freezing_level_m} m" if m.freezing_level_m is not None else ""),
     ]
@@ -235,6 +235,14 @@ def write(m: Estimate, asked: Question) -> str:
     if not presentable(text, asked.language):
         log("ask_failed", error="unfinished", language=asked.language, length=len(text))
         raise HTTPException(502, "No complete answer")
+    # Reject novel numeric claims. This is a backstop, not a semantic proof.
+    def tokens(value):
+        return set(re.findall(r"(?<!\w)-?\d+(?:[.:]\d+)?", value.replace("−", "-")))
+    supplied = facts(m, asked.units == "imperial")
+    if tokens(text) - tokens(supplied) - {"112", "44"}:
+        raise HTTPException(502, "Value unavailable in this forecast")
+    if re.search(r"\b(?:road|highway|school|airport|flight|gondola|NH-44)\s+(?:(?:is|will be|has been)\s+)?(?:closed|open|cancelled|safe)\b", text, re.IGNORECASE):
+        raise HTTPException(502, "Operational status unavailable")
     return text
 
 

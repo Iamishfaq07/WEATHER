@@ -1,4 +1,5 @@
 "use client";
+import { planQuestion } from "./FieldGuide";
 import { useState } from "react";
 import type { components } from "./api";
 import { towns } from "./Atlas";
@@ -145,7 +146,11 @@ export function Ask({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          select(intent(query, data.place_id) ?? "outside");
+          select(
+            planQuestion(data, query, inches)
+              ? "plan"
+              : (intent(query, data.place_id) ?? "outside"),
+          );
         }}
       >
         <label>
@@ -186,7 +191,13 @@ export function Ask({
       </div>
       <div aria-live="polite">
         {topic &&
-          (card ? (
+          (topic === "plan" ? (
+            <p>
+              {planQuestion(data, query, inches)} ·{" "}
+              {data.demo ? "Fictional demo" : "Open-Meteo estimate"} ·{" "}
+              {data.place_id}
+            </p>
+          ) : card ? (
             <>
               {detail ? (
                 <p>

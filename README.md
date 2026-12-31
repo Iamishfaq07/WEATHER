@@ -40,6 +40,12 @@ In the Srinagar demo, the previous forecast put rain at **8 PM**. The update bri
 
 **The default app uses fictional data.** The sample forecasts, reports and alert exercises are for exploration only. For travel and safety decisions, consult [IMD](https://mausam.imd.gov.in/responsive/districtWiseWarningGIS.php) and [NDMA SACHET](https://sachet.ndma.gov.in/).
 
+## Why does my temperature look different?
+
+**The default app and website show a fictional day.** In the private pilot, open **Readings** to compare the hourly estimate with a more recent model sample when available. Check the time, model grid and elevation before comparing another app. The dial rounds to whole degrees. A separate airport observation appears only when a matching report is available.
+
+**Out & back** checks both walks before you leave. **By elevation** lines up Gulmarg, Kongdoori and Apharwat at the same hour. **Home** shows orchard cold and first sunlight behind a ridge. See the [field guide methods and optional feeds](docs/sources.md#field-guide) for assumptions, licensing and setup flags.
+
 ## Plan the day
 
 Choose **Driver** for the next six hours of visibility and official travel links. **Tourist** compares the three Gulmarg elevations when those forecasts are available. **Farmer** focuses on frost and apple chill hours. **Student** shows the timing of rain and air quality. Everyone sees the same safety information for free.

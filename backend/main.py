@@ -9,6 +9,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from backend.ask import router as ask_router
+from backend.field import FieldGuide, guide
 from backend.cards import Card, cards
 from backend.decisions import PLACES, Decisions, PointHour, Site, decisions, point_hours
 from backend.pilot import router as pilot_router
@@ -83,6 +84,7 @@ class Report(BaseModel):
 
 
 class Snapshot(BaseModel):
+    field_guide: FieldGuide | None = None
     demo: Literal[True] = True
     place_id: str
     division: str
@@ -289,6 +291,7 @@ def snapshot(place: str) -> Snapshot:
         reports=events(place),
     )
     result.cards = cards(result)
+    result.field_guide = guide(result)
     return result
 
 

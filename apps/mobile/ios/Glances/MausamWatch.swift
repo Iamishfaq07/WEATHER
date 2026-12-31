@@ -58,7 +58,7 @@ struct MausamWatch: App {
                                 Text("US AQI \(index) · \(c.airSource ?? "")").font(.caption2)
                             }
                             Divider()
-                            Text(c.summary).font(.caption)
+                            Text(c.returnPlan ?? c.summary).font(.caption)
                             ForEach(c.hours.prefix(12), id: \.time) { h in
                                 HStack {
                                     Text(h.time)

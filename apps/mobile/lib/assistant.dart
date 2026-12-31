@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'companion.dart';
 import 'components.dart';
+import 'field_guide.dart';
 import 'outlook.dart';
 import 'language.dart';
 import 'pilot.dart';
@@ -142,6 +143,24 @@ class _AskState extends State<AskSheet> {
     setState(() {
       busy = true;
     });
+    if (planQuestion(
+          widget.outlook.data,
+          input,
+          widget.outlook.temp(0) == '32°',
+        ) !=
+        null) {
+      setState(() {
+        busy = false;
+        withModel = false;
+        written = null;
+        note = null;
+        prompt = input;
+        topic = Topic.unsupported;
+        query.clear();
+      });
+      if (scroll.hasClients) scroll.jumpTo(0);
+      return;
+    }
     final claude = await consent();
     if (!mounted) return;
     String? problem;
@@ -152,6 +171,11 @@ class _AskState extends State<AskSheet> {
           input,
           imperial: widget.outlook.temp(0) == '32°',
         );
+        if (!widget.outlook.data.demo &&
+            (answer.asOf != widget.outlook.data.asOf ||
+                answer.expires != widget.outlook.data.expires)) {
+          throw const FormatException('Answer uses a different forecast');
+        }
         if (!mounted) return;
         if (scroll.hasClients) scroll.jumpTo(0);
         setState(() {
@@ -201,7 +225,8 @@ class _AskState extends State<AskSheet> {
     final requested = topic == Topic.unsupported
         ? null
         : outlook.requestedHour(prompt);
-    final answer = ai?.text ?? outlook.describe(topic, at: requested);
+    final plan = planQuestion(data, prompt ?? '', outlook.temp(0) == '32°');
+    final answer = plan ?? ai?.text ?? outlook.describe(topic, at: requested);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
@@ -288,6 +313,8 @@ class _AskState extends State<AskSheet> {
                           Text(
                             data.expired
                                 ? tr('Expired estimate')
+                                : plan != null
+                                ? 'Out & back'
                                 : ai != null
                                 ? 'Claude’s answer'
                                 : requested == null

@@ -79,8 +79,8 @@ String? evaluate(
       'CAMS model estimate, not a CPCB station. PM₂.₅ $air µg/m³.',
     ),
     Preset.frost: (
-      night.any((v) => v.temperature <= 0),
-      night.isNotEmpty && night.every((v) => v.temperature > 2),
+      night.any((v) => (v.precise ?? v.temperature) <= 0),
+      night.isNotEmpty && night.every((v) => (v.precise ?? v.temperature) > 2),
       'Overnight freezing temperatures possible in the next 24 h.',
     ),
     Preset.change: (
@@ -94,9 +94,15 @@ String? evaluate(
       'Compare Sonamarg',
     ),
     Preset.home: (
-      data.cards.any((c) => c['level'] != null),
-      data.cards.every((c) => c['level'] == null),
-      'Call home · Model outlook',
+      data.cards.any((c) => c['level'] != null) ||
+          (air != null && air >= 35) ||
+          h.any((r) => (r.precise ?? r.temperature) <= 0),
+      data.cards.every((c) => c['level'] == null) &&
+          (air == null || air < 28) &&
+          h.every((r) => (r.precise ?? r.temperature) > 2),
+      air != null && air >= 35
+          ? 'Call home · High PM₂.₅ · CAMS model estimate, not a CPCB station · retrieved ${clock(ist(data.air!["retrieved_at"]))}'
+          : 'Call home · Check the visibility and cold outlook',
     ),
     Preset.light: (
       upcoming,

@@ -1212,3 +1212,22 @@ details.decision > summary strong { font-size:14px; color:#ffcf98; }
 .readings dt { font-size:14px; color:#d4e6f5; }
 .readings dd { font-size:20px; margin:4px 0 0; }
 .weekPreview summary { cursor:pointer; }
+.field {color:#fff6e4;background:linear-gradient(150deg,#1a4059,#121d33);border-radius:22px;padding:12px 18px;margin-block:10px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+.field summary,.field a{display:block;cursor:pointer;min-height:44px;padding:10px 0;color:#a4eee8}
+.field summary:after{content:" ＋"}
+.field details[open] summary:after{content:" −"}
+.field h3{font:normal 27px/1.18 Georgia,serif;margin:16px 0;color:#fff6e4}
+.field p,.field small,.field label{color:#dceaf7;margin:8px 0;display:block}
+.fieldRow{border-bottom:1px solid #577489;padding:10px 0}
+.fieldRow b{color:#a4eee8}
+.field input{width:100%;accent-color:#ffc47b;min-height:44px}
+.field button,.field select{min-width:44px;min-height:44px;border-radius:22px;background:#101e35;border:1px solid #7095ad;padding:8px 14px;color:#fff6e4;cursor:pointer;max-width:100%}
+.field button[aria-pressed=true]{background:#a4eee8;color:#102338}
+.fieldTabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0}
+.field img{display:block;margin:10px auto;background:#132139;max-width:100%;height:auto}
+.field :focus-visible{outline:3px solid #ffc47b;outline-offset:2px}
+
+.departureBars{display:flex;align-items:end;height:46px;gap:3px}
+.departureBars i{flex:1;background:#a4eee8;border-radius:2px}
+.departureBars i.picked{background:#ffc47b;outline:1px solid white}
+@media (prefers-reduced-motion:no-preference){.departureBars i{transition:height 160ms ease}}

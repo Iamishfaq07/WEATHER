@@ -67,7 +67,11 @@ enum Sky {
 
 class Hour {
   Hour(Json j)
-    : clouds = j['cloud_cover'],
+    : precise = j['temperature_c'],
+      wind = j['wind_kmh'],
+      bearing = j['wind_from_deg'],
+      apparent = j['apparent_c'],
+      clouds = j['cloud_cover'],
       rain = j['rain_mm'],
       snow = j['snowfall_cm'],
       precipitation = j['precipitation_mm'],
@@ -80,6 +84,7 @@ class Hour {
   final DateTime time;
   final int temperature;
   final Sky sky;
+  final num? precise, wind, bearing, apparent;
   final int? probability;
   final num? rain, snow, precipitation;
   final int? visibilityM, clouds;
@@ -100,8 +105,10 @@ class Day {
 }
 
 class PointReading {
+  final num? wind;
   PointReading(Json h)
-    : time = ist(h['time']),
+    : wind = h['wind_kmh'],
+      time = ist(h['time']),
       temperature = h['temperature'],
       visibilityM = h['visibility_m'],
       snow = h['snowfall_cm'],
@@ -114,11 +121,15 @@ class PointReading {
 class SiteSeries {
   final String id;
   final double lat, lon;
+  final List? grid;
+  final int? elevation;
   final DateTime retrieved;
   final List<PointReading> series;
   final num? snowChange;
   SiteSeries(Json s)
-    : snowChange =
+    : grid = s['grid_point'],
+      elevation = s['elevation_m'],
+      snowChange =
           s['previous_issue'] != null &&
               s['previous24'] != null &&
               s['snow24'] != null
@@ -132,8 +143,18 @@ class SiteSeries {
 }
 
 class Forecast {
+  final Json? guide, recent, scenarios, airport;
+  final List<Json> images;
+  final List? grid, point;
   Forecast(Json j, {Forecast? previous})
-    : windows = (j['decisions']?['windows'] as List? ?? []).cast<Json>(),
+    : airport = j['airport'],
+      images = (j['snow_images'] as List? ?? []).cast<Json>(),
+      guide = j['field_guide'],
+      recent = j['recent'],
+      scenarios = j['snow_scenarios'],
+      grid = j['grid_point'],
+      point = j['requested_point'],
+      windows = (j['decisions']?['windows'] as List? ?? []).cast<Json>(),
       sites = [
         for (final s in j['decisions']?['sites'] ?? [])
           if (s['series'] != null) SiteSeries(s),
@@ -163,6 +184,35 @@ class Forecast {
       visibility = j['visibility'] {
     if (!region.contains(id) || hours.length != 24 || days.length != 7) {
       throw const FormatException('Incomplete city forecast');
+    }
+    if (guide != null) {
+      final choices = guide!['departures'] as List;
+      if (travel.length != 48 ||
+          choices.length != 3 ||
+          guide!['morning'].length != 7 ||
+          travel.any(
+            (h) =>
+                h.probability == null ||
+                h.snow == null ||
+                h.precipitation == null ||
+                h.visibilityM == null,
+          ) ||
+          ![2, 4, 6].every(
+            (g) => choices.any(
+              (c) =>
+                  c['delay'] == g &&
+                  c['suggested'].length == 24 &&
+                  (c['suggested'] as List).indexed.every(
+                    (e) =>
+                        e.$2 is int &&
+                        e.$2 >= 1 &&
+                        e.$2 <= 24 &&
+                        (e.$2 - e.$1 - 1).abs() <= 2,
+                  ),
+            ),
+          )) {
+        throw const FormatException('Invalid planner');
+      }
     }
     if (demo) return;
     for (final site in sites) {
@@ -216,6 +266,18 @@ class Forecast {
             ))) {
       throw const FormatException('Invalid travel hours');
     }
+    if (travel.isNotEmpty &&
+        hours.indexed.any((v) {
+          final a = v.$2, b = travel[v.$1];
+          return a.temperature != b.temperature ||
+              a.precipitation != b.precipitation ||
+              a.sky != b.sky ||
+              a.visibilityM != b.visibilityM ||
+              a.snow != b.snow ||
+              a.probability != b.probability;
+        })) {
+      throw const FormatException('Hourly and trip forecasts disagree');
+    }
     if (air != null &&
         (air!['kind'] != 'model_estimate' ||
             air!['source_id'] != 'cams-global' ||
@@ -237,6 +299,7 @@ class Forecast {
         previous.demo ||
         previous.id != id ||
         previous.elevation != elevation ||
+        previous.grid.toString() != grid.toString() ||
         !previous.retrieved!.isBefore(retrieved!)) {
       return;
     }
@@ -291,7 +354,7 @@ class Forecast {
     return minutes < 1 ? 'just now' : '$minutes min ago';
   }
 
-  String get firstLabel => expired ? hour(asOf) : 'Now';
+  String get firstLabel => demo ? 'Now' : hour(asOf);
   String get dayLabel =>
       expired ? weekdays[asOf.weekday - 1].substring(0, 3) : 'Today';
   final String id, direction;

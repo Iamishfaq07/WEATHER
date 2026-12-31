@@ -139,6 +139,24 @@ void main() {
     });
     await open('srinagar');
     await shot('srinagar');
+    if (const bool.fromEnvironment('FIELD_STUDY')) {
+      await t.tap(find.text('Plan my return'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 650));
+      await t.pump(const Duration(milliseconds: 300));
+      await shot('out-and-back');
+      await t.tap(find.text('By elevation'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 650));
+      await t.pump(const Duration(milliseconds: 300));
+      await shot('heights');
+      await t.tap(find.text('Home'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 650));
+      await t.pump(const Duration(milliseconds: 300));
+      await shot('orchard');
+      return;
+    }
     await t.tap(find.text('Map & alerts'));
     await t.pumpAndSettle();
     await t.dragUntilVisible(

@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mausam JK · Out and back</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      overflow-wrap: anywhere;
+    }
+    :root {
+      color-scheme: dark;
+      --ice: #a4eee8;
+      --milk: #fff6e4;
+      --quiet: #c7d6e7;
+      --sun: #ffc47b;
+    }
+    body {
+      margin: 0;
+      font:
+        1rem/1.4 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      background: #081326;
+      color: var(--milk);
+    }
+    main {
+      margin: auto;
+      max-width: 32rem;
+      padding: 1.25rem 1.15rem 2rem;
+      position: relative;
+      isolation: isolate;
+      min-height: 100vh;
+      background: linear-gradient(165deg, #173959, #101c34 66%, #0c162b);
+      overflow: hidden;
+    }
+    header,
+    .line,
+    nav,
+    .track,
+    .row,
+    .between,
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .line,
+    .row,
+    .between,
+    header {
+      flex-wrap: wrap;
+    }
+    header {
+      font-size: 0.82rem;
+      color: var(--quiet);
+      margin-bottom: 1.1rem;
+    }
+    header b {
+      color: var(--sun);
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+    }
+    button,
+    input,
+    summary {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
+    }
+    button {
+      padding: 0.45rem 0.7rem;
+      background: #0d223c;
+      border: 1px solid #7792ae66;
+      border-radius: 2rem;
+      line-height: 1.35;
+    }
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--sun);
+      outline-offset: 2px;
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+    button[aria-pressed="true"] {
+      background: var(--ice);
+      color: #102338;
+      font-weight: 600;
+    }
+    nav {
+      flex-wrap: wrap;
+      padding: 0.2rem;
+      border-radius: 2rem;
+      background: #0b1c32;
+    }
+    nav button {
+      flex: 1 1 8rem;
+      border: 0;
+      background: transparent;
+      font-size: 0.95rem;
+    }
+    #sky {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 29rem;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse at 90% 45%, #89525d, transparent 51%),
+        linear-gradient(150deg, #183859, #253550);
+      mask-image: linear-gradient(black 60%, transparent);
+      transition: opacity 0.35s;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+    .kicker {
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      color: var(--ice);
+      margin: 1.55rem 0 0.5rem;
+    }
+    h1 {
+      font:
+        normal clamp(2.05rem, 8.8vw, 2.95rem)/1.08 Georgia,
+        serif;
+      letter-spacing: -0.025em;
+      margin: 0;
+      text-wrap: balance;
+    }
+    p {
+      margin: 0.55rem 0;
+    }
+    #sub {
+      color: #e2edfe;
+      min-height: 2.8em;
+    }
+    small,
+    summary,
+    .note {
+      color: var(--quiet);
+      font-size: 0.84rem;
+    }
+    #panel {
+      background: linear-gradient(120deg, #203e56, #162641);
+      padding: 1rem;
+      border: 1px solid #accadc38;
+      border-radius: 1.45rem;
+      margin: 1.15rem 0;
+    }
+    .row {
+      padding: 0.72rem 0;
+      gap: 0.25rem;
+    }
+    .row + .row {
+      border-top: 1px solid #9cbbce42;
+    }
+    .row:first-child {
+      padding-top: 0;
+    }
+    .row:last-child {
+      padding-bottom: 0;
+    }
+    .row div {
+      display: grid;
+      gap: 0.12rem;
+    }
+    .row div:last-child {
+      text-align: right;
+      margin-left: auto;
+    }
+    .row b {
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+    }
+    .row strong {
+      color: var(--ice);
+      font-weight: 550;
+    }
+    .row .warn {
+      color: var(--sun);
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 550;
+    }
+    #time {
+      color: var(--sun);
+      font:
+        normal 1.6rem Georgia,
+        serif;
+    }
+    #chart {
+      display: flex;
+      align-items: end;
+      gap: 3px;
+      height: 3.3rem;
+      margin: 0.4rem 0;
+    }
+    #chart i {
+      flex: 1;
+      height: var(--h);
+      background: var(--ice);
+      border-radius: 0.22rem;
+      min-width: 0;
+    }
+    #chart i.fog {
+      background: repeating-linear-gradient(
+        135deg,
+        #c7d6e7 0 3px,
+        #54718a 3px 6px
+      );
+    }
+    #chart i.pick {
+      outline: 2px solid var(--sun);
+      outline-offset: 1px;
+    }
+    #chart i:last-child {
+      margin-right: 2px;
+    }
+    input {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      accent-color: var(--sun);
+    }
+    .controls {
+      flex-wrap: wrap;
+    }
+    .controls button {
+      font-size: 0.92rem;
+      flex: 1 1 4rem;
+    }
+    .track {
+      margin-top: 0.5rem;
+    }
+    .track button {
+      flex: none;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      padding: 0;
+    }
+    #alt {
+      background: transparent;
+      border: 1px solid #8bdad6;
+      color: var(--ice);
+      width: 100%;
+      margin-top: 0.95rem;
+    }
+    #alt:disabled {
+      border: 0;
+      color: var(--quiet);
+      opacity: 1;
+    }
+    details {
+      margin-top: 1rem;
+    }
+    summary {
+      padding: 0.7rem 0;
+    }
+    details p,
+    footer {
+      font-size: 0.83rem;
+      color: var(--quiet);
+    }
+    footer {
+      margin-top: 1rem;
+      border-top: 1px solid #8da5b355;
+      padding-top: 0.85rem;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 355px) {
+      main {
+        padding: 0.95rem;
+      }
+      .controls {
+        flex-wrap: wrap;
+      }
+      .row div:last-child {
+        text-align: left;
+        margin-left: 0;
+      }
+      .row {
+        display: grid;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #sky {
+        transition: none;
+      }
+    }
+  </style>
+  <main>
+    <div id="sky"><canvas aria-hidden="true"></canvas></div>
+    <header>
+      <span>Mausam JK &nbsp; / &nbsp; Design study</span><b>Fictional demo</b>
+    </header>
+    <nav aria-label="View">
+      <button id="trip">Out &amp; back</button
+      ><button id="mountain">By elevation</button>
+    </nav>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="kicker" id="place"></div>
+      <h1></h1>
+      <p id="sub"></p>
+      <section id="panel" aria-label="Forecast details"></section>
+    </div>
+    <div class="line">
+      <h2 id="question"></h2>
+      <output id="time" for="when"></output>
+    </div>
+    <div id="chart" aria-hidden="true"></div>
+    <div class="between note">
+      <span id="left"></span><span id="legend"></span><span id="right"></span>
+    </div>
+    <div class="track">
+      <button id="prev" aria-label="Earlier hour">−</button>
+      <input
+        aria-labelledby="question"
+        id="when"
+        type="range"
+        min="0"
+        max="8"
+        step="1"
+        value="2"
+      />
+      <button id="next" aria-label="Later hour">+</button>
+    </div>
+    <section id="options">
+      <div class="line">
+        <h2>Start back after</h2>
+        <small>1 h each way</small>
+      </div>
+      <div class="controls" style="margin-top: 0.65rem">
+        <button data-hours="2">2 h</button><button data-hours="4">4 h</button
+        ><button data-hours="6">6 h</button>
+      </div>
+      <button id="alt"></button>
+    </section>
+    <footer>
+      Fictional · Mausam JK sample · 27 Mar 2026 · IST<br />Weather only. No
+      road or gondola status.
+    </footer>
+    <details>
+      <summary>How to read this</summary>
+      <p>
+        Out &amp; back compares two one-hour walks at the same Srinagar point.
+        Time in between is excluded. Amounts and chances use the hour ending at
+        arrival. Visibility uses the lower of the two endpoints. Hatching marks
+        visibility below 1 km. Taller solid bars mark wetter legs. The outline
+        marks your choice.
+      </p>
+      <p>
+        The alternative checks departures up to two hours either side, within
+        the slider. It prefers fewer low-visibility legs, then less
+        precipitation, then lower peak hourly chance. Equal weather keeps your
+        time. No combined probability or safety guarantee.
+      </p>
+      <p>
+        By elevation compares three named points. Snow is new snowfall in the
+        hour ending at the selected time, not snow depth. Bars show Apharwat
+        hourly snowfall. Temperatures and visibility are for that timestamp.
+        Motion is decorative.
+      </p>
+    </details>
+  </main>
+  <script>
+    // Snapshot subset from apps/mobile/assets/demo.json. All times are IST, starting 10 AM.
+    const sample = {
+      city: [
+        [0.0, 5, 10000],
+        [0.0, 5, 10000],
+        [0.0, 5, 10000],
+        [0.0, 5, 10000],
+        [0.0, 5, 350],
+        [0.0, 5, 350],
+        [0.0, 5, 10000],
+        [0.0, 5, 10000],
+        [0.0, 40, 10000],
+        [1.6, 40, 10000],
+        [1.6, 40, 10000],
+        [0.0, 5, 10000],
+        [0.0, 5, 10000],
+        [0.0, 5, 10000],
+        [0.0, 5, 10000],
+        [0.0, 5, 10000],
+      ],
+      sites: [
+        {
+          name: "Apharwat",
+          elevation: 3980,
+          rows: [
+            [-9, 0.0, 2400],
+            [-8, 0.0, 2400],
+            [-7, 0.0, 2400],
+            [-6, 0.0, 2400],
+            [-5, 0.0, 2400],
+            [-6, 0.0, 2400],
+            [-7, 0.0, 2400],
+            [-8, 0.0, 2400],
+            [-9, 3.5, 430],
+            [-9, 3.5, 430],
+            [-9, 3.5, 430],
+            [-9, 3.5, 430],
+            [-9, 0.0, 2400],
+          ],
+        },
+        {
+          name: "Kongdoori",
+          elevation: 3050,
+          rows: [
+            [-5, 0.0, 2800],
+            [-4, 0.0, 2800],
+            [-3, 0.0, 2800],
+            [-2, 0.0, 2800],
+            [-1, 0.0, 2800],
+            [-2, 0.0, 2800],
+            [-3, 0.0, 2800],
+            [-4, 0.0, 2800],
+            [-5, 2.5, 430],
+            [-5, 2.5, 430],
+            [-5, 2.5, 430],
+            [-5, 2.5, 430],
+            [-5, 0.0, 2800],
+          ],
+        },
+        {
+          name: "Gulmarg",
+          elevation: 2650,
+          rows: [
+            [-1, 0.0, 5200],
+            [0, 0.0, 5200],
+            [1, 0.0, 5200],
+            [2, 0.0, 5200],
+            [3, 0.0, 5200],
+            [2, 0.0, 5200],
+            [1, 0.0, 5200],
+            [0, 0.0, 5200],
+            [-1, 1.5, 430],
+            [-1, 1.5, 430],
+            [-1, 1.5, 430],
+            [-1, 1.5, 430],
+            [-1, 0.0, 5200],
+          ],
+        },
+      ],
+    };
+    const get = (id) => document.getElementById(id),
+      set = (id, v) => (get(id).textContent = v);
+    const clock = (i) => ((i + 10) % 12 || 12) + (i < 2 ? " AM" : " PM");
+    const interval = (i) => clock(i) + "–" + clock(i + 1);
+    const vis = (n) => (n < 1000 ? n + " m" : n / 1000 + " km");
+    const slider = get("when"),
+      buttons = [...document.querySelectorAll("[data-hours]")];
+    let high = false,
+      gap = 6,
+      leave = 2,
+      summit = 9;
+    function leg(i) {
+      const a = sample.city[i],
+        b = sample.city[i + 1];
+      return { i, mm: b[0], pct: b[1], distance: Math.min(a[2], b[2]) };
+    }
+    function plan(i) {
+      const legs = [leg(i), leg(i + gap)];
+      return {
+        i,
+        legs,
+        rank: [
+          legs.filter((l) => l.distance < 1000).length,
+          legs[0].mm + legs[1].mm,
+          Math.max(...legs.map((l) => l.pct)),
+        ],
+      };
+    }
+    function compare(a, b) {
+      for (let i = 0; i < 3; i++)
+        if (a.rank[i] !== b.rank[i]) return a.rank[i] - b.rank[i];
+      return Math.abs(a.i - leave) - Math.abs(b.i - leave) || a.i - b.i;
+    }
+    function row(label, detail, value, hint, warn = false) {
+      return (
+        '<div class="row"><div><b>' +
+        label +
+        "</b><small>" +
+        detail +
+        '</small></div><div><strong class="' +
+        (warn ? "warn" : "") +
+        '">' +
+        value +
+        "</strong><small>" +
+        hint +
+        "</small></div></div>"
+      );
+    }
+    function render() {
+      const index = high ? summit : leave,
+        limit = high ? 12 : Math.min(8, 12 - gap);
+      get("trip").setAttribute("aria-pressed", !high);
+      get("mountain").setAttribute("aria-pressed", high);
+      get("options").hidden = high;
+      slider.min = high ? 1 : 0;
+      slider.max = limit;
+      slider.value = index;
+      slider.setAttribute("aria-valuetext", clock(index) + " IST");
+      get("prev").disabled = index === +slider.min;
+      get("next").disabled = index === limit;
+      set("time", clock(index));
+      set("left", clock(+slider.min));
+      set("right", clock(limit));
+      set(
+        "place",
+        (high ? "Gulmarg" : "Srinagar") + " · 27 Mar · IST · Fictional",
+      );
+      let title,
+        info,
+        body,
+        mode,
+        bars = [];
+      if (!high) {
+        const current = plan(leave),
+          [a, b] = current.legs;
+        const choices = Array.from({ length: limit + 1 }, (_, i) => plan(i))
+          .filter((x) => Math.abs(x.i - leave) <= 2)
+          .sort(compare);
+        const best = choices[0],
+          fog = current.rank[0] > 0;
+        title = fog
+          ? "Low visibility on the " +
+            (a.distance < 1000 ? "way out." : "way back.")
+          : a.mm && b.mm
+            ? "Rain both ways."
+            : b.mm
+              ? "Rain on the way home."
+              : a.mm
+                ? "Rain on the way out."
+                : "No measurable rain either way.";
+        info = fog
+          ? "Visibility dips to " +
+            vis(Math.min(a.distance, b.distance)) +
+            " at a sampled hour."
+          : current.rank[1]
+            ? "The wetter hour is " + interval(a.mm > b.mm ? a.i : b.i) + "."
+            : "Peak hourly chance is " +
+              current.rank[2] +
+              "% across the two walks.";
+        body = current.legs
+          .map((l, i) =>
+            row(
+              i ? "Return" : "Outward",
+              interval(l.i),
+              l.mm + " mm · " + l.pct + "%",
+              vis(l.distance) + " visibility",
+              l.mm > 0 || l.distance < 1000,
+            ),
+          )
+          .join("");
+        mode = fog ? "fog" : current.rank[1] ? "rain" : "clear";
+        buttons.forEach((b) =>
+          b.setAttribute("aria-pressed", +b.dataset.hours === gap),
+        );
+        set("question", "Leave Srinagar");
+        set("legend", "Both walks · rain / low visibility");
+        get("alt").disabled = best.i === leave;
+        set(
+          "alt",
+          best.i === leave
+            ? "No better time within 2 h on this scale"
+            : "Try " +
+                clock(best.i) +
+                " · " +
+                (current.rank[0] > best.rank[0]
+                  ? "better visibility"
+                  : current.rank[1] > best.rank[1]
+                    ? "less rain"
+                    : "lower peak chance") +
+                " →",
+        );
+        get("alt").onclick = () => {
+          leave = best.i;
+          render();
+          slider.focus();
+        };
+        for (let i = 0; i <= limit; i++) {
+          const { rank } = plan(i);
+          bars.push([i, rank[0] ? 22 : 5 + rank[1] * 12, rank[0]]);
+        }
+      } else {
+        const [peak, , base] = sample.sites,
+          top = peak.rows[index],
+          bottom = base.rows[index];
+        title =
+          top[1] > 0
+            ? "Snow at " +
+              (sample.sites.every((s) => s.rows[index][1] > 0)
+                ? "all three heights."
+                : "the summit.")
+            : "No new snow at the top.";
+        info =
+          "Apharwat is " +
+          (bottom[0] - top[0]) +
+          "°C colder than Gulmarg town. Snow totals cover " +
+          interval(index - 1) +
+          ".";
+        body = sample.sites
+          .map((s) => {
+            const [t, snow, v] = s.rows[index];
+            return row(
+              s.name,
+              s.elevation.toLocaleString("en-US") + " m · " + t + "°C",
+              snow + " cm snow",
+              vis(v) + " visibility",
+              v < 1000,
+            );
+          })
+          .join("");
+        mode = top[1] ? "snow" : "clear";
+        set("question", "Hour ending");
+        set("legend", "Apharwat · snow per hour");
+        for (let i = 1; i <= limit; i++)
+          bars.push([i, 5 + peak.rows[i][1] * 10, false]);
+      }
+      document.querySelector("h1").textContent = title;
+      set("sub", info);
+      get("panel").innerHTML = body;
+      get("chart").innerHTML = bars
+        .map(
+          ([i, h, f]) =>
+            '<i class="' +
+            (f ? "fog " : "") +
+            (i === index ? "pick" : "") +
+            '" style="--h:' +
+            h +
+            'px"></i>',
+        )
+        .join("");
+      sky(mode);
+    }
+    function choose(i) {
+      if (high) summit = i;
+      else leave = i;
+      render();
+    }
+    slider.oninput = () => choose(+slider.value);
+    get("prev").onclick = () => choose(+slider.value - 1);
+    get("next").onclick = () => choose(+slider.value + 1);
+    get("trip").onclick = () => {
+      high = false;
+      render();
+    };
+    get("mountain").onclick = () => {
+      high = true;
+      render();
+    };
+    buttons.forEach(
+      (b) =>
+        (b.onclick = () => {
+          gap = +b.dataset.hours;
+          leave = Math.min(leave, 12 - gap);
+          render();
+        }),
+    );
+    const canvas = document.querySelector("canvas"),
+      ctx = canvas.getContext("2d");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame, weather;
+    function sky(mode) {
+      weather = mode;
+      cancelAnimationFrame(frame);
+      const area = canvas.getBoundingClientRect(),
+        w = area.width,
+        h = area.height,
+        scale = Math.min(2, devicePixelRatio);
+      canvas.width = w * scale;
+      canvas.height = h * scale;
+      ctx.scale(scale, scale);
+      get("sky").style.background =
+        "radial-gradient(ellipse at 100% 37%," +
+        { clear: "#94634a", rain: "#455d86", snow: "#426889", fog: "#526777" }[
+          mode
+        ] +
+        ",transparent 61%),linear-gradient(145deg,#102b48,#1c2943)";
+      const moving =
+        !reduced.matches && !document.hidden && ["rain", "snow"].includes(mode);
+      function paint(t) {
+        ctx.clearRect(0, 0, w, h);
+        if (["rain", "snow"].includes(mode)) {
+          const snow = mode === "snow";
+          for (let i = 0; i < 58; i++) {
+            const z = ((i % 7) + 2) / 9;
+            const y =
+              ((i * 83 + t * z * (snow ? 0.063 : 0.53)) % (h + 40)) - 20;
+            const x =
+              (w +
+                i * 107 -
+                y * (snow ? 0.04 : 0.17) +
+                (snow ? 11 * Math.sin(i + t * 0.001) : 0)) %
+              w;
+            ctx.beginPath();
+            ctx.globalAlpha = (x / w) ** 2 * 0.63;
+            if (snow) {
+              ctx.fillStyle = "#fff";
+              ctx.arc(x, y, z * 2.7, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.strokeStyle = "#c5e7ff";
+              ctx.moveTo(x, y);
+              ctx.lineTo(x - 2 * z, y + 13 * z);
+              ctx.stroke();
+            }
+          }
+        }
+        if (moving) frame = requestAnimationFrame(paint);
+      }
+      paint(moving ? performance.now() : 0);
+    }
+    reduced.addEventListener("change", () => sky(weather));
+    document.addEventListener("visibilitychange", () => sky(weather));
+    window.onresize = () => sky(weather);
+    render();
+  </script>
+</html>

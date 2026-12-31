@@ -24,12 +24,27 @@ String _symbol(Hour h) => switch (h.sky) {
 int epoch(DateTime wall) =>
     wall.subtract(const Duration(minutes: 330)).millisecondsSinceEpoch ~/ 1000;
 
-String cardPayload(Forecast? data, String Function(int) temp) {
+String tripKey(Forecast data) => 'return-v1:${data.demo}:${data.id}';
+
+String? returnGlance(Forecast data, String? saved, bool us) {
+  if (saved == null || data.expired) return null;
+  final i = data.travel.indexWhere((h) => h.time.toIso8601String() == saved);
+  if (i < 0 || i + 1 >= data.travel.length) return null;
+  final start = data.travel[i], end = data.travel[i + 1];
+  if (end.precipitation == null || end.probability == null) return null;
+  final total = us
+      ? '${(end.precipitation! / 25.4).toStringAsFixed(2)} in'
+      : '${end.precipitation} mm';
+  return 'Return · ${start.time.day} ${months[start.time.month - 1]} ${hour(start.time)}–${hour(end.time)} IST · $total · ${end.probability}%';
+}
+
+String cardPayload(Forecast? data, String Function(int) temp, {String? saved}) {
   if (data == null) return '';
   final now = data.hours.first;
   final day = data.days.first;
   return jsonEncode({
     'city': data.city,
+    'returnPlan': returnGlance(data, saved, temp(0) == '32°'),
     'retrieval': tr(clock(data.retrieved ?? data.asOf)),
     'windows': [
       for (final w in data.windows)
@@ -82,9 +97,16 @@ String cardPayload(Forecast? data, String Function(int) temp) {
   });
 }
 
-Future<void> syncCard(Forecast? data, String Function(int) temp) async {
+Future<void> syncCard(
+  Forecast? data,
+  String Function(int) temp, {
+  String? saved,
+}) async {
   try {
-    await companion.invokeMethod<void>('sync', cardPayload(data, temp));
+    await companion.invokeMethod<void>(
+      'sync',
+      cardPayload(data, temp, saved: saved),
+    );
   } on MissingPluginException {
     // No paired Apple surfaces in Flutter widget tests.
   } on PlatformException {

@@ -169,3 +169,9 @@ def test_address_header_is_ignored_without_a_proxy(claude, monkeypatch):
         for i in (1, 2)
     ]
     assert codes == [200, 429]
+
+
+@pytest.mark.parametrize("reply", ["Expect 999.9 cm tomorrow.", "The highway is closed."])
+def test_unsupported_claim_is_not_shown(claude, reply):
+    claude.replies.append((200, message(text=reply)))
+    assert client.post("/ask", json=BODY).status_code == 502

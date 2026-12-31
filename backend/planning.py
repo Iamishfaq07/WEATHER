@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from math import acos, cos, degrees, log, pi, radians, sin
 
-from backend.decisions import HOUR, PLACES
+from backend.decisions import HOUR, PLACES, exact
 from backend.products import IST
 
 
@@ -63,9 +63,9 @@ def cloud_base(row, elevation):
 def refreeze(rows):
     wet = None
     for h in rows:
-        if h.temperature > 0 and (h.precipitation_mm > 0 or h.rain_mm > 0):
+        if exact(h) > 0 and (h.precipitation_mm > 0 or h.rain_mm > 0):
             wet = h
-        if wet and h.temperature <= 0 and h.time - wet.time <= 8 * HOUR:
+        if wet and exact(h) <= 0 and h.time - wet.time <= 8 * HOUR:
             return wet, h
     return None
 
@@ -99,8 +99,8 @@ def local_plans(m, add, source):
     day = t.replace(hour=0, minute=0, second=0, microsecond=0)
     night = day + (18 if t.hour >= 6 else -6) * HOUR
     night_rows = [h for h in rows if night <= h.time < night + 12 * HOUR]
-    cold = min(night_rows, key=lambda h: h.temperature)
-    danger = cold.temperature <= -3
+    cold = min(night_rows, key=exact)
+    danger = exact(cold) <= -3
     safety = [
         "Insulate exposed pipes. Never thaw with flame.",
         "Ventilate. Never sleep with an unvented bukhari or gas heater.",
@@ -124,7 +124,7 @@ def local_plans(m, add, source):
             f"Gulmarg · {stamp(g.series[0].time)} IST · 24 h {g.snow24:g} cm"
             + (f" · 7 d {g.snow7:g} cm" if g.snow7 is not None else ""),
             "Carry chains · check rules"
-            if g.snow24 or g.series[0].temperature <= 0
+            if g.snow24 or exact(g.series[0]) <= 0
             else "Check chain rules",
         ]
         if base is not None:
@@ -157,7 +157,7 @@ def local_plans(m, add, source):
     streak = longest = 0
     if sr:
         for h in sr.series[:24]:
-            streak = streak + 1 if h.temperature < 0 else 0
+            streak = streak + 1 if exact(h) < 0 else 0
             longest = max(streak, longest)
     start = day.replace(
         month=12, day=21, year=day.year - (day.month == 1 and day.day <= 29)
@@ -234,7 +234,7 @@ def local_plans(m, add, source):
         causes.append("Snow")
     if min(h.visibility_m for h in school) < 1000:
         causes.append("Low visibility")
-    if min(h.temperature for h in school) <= -3:
+    if min(exact(h) for h in school) <= -3:
         causes.append("cold")
     add(
         "school",
@@ -290,7 +290,7 @@ def local_plans(m, add, source):
             route.append(name.title() + " · Regional estimates unavailable.")
             continue
         h = next(r for r in s.series if r.time == eta)
-        caution = h.visibility_m < 1000 or h.snowfall_cm > 0 or h.temperature <= 0
+        caution = h.visibility_m < 1000 or h.snowfall_cm > 0 or exact(h) <= 0
         route.append(
             f"{name.title()} · {stamp(eta)} IST · "
             + ("Caution · " if caution else "")

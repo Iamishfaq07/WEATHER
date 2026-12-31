@@ -1,4 +1,5 @@
 "use client";
+import { FieldGuide } from "./FieldGuide";
 import { Guide } from "./Language";
 import { Play } from "./Play";
 import { Ask } from "./Ask";
@@ -602,6 +603,26 @@ function PilotCity({
       m.cards?.length &&
       m.hourly.length === 24 &&
       m.travel_hours.length === 48 &&
+      m.hourly.every((h, i) => {
+        const t = m.travel_hours[i];
+        return (
+          t.temperature === h.temperature &&
+          t.precipitation_mm === h.precipitation_mm &&
+          t.visibility_m === h.visibility_m &&
+          t.condition === h.condition &&
+          t.snowfall_cm === h.snowfall_cm &&
+          t.probability === h.probability
+        );
+      }) &&
+      m.daily.length === 7 &&
+      m.daily.every(
+        (day, i) =>
+          day.low <= day.high &&
+          Date.parse(day.start) ===
+            Math.floor((Date.parse(m.as_of) + 19800000) / 86400000) * 86400000 -
+              19800000 +
+              i * 86400000,
+      ) &&
       m.decisions.sites.every(
         (site) =>
           !site.series ||
@@ -700,6 +721,20 @@ function PilotCity({
       {model && now < Date.parse(model.valid_until) && (
         <section className="pilotHero">
           <strong>{temperature(model.hourly[0].temperature)}</strong>
+          <p>
+            Hourly estimate · {ist(model.as_of)}
+            {model.recent && (
+              <>
+                {" "}
+                · Model sample{" "}
+                {(inches
+                  ? model.recent.temperature_c * 1.8 + 32
+                  : model.recent.temperature_c
+                ).toFixed(1)}{" "}
+                {inches ? "°F" : "°C"} · {ist(model.recent.time)}
+              </>
+            )}
+          </p>
           <WindowBand data={model} inches={inches} />
           <p>
             Hour ending {ist(model.as_of)} · rain {amount(model.rain_mm)} · snow{" "}
@@ -777,6 +812,7 @@ function PilotCity({
           </section>
         ) : (
           <>
+            <FieldGuide data={model} inches={inches} />
             <Readings data={model} inches={inches} />
             <details className="weekPreview">
               <summary>7-day forecast</summary>

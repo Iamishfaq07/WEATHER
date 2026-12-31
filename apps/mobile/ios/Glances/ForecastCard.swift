@@ -15,7 +15,7 @@ struct ForecastCard: Decodable {
 
     let city, condition, icon, temperature, range, stamp, summary: String
     let aqi: Int?
-    let airSource, window, unit: String?
+    let airSource, window, unit, returnPlan: String?
     let retrieved: TimeInterval?
     struct Window: Decodable {
         let end: TimeInterval

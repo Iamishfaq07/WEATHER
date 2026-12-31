@@ -33,7 +33,20 @@ class Conditions extends StatelessWidget {
         ),
         (CupertinoIcons.drop, 'Humidity', '${data.humidity}%'),
         (CupertinoIcons.sun_max, 'UV index', '${data.uv} · $level'),
-      ] else if (current.probability != null)
+      ],
+      if (!liveHour && current.apparent != null)
+        (
+          CupertinoIcons.thermometer,
+          'Feels like',
+          '${(us ? current.apparent! * 1.8 + 32 : current.apparent!).toStringAsFixed(1)} °${us ? "F" : "C"}',
+        ),
+      if (!liveHour && current.wind != null)
+        (
+          CupertinoIcons.wind,
+          'Wind',
+          '${(us ? current.wind! / 1.609344 : current.wind!).toStringAsFixed(1)} ${us ? "mph" : "km/h"}',
+        ),
+      if (!liveHour && current.probability != null)
         (
           CupertinoIcons.drop,
           'Precipitation chance',

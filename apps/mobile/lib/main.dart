@@ -10,6 +10,7 @@ import 'reminders.dart';
 import 'dart:async';
 
 import 'pilot.dart';
+import 'field_guide.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
@@ -156,7 +157,13 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
 
   void publish() {
     scheduleExpiry();
-    unawaited(syncCard(missing ? null : data, temp));
+    unawaited(
+      syncCard(
+        missing ? null : data,
+        temp,
+        saved: missing ? null : widget.prefs.getString(tripKey(data)),
+      ),
+    );
   }
 
   void scheduleExpiry() {
@@ -198,7 +205,11 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       failed.remove(city);
       if (city == id) {
         scheduleExpiry();
-        await syncCard(result, temp);
+        await syncCard(
+          result,
+          temp,
+          saved: widget.prefs.getString(tripKey(result)),
+        );
       }
       await Reminders(widget.prefs).check(result);
       return !result.expired;
@@ -280,6 +291,12 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                   ),
                 ),
               ),
+            if (!missing && data.guide != null)
+              (
+                'Check the readings',
+                () =>
+                    push(FieldPage(data, widget.prefs, fahrenheit, initial: 3)),
+              ),
             if (!missing)
               ('Offline & sources', () => push(Trust(data, widget.pilot))),
             (
@@ -320,7 +337,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       'Open-Meteo estimate',
       data.expired
           ? '${date(data.asOf)}, ${hour(data.asOf)}'
-          : '${hour(data.asOf)} IST · ${data.age}',
+          : '${date(data.asOf)} · ${hour(data.asOf)} IST · ${data.age}',
     ].join(' · ');
   }
 
@@ -423,6 +440,13 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                           open: (i) =>
                               showHours(context, data, temp, i, choose),
                         ),
+                        if (data.guide != null && !data.expired)
+                          FieldEntry(
+                            key: ValueKey((data.id, data.retrieved)),
+                            data,
+                            widget.prefs,
+                            fahrenheit,
+                          ),
                         const SizedBox(height: 12),
                         Dashboard(
                           key: ValueKey(data.id),

@@ -1,4 +1,5 @@
 "use client";
+import { FieldGuide } from "./FieldGuide";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -522,6 +523,7 @@ export default function Home() {
                 selected={selected}
                 setSelected={setSelected}
               />
+              <FieldGuide key={data.place_id} data={data} inches={fahrenheit} />
               <Readings index={step} data={data} inches={fahrenheit} />
               <button className="pilotLink" onClick={() => setPilot(true)}>
                 Open private pilot · {cities[city]} →

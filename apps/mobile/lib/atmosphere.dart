@@ -41,6 +41,21 @@ class WeatherSky extends StatelessWidget {
   }
 }
 
+/// A point forecast can supply new snow without a complete sky or wind vector.
+class SnowOverlay extends StatelessWidget {
+  const SnowOverlay({super.key});
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: _Precipitation(
+      Sky.snow,
+      !MediaQuery.disableAnimationsOf(context) &&
+          !MediaQuery.accessibleNavigationOf(context),
+      null,
+      null,
+    ),
+  );
+}
+
 /// A static, full-height rendering with space for the system clock.
 class WallpaperSky extends StatelessWidget {
   const WallpaperSky(this.sky, this.night, {super.key});
@@ -226,7 +241,12 @@ class _Atmosphere extends StatelessWidget {
             child: FractionallySizedBox(
               widthFactor: 1,
               heightFactor: wallpaper ? 1 : .64,
-              child: _Precipitation(sky, motion),
+              child: _Precipitation(
+                sky,
+                motion,
+                reading?.wind,
+                reading?.bearing,
+              ),
             ),
           ),
       ],
@@ -303,7 +323,8 @@ class _Celestial extends CustomPainter {
 }
 
 class _Precipitation extends StatefulWidget {
-  const _Precipitation(this.sky, this.motion);
+  const _Precipitation(this.sky, this.motion, this.wind, this.bearing);
+  final num? wind, bearing;
   final Sky sky;
   final bool motion;
   @override
@@ -347,7 +368,12 @@ class _PrecipitationState extends State<_Precipitation>
   Widget build(BuildContext context) => RepaintBoundary(
     child: ClipRect(
       child: CustomPaint(
-        painter: _Particles(widget.sky, controller),
+        painter: _Particles(
+          widget.sky,
+          controller,
+          widget.wind,
+          widget.bearing,
+        ),
         willChange: widget.motion,
       ),
     ),
@@ -355,7 +381,9 @@ class _PrecipitationState extends State<_Precipitation>
 }
 
 class _Particles extends CustomPainter {
-  _Particles(this.sky, this.clock) : super(repaint: clock);
+  final num? wind, bearing;
+  _Particles(this.sky, this.clock, this.wind, this.bearing)
+    : super(repaint: clock);
   final Sky sky;
   final Animation<double> clock;
 
@@ -403,7 +431,10 @@ class _Particles extends CustomPainter {
           : (mist ? 8 : 15) + (z * 15).floor();
       final phase = random.nextDouble();
       final y = ((phase + t * passes) % 1) * (height + 72) - 36;
-      final slope = flake
+      // Positive slope drifts left. A meteorological east wind blows west.
+      final slope = wind != null && bearing != null
+          ? math.sin(bearing! * math.pi / 180) * math.min(.5, wind! / 65)
+          : flake
           ? .10
           : sky == Sky.storm
           ? .32
@@ -446,5 +477,9 @@ class _Particles extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Particles old) => sky != old.sky || clock != old.clock;
+  bool shouldRepaint(_Particles old) =>
+      sky != old.sky ||
+      clock != old.clock ||
+      bearing != old.bearing ||
+      wind != old.wind;
 }
